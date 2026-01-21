@@ -1,16 +1,32 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import Footer from "./components/Footer/footer.jsx";
-function App() {
+import React from 'react';
+import Navigation from './components/Header/Navigation/navigation';
+import Banner from './components/Banner/banner';
+import Industries from './components/Industries/industries';
+import CaseStudyVideos from './components/CaseStudyVideos/case_study_videos';
+import Updates from './components/Updates/updates';
+import Discover from './components/Discover/discover';
+import SocialMedia from './components/SocialMedia/social_media';
+// Import PreFooter
+import PreFooter from './components/PreFooter/pre_footer';
 
+function App() {
   return (
-    <>
-      {/* content */}
-      <Footer />
-    </>
+    <div className="min-h-screen bg-white">
+      <Navigation />
+      <Banner />
+      
+      <main>
+        <Industries />
+        <CaseStudyVideos />
+        <Updates />
+        <Discover />
+        <SocialMedia />
+        
+        {/* Phần Pre-Footer */}
+        <PreFooter />
+      </main>
+    </div>
   )
 }
 
-export default App
+export default App;
