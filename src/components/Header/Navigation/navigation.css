@@ -1,0 +1,29 @@
+/* src/components/Header/Navigation/navigation.css */
+
+/* Mô phỏng font logo DJI */
+.dji-logo-font {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900; /* Cực đậm */
+  font-style: italic; /* Nghiêng */
+  letter-spacing: -1px; /* Khoảng cách chữ xít lại */
+}
+
+/* Hiệu ứng hover cho link */
+.nav-link-hover {
+  position: relative;
+}
+
+.nav-link-hover::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background-color: #0070D5;
+  transition: width 0.3s ease-in-out;
+}
+
+.nav-link-hover:hover::after {
+  width: 100%;
+}
