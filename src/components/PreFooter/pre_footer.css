@@ -1,0 +1,125 @@
+/* src/components/PreFooter/pre_footer.css */
+
+.prefooter-section {
+  background-color: #fff;
+  padding: 80px 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  border-top: 1px solid #f1f1f1; /* Đường kẻ mờ ngăn cách */
+}
+
+.prefooter-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+/* Responsive: PC thì chia 2 cột lớn (Trái: Links, Phải: Newsletter) */
+@media (min-width: 1024px) {
+  .prefooter-container {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+/* --- PHẦN LINKS (BÊN TRÁI) --- */
+.prefooter-links-area {
+  flex: 1; /* Chiếm phần lớn không gian */
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 2 cột liên kết */
+  gap: 40px 80px; /* Khoảng cách hàng/cột */
+  max-width: 600px;
+}
+
+.pf-item h3 {
+  font-size: 20px;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 12px;
+}
+
+.pf-link {
+  display: inline-flex;
+  align-items: center;
+  color: #0070D5; /* Màu xanh DJI */
+  font-size: 14px;
+  text-decoration: none;
+  transition: opacity 0.3s;
+}
+
+.pf-link:hover {
+  opacity: 0.8;
+}
+
+.pf-arrow {
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+}
+
+/* --- PHẦN NEWSLETTER (BÊN PHẢI) --- */
+.prefooter-newsletter {
+  flex: 1;
+  max-width: 450px; /* Giới hạn chiều rộng cho đẹp */
+}
+
+.prefooter-newsletter h3 {
+  font-size: 20px;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 16px;
+}
+
+.pf-desc {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.pf-form {
+  display: flex;
+  height: 48px;
+}
+
+.pf-input {
+  flex-grow: 1;
+  border: 1px solid #ddd;
+  padding: 0 16px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s;
+  border-right: none; /* Bỏ viền phải để nối liền nút */
+  border-radius: 2px 0 0 2px;
+}
+
+.pf-input:focus {
+  border-color: #0070D5;
+}
+
+.pf-btn {
+  background-color: #999; /* Màu xám giống hình */
+  color: white;
+  border: none;
+  padding: 0 24px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 0 2px 2px 0;
+  transition: background-color 0.3s;
+}
+
+.pf-btn:hover {
+  background-color: #777;
+}
+
+/* Responsive Mobile */
+@media (max-width: 640px) {
+  .prefooter-links-area {
+    grid-template-columns: 1fr; /* Mobile chỉ 1 cột dọc */
+    gap: 32px;
+  }
+}

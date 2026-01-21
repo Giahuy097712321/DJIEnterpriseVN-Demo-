@@ -1,0 +1,31 @@
+/* src/components/Banner/banner.css */
+
+/* Tùy chỉnh nút mũi tên (Navigation) */
+.swiper-button-next,
+.swiper-button-prev {
+  color: white !important; /* Mũi tên màu trắng */
+  opacity: 0.6;
+  transition: opacity 0.3s;
+  transform: scale(0.7); /* Thu nhỏ mũi tên lại một chút cho tinh tế */
+}
+
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+  opacity: 1;
+}
+
+/* Tùy chỉnh thanh phân trang (Pagination) thành dạng vạch kẻ */
+.swiper-pagination-bullet {
+  width: 24px !important;      /* Chiều dài vạch */
+  height: 2px !important;      /* Độ dày vạch */
+  border-radius: 0 !important; /* Không bo tròn */
+  background: rgba(255, 255, 255, 0.5) !important; /* Màu xám mờ */
+  opacity: 1 !important;
+  margin: 0 4px !important;
+  transition: all 0.3s;
+}
+
+.swiper-pagination-bullet-active {
+  background: #ffffff !important; /* Màu trắng sáng khi được chọn */
+  height: 3px !important;         /* Dày hơn chút khi active */
+}
