@@ -1,0 +1,178 @@
+.footer {
+  position: static;      /* hoặc xoá hẳn position */
+  width: 100%;
+  background-color: #1c1c1c;
+  color: #bfbfbf;
+  padding: 60px 40px 20px;
+  font-family: Arial, sans-serif;
+}
+
+
+
+.footer-container {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 80%;
+  margin: auto;
+}
+
+
+.footer-column h4 {
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 12px;
+  text-align: left;
+
+}
+
+.footer-column a {
+  display: block;
+  color: #9a9a9a;
+  font-size: 13px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  text-align: left;
+}
+
+.footer-column a:hover {
+  color: #ffffff;
+}
+
+.mt {
+  margin-top: 20px;
+}
+
+.subscribe-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.subscribe-line h4 {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.subscribe {
+  position: relative;
+  width: 220px;
+}
+
+.subscribe input {
+  width: 100%;
+  padding: 8px 40px 8px 10px; 
+  height: 40px ;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  color: #fff;
+  outline: none;
+  border-radius: 10px;
+}
+.subscribe-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;              
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0;
+}
+
+.subscribe-btn:hover {
+  color: #fff;
+}
+
+
+.footer-bottom {
+  border-top: 1px solid #333;
+  margin-top: 40px;
+  padding-top: 20px;
+  font-size: 15px;
+  color: #888;
+}
+
+.footer-bottom-row {
+  max-width: 80%;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.footer-left a {
+  color: #888;
+  text-decoration: none;
+}
+
+.footer-left a:hover {
+  color: #fff;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 18px;
+  color: #fff;
+  margin-right: 10px;
+}
+.social-icons {
+  display: flex;
+  gap: 8px;   /* 👈 cách nhau xíu (có thể thử 6–8px) */
+}
+
+.social-icons a {
+  color: #aaa;
+  font-size: 18px;
+}
+
+.social-icons a:hover {
+  color: #fff;
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.small-text a {
+  font-size: 11px;
+}
+
+.small-text span {
+  opacity: 0.5;
+}
+
+.copyright {
+  max-width: 80%;
+  margin: 8px auto 0;
+  font-size: 14px;
+  text-align: left;
+  color: #666;
+}
+
+
+/* Responsive */
+@media (max-width: 900px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+  }
+}

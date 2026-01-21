@@ -1,0 +1,115 @@
+/* src/components/Discover/discover.css */
+
+.discover-section {
+  background-color: #fff; /* Nền trắng */
+  padding: 80px 0;
+  font-family: sans-serif;
+}
+
+.discover-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.discover-title {
+  font-size: 36px;
+  font-weight: bold;
+  text-align: center;
+  color: #111;
+  margin-bottom: 48px;
+}
+
+/* Grid 2 cột lớn */
+.discover-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media (min-width: 900px) {
+  .discover-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- CARD STYLES (Dạng ngang) --- */
+.discover-card {
+  display: flex; /* Xếp ngang */
+  background-color: #f9fafb; /* Nền xám nhạt */
+  height: 280px; /* Chiều cao cố định */
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.discover-card:hover {
+  box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+/* Phần Ảnh (Bên trái - 45%) */
+.discover-img-wrapper {
+  width: 45%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.discover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.discover-card:hover .discover-img {
+  transform: scale(1.05);
+}
+
+/* Phần Nội Dung (Bên phải - 55%) */
+.discover-content {
+  width: 55%;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Căn giữa theo chiều dọc */
+}
+
+.discover-card-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 16px;
+  transition: color 0.3s;
+}
+
+.discover-card:hover .discover-card-title {
+  color: #0070D5;
+}
+
+.discover-desc {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.discover-link {
+  display: inline-flex;
+  align-items: center;
+  color: #0070D5;
+  font-weight: 500;
+  font-size: 15px;
+  transition: opacity 0.3s;
+}
+
+.discover-link:hover {
+  opacity: 0.8;
+}
+
+.discover-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+}
