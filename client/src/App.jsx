@@ -20,7 +20,7 @@ import PreFooter from './components/PreFooter/pre_footer';
 import PublicSafety from './pages/PublicSafety/publicSafety';
 
 // [MỚI] Import trang Chi tiết Ứng dụng
-import ApplicationDetail from './pages/Details/ApplicationDetail';
+import ApplicationDetail from './pages/Details/applicationDetail';
 
 import Contact from "./pages/Contact/contact";
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";

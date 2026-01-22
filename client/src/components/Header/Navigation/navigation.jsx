@@ -14,7 +14,11 @@ const menuData = {
         content: [
           { 
             title: 'Law Enforcement', 
-            items: ['Situational Awareness', 'First Response', 'Collision Reconstruction']
+            items: [
+              { label: 'Situational Awareness', path: '/industries/public-safety/situational-awareness' },
+              'First Response',
+              'Collision Reconstruction'
+            ]
           },
           { title: 'Firefighting', items: ['Urban Fires', 'Wildfires', 'Additional Response'] },
           { title: 'Emergency Response', items: ['Disaster Response'] },
