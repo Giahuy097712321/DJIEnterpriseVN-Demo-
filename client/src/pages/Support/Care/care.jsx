@@ -13,7 +13,7 @@ const Care = () => {
           </div>
 
           <img
-            src="/images/care-hero.png"
+            src="https://tse1.mm.bing.net/th/id/OIP.tzejGTG1jbMUModzxSmjwwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3"
             alt="DJI Care"
           />
         </div>
