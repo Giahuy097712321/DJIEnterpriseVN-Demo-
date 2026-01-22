@@ -153,3 +153,87 @@ textarea {
 .sidebar-box li {
   margin-bottom: 6px;
 }
+/* =========================
+   RESPONSIVE CONTACT PAGE
+   ========================= */
+
+/* TABLET & MOBILE */
+@media (max-width: 1024px) {
+  .contact-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .contact-page {
+    padding: 40px 16px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+  /* TITLE */
+  .contact-form h1 {
+    font-size: 26px;
+  }
+
+  .desc {
+    font-size: 14px;
+  }
+
+  /* FORM ROW → 1 COLUMN */
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* CHECKBOX GROUP → 1 COLUMN */
+  .checkbox-group {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* TEXTAREA */
+  textarea {
+    height: 120px;
+  }
+
+  /* SUBMIT BUTTON FULL WIDTH */
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  /* SIDEBAR */
+  .contact-sidebar {
+    gap: 16px;
+  }
+
+  .sidebar-box {
+    padding: 16px;
+  }
+
+  .sidebar-box h3 {
+    font-size: 15px;
+  }
+
+  .sidebar-box a {
+    font-size: 13px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 480px) {
+  .contact-form h1 {
+    font-size: 22px;
+  }
+
+  .checkbox-policy {
+    align-items: flex-start;
+  }
+
+  .checkbox-policy label {
+    font-size: 12px;
+  }
+}

@@ -7,13 +7,13 @@ const Industries = () => {
       id: 1,
       title: "Public Safety",
       description: "Better serve your communities with accurate and timely aerial intel.",
-      image: "https://images.unsplash.com/photo-1588616335022-b52972988114?q=80&w=2070&auto=format&fit=crop"
+      image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070&auto=format&fit=crop"
     },
     {
       id: 2,
       title: "Geospatial",
       description: "Digitize your assets and manage with drone solutions.",
-      image: "https://images.unsplash.com/photo-1528659550920-559d81640989?q=80&w=2070&auto=format&fit=crop"
+      image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070&auto=format&fit=crop"
     },
     {
       id: 3,

@@ -111,10 +111,7 @@ const Footer = () => {
                         <Link to="#">Cookie Preferences</Link>
                     </div>
 
-                    <div className="footer-right language">
-                        <IoGlobeOutline />
-                        <span>English</span>
-                    </div>
+                
                 </div>
 
                 <p className="copyright">
