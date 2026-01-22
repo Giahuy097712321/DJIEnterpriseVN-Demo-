@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './navigation.css';
 
+
+
 // --- DỮ LIỆU MENU (GIỮ NGUYÊN) ---
 const menuData = {
   Industries: {
@@ -66,9 +68,9 @@ const menuData = {
   Support: {
     type: 'simple',
     columns: [
-      { title: 'Data Security', desc: 'Put Your Data First' },
-      { title: 'Service Request and Inquiry', desc: 'Start your service journey' },
-      { title: 'DJI Care Enterprise', desc: 'Comprehensive Fleet Protection' },
+      { title: 'Data Security', desc: 'Put Your Data First', link: '/data-security' },
+      { title: 'Service Request and Inquiry', desc: 'Start your service journey', link: '/service-request' },
+      { title: 'DJI Care Enterprise', desc: 'Comprehensive Fleet Protection', link: '/care' },
       { title: 'UTC Training', desc: 'UAS Training Center' },
       { title: 'Fly Safe', desc: 'Tips, Regulations, and Geo Unlocking' },
       { title: 'DJI Maintenance Program', desc: 'Keep Your Fleet Online' }
@@ -101,7 +103,7 @@ const Navigation = () => {
     <nav className="navbar" onMouseLeave={handleMouseLeave}>
       <div className="nav-container">
         <div className="nav-wrapper">
-          
+
           {/* LOGO */}
           <Link to="/" className="nav-logo">
             <span className="logo-text">DJI</span>
@@ -111,7 +113,7 @@ const Navigation = () => {
           {/* DESKTOP MENU */}
           <div className="nav-menu-desktop">
             {['Industries', 'Products', 'Ecosystem', 'Learning Center', 'Insights', 'Events', 'Support'].map((item) => (
-              <div 
+              <div
                 key={item}
                 className="nav-item"
                 onMouseEnter={() => handleMouseEnter(item)}
@@ -128,37 +130,40 @@ const Navigation = () => {
 
           {/* RIGHT BUTTONS */}
           <div className="nav-buttons">
-            <a href="#" className="btn-contact">Contact Us</a>
+            <Link to="/contact" className="btn-contact">
+              Contact Us
+            </Link>
+
             <a href="#" className="btn-store">Store</a>
           </div>
 
           {/* MOBILE TOGGLE */}
           <div className="nav-mobile-toggle">
-             <button className="toggle-btn" onClick={() => setIsOpenMobile(!isOpenMobile)}>
-                <svg className="icon-menu" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-             </button>
+            <button className="toggle-btn" onClick={() => setIsOpenMobile(!isOpenMobile)}>
+              <svg className="icon-menu" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
 
       {/* --- MEGA MENU DROPDOWN --- */}
       {hoveredMenu && menuData[hoveredMenu] && (
-        <div 
-            className="mega-menu-overlay"
-            onMouseEnter={() => setHoveredMenu(hoveredMenu)}
+        <div
+          className="mega-menu-overlay"
+          onMouseEnter={() => setHoveredMenu(hoveredMenu)}
         >
           <div className="mega-menu-content">
-            
+
             {/* 1. LAYOUT: SIDEBAR (Industries) */}
             {menuData[hoveredMenu].type === 'sidebar' && (
               <div className="mm-sidebar-layout">
                 {/* CỘT TRÁI */}
                 <div className="mm-sidebar">
                   {menuData[hoveredMenu].tabs.map((tab, idx) => (
-                    <div 
-                      key={idx} 
+                    <div
+                      key={idx}
                       onMouseEnter={() => setActiveSubTab(idx)}
                       className={`mm-tab-item ${activeSubTab === idx ? 'active' : ''}`}
                     >
@@ -183,21 +188,21 @@ const Navigation = () => {
                       </div>
                     ))}
                   </div>
-                  
+
                   {/* Footer Link */}
                   <div className="mm-footer-link-wrapper">
                     {hoveredMenu === 'Industries' && activeSubTab === 0 ? (
-                        <Link 
-                            to="/industries/public-safety" 
-                            className="mm-footer-link"
-                            onClick={() => setHoveredMenu(null)}
-                        >
-                            {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
-                        </Link>
+                      <Link
+                        to="/industries/public-safety"
+                        className="mm-footer-link"
+                        onClick={() => setHoveredMenu(null)}
+                      >
+                        {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
+                      </Link>
                     ) : (
-                        <a href="#" className="mm-footer-link">
-                            {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
-                        </a>
+                      <a href="#" className="mm-footer-link">
+                        {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
+                      </a>
                     )}
                   </div>
                 </div>
@@ -210,11 +215,11 @@ const Navigation = () => {
                 {menuData[hoveredMenu].columns.map((col, idx) => (
                   <div key={idx} className="mm-product-item">
                     <div className="mm-product-header">
-                        <div className="mm-product-icon"></div>
-                        <div>
-                            <h4 className="mm-column-title" style={{marginBottom: '4px'}}>{col.category}</h4>
-                            <p className="mm-product-desc">{col.desc}</p>
-                        </div>
+                      <div className="mm-product-icon"></div>
+                      <div>
+                        <h4 className="mm-column-title" style={{ marginBottom: '4px' }}>{col.category}</h4>
+                        <p className="mm-product-desc">{col.desc}</p>
+                      </div>
                     </div>
                     <ul className="mm-list mm-product-list">
                       {col.items.map((item, iIdx) => (
@@ -228,17 +233,31 @@ const Navigation = () => {
               </div>
             )}
 
-             {/* 3. LAYOUT: SIMPLE (Support/Insights) */}
-             {menuData[hoveredMenu].type === 'simple' && (
+            {/* 3. LAYOUT: SIMPLE (Support/Insights) */}
+            {menuData[hoveredMenu].type === 'simple' && (
               <div className="mm-grid-4">
-                 {menuData[hoveredMenu].columns.map((col, idx) => (
-                   <div key={idx} className="mm-simple-col">
-                      <h4 className="mm-column-title">{col.title}</h4>
-                      <p className="mm-simple-desc">{col.desc}</p>
-                   </div>
-                 ))}
+                {menuData[hoveredMenu].columns.map((col, idx) => (
+                  <div key={idx} className="mm-simple-col">
+                    {col.link ? (
+                      <Link
+                        to={col.link}
+                        className="mm-simple-desc"
+                        onClick={() => setHoveredMenu(null)}
+                      >
+                        <strong>{col.title}</strong>
+                        <div>{col.desc}</div>
+                      </Link>
+                    ) : (
+                      <div className="mm-simple-desc">
+                        <strong>{col.title}</strong>
+                        <div>{col.desc}</div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
+
 
           </div>
         </div>
@@ -247,9 +266,9 @@ const Navigation = () => {
       {/* MOBILE MENU */}
       {isOpenMobile && (
         <div className="mobile-menu-drawer">
-           <div style={{textAlign: 'center', color: '#6b7280', marginTop: '40px'}}>
-              Mobile Navigation Content
-           </div>
+          <div style={{ textAlign: 'center', color: '#6b7280', marginTop: '40px' }}>
+            Mobile Navigation Content
+          </div>
         </div>
       )}
     </nav>
