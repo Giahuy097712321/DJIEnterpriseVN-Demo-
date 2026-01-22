@@ -26,6 +26,7 @@ import Contact from "./pages/Contact/contact";
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
+
 // Component Trang Chủ (Gom nhóm các phần nội dung của trang chủ lại)
 const HomePage = () => {
   return (
@@ -69,9 +70,9 @@ function App() {
           />
           <Route path="/contact" element={<Contact />} />
 
-           <Route path="/data-security" element={<DataSecurity />} />
-           <Route path="/service-request" element={<ServiceRequest />} />
-           <Route path="/care" element={<Care />} />
+           <Route path="/support/data-security" element={<DataSecurity />} />
+           <Route path="/support/service-request" element={<ServiceRequest />} />
+           <Route path="/support/care" element={<Care />} />
 
         </Routes>
 

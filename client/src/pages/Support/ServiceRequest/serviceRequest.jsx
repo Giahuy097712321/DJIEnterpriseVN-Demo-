@@ -13,7 +13,7 @@ const ServiceRequest = () => {
           </div>
 
           <img
-            src="/images/service-drone.png"
+            src="https://tse1.mm.bing.net/th/id/OIP.tzejGTG1jbMUModzxSmjwwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3"
             alt="Service Drone"
           />
         </div>
@@ -88,7 +88,7 @@ const ServiceRequest = () => {
 
           <div className="contact-right">
             <img
-              src="/images/support-team.png"
+              src="https://tse1.mm.bing.net/th/id/OIP.tzejGTG1jbMUModzxSmjwwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3"
               alt="Support Team"
             />
           </div>

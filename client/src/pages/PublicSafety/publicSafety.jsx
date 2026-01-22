@@ -24,17 +24,17 @@ const PublicSafety = () => {
         {
           title: "Mission Situational Awareness",
           desc: "Gain aerial intel on developing situations with real-time, high-quality imagery, supporting ground teams and enhancing decision-making.",
-          image: "https://images.unsplash.com/photo-1596564634358-1f55375778b4?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1527011046414-4781f1f94f8c?q=80&w=2069&auto=format&fit=crop"
         },
         {
           title: "First Response",
           desc: "Reduce response time and allocate resources more effectively with timely drone as first Responder (DFR) operations.",
-          image: "https://images.unsplash.com/photo-1543355209-40c497472097?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1527011046414-4781f1f94f8c?q=80&w=2069&auto=format&fit=crop"
         },
         {
           title: "Collision Reconstruction and Forensics",
           desc: "Clear roads faster with efficient and accurate drone-based data collection and reconstruction. Ensure personnel safety and digitize your forensics process.",
-          image: "https://images.unsplash.com/photo-1626079089592-5452f3605822?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1527011046414-4781f1f94f8c?q=80&w=2069&auto=format&fit=crop"
         }
       ]
     },
@@ -52,12 +52,12 @@ const PublicSafety = () => {
         {
           title: "Wildfires",
           desc: "Enhance wildfire response by providing critical aerial information. Identify hotspots more accurately and improve responder safety while aiding in the strategic deployment of resources.",
-          image: "https://images.unsplash.com/photo-1512411986422-482260667468?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1527011046414-4781f1f94f8c?q=80&w=2069&auto=format&fit=crop"
         },
         {
           title: "Additional Response",
           desc: "Diversify your response scope for Hazmat, water rescue, and other emergencies with multi-purpose aerial support.",
-          image: "https://images.unsplash.com/photo-1520626359218-e395567b5795?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1527011046414-4781f1f94f8c?q=80&w=2069&auto=format&fit=crop"
         }
       ]
     },
@@ -83,7 +83,7 @@ const PublicSafety = () => {
         {
           title: "Search and Rescue",
           desc: "Optimize search and rescue missions by swiftly scanning extensive and difficult-to-navigate landscapes, utilizing aerial thermal imaging to pinpoint the whereabouts of lost individuals.",
-          image: "https://images.unsplash.com/photo-1506543730435-e2c1d455b57d?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop"
         }
       ]
     },
@@ -96,7 +96,7 @@ const PublicSafety = () => {
         {
           title: "Private Security",
           desc: "Swiftly patrol large areas to identify potential security threats and support ground teams with enhanced situational awareness.",
-          image: "https://images.unsplash.com/photo-1551897486-075240217983?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop"
         }
       ]
     },
@@ -109,7 +109,7 @@ const PublicSafety = () => {
         {
           title: "Wildlife Protection",
           desc: "Drones enhance the efficiency of monitoring by quickly covering vast areas and pinpointing subjects of interest with high-resolution zoom and thermal imaging cameras.",
-          image: "https://images.unsplash.com/photo-1535940348721-a47732a3224b?q=80&w=2070&auto=format&fit=crop"
+          image: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop"
         }
       ]
     }
