@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 // --- Import các Component chung (Header, Footer) ---
 import Navigation from './components/Header/Navigation/navigation';
 import Footer from './components/Footer/footer';
@@ -14,6 +14,7 @@ import Discover from './components/Discover/discover';
 import SocialMedia from './components/SocialMedia/social_media';
 import PreFooter from './components/PreFooter/pre_footer';
 
+
 // --- Import Trang Con (Pages) ---
 // Lưu ý: Đảm bảo đường dẫn này đúng với cấu trúc thư mục thực tế của bạn
 import PublicSafety from './pages/PublicSafety/publicSafety';
@@ -21,6 +22,10 @@ import PublicSafety from './pages/PublicSafety/publicSafety';
 // [MỚI] Import trang Chi tiết Ứng dụng
 import ApplicationDetail from './pages/Details/ApplicationDetail';
 
+import Contact from "./pages/Contact/contact";
+import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
+import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
+import Care from "./pages/Support/Care/care";
 // Component Trang Chủ (Gom nhóm các phần nội dung của trang chủ lại)
 const HomePage = () => {
   return (
@@ -42,14 +47,15 @@ function App() {
   return (
     // Bọc toàn bộ ứng dụng trong Router
     <Router>
+      <ScrollToTop />
       <div className="min-h-screen bg-white flex flex-col">
-        
+
         {/* Navigation luôn hiển thị ở trên cùng mọi trang */}
         <Navigation />
 
         {/* Khu vực thay đổi nội dung dựa theo đường dẫn (URL) */}
         <Routes>
-          
+
           {/* 1. Đường dẫn gốc "/" -> Hiển thị Trang Chủ */}
           <Route path="/" element={<HomePage />} />
 
@@ -57,16 +63,21 @@ function App() {
           <Route path="/industries/public-safety" element={<PublicSafety />} />
 
           {/* [MỚI] 3. Đường dẫn chi tiết ứng dụng (khi bấm vào card trong Public Safety) */}
-          <Route 
-            path="/industries/public-safety/situational-awareness" 
-            element={<ApplicationDetail />} 
+          <Route
+            path="/industries/public-safety/situational-awareness"
+            element={<ApplicationDetail />}
           />
+          <Route path="/contact" element={<Contact />} />
+
+           <Route path="/data-security" element={<DataSecurity />} />
+           <Route path="/service-request" element={<ServiceRequest />} />
+           <Route path="/care" element={<Care />} />
 
         </Routes>
 
         {/* Footer luôn hiển thị ở dưới cùng mọi trang */}
         <Footer />
-        
+
       </div>
     </Router>
   );
