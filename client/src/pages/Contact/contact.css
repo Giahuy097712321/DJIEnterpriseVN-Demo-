@@ -1,0 +1,155 @@
+.contact-page {
+  background: #fff;
+  padding: 60px 0;
+}
+
+.contact-container {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 40px;
+}
+
+.contact-form h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.desc {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.contact-form hr {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 20px 0;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+textarea {
+  height: 100px;
+  resize: none;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+}
+
+.checkbox-item {
+  display: flex !important;
+  align-items: center;
+  gap: 10px ;       
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+
+.checkbox-policy {
+  display: flex;
+  align-items: center;     
+  gap: 8px;               
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.checkbox-policy input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  margin: 0;               
+}
+
+.checkbox-policy label {
+  margin: 0;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.checkbox-policy a {
+  color: #1677ff;
+  text-decoration: none;
+}
+
+.checkbox-policy a:hover {
+  text-decoration: underline;
+}
+
+
+.submit-btn {
+  margin-top: 20px;
+  background: #4096ff;
+  color: #fff;
+  border: none;
+  padding: 5px 30px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: #1677ff;
+}
+
+/* SIDEBAR */
+.contact-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-box {
+  background: #f7f7f7;
+  padding: 20px;
+}
+
+.sidebar-box h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.sidebar-box a {
+  color: #1677ff;
+  font-size: 14px;
+}
+
+.sidebar-box ul {
+  padding-left: 16px;
+}
+
+.sidebar-box li {
+  margin-bottom: 6px;
+}

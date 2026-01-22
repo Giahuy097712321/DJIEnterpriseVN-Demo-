@@ -1,9 +1,13 @@
 import "./Footer.css";
-import { IoMailOutline, IoLogoFacebook, IoLogoYoutube, IoLogoInstagram } from "react-icons/io5";
+import {
+    IoMailOutline,
+    IoLogoFacebook,
+    IoLogoYoutube,
+    IoLogoInstagram,
+    IoGlobeOutline
+} from "react-icons/io5";
 import { FaXTwitter } from "react-icons/fa6";
-import { IoGlobeOutline } from "react-icons/io5";
-import Button from '@mui/material/Button';
-
+import { Link } from "react-router-dom";
 
 const Footer = () => {
     return (
@@ -12,101 +16,99 @@ const Footer = () => {
 
                 <div className="footer-column">
                     <h4>Product Categories</h4>
-                    <a href="#">Consumer</a>
-                    <a href="#">Professional</a>
-                    <a href="#">Enterprise</a>
-                    <a href="#">Components</a>
+                    <Link to="#">Consumer</Link>
+                    <Link to="#">Professional</Link>
+                    <Link to="#">Enterprise</Link>
+                    <Link to="#">Components</Link>
 
                     <h4 className="mt">Service Plan</h4>
-                    <a href="#">DJI Care</a>
-                    <a href="#">DJI Care Refresh</a>
+                    <Link to="#">DJI Care</Link>
+                    <Link to="#">DJI Care Refresh</Link>
                 </div>
 
                 <div className="footer-column">
                     <h4>Where to Buy</h4>
-                    <a href="#">DJI Online Store</a>
-                    <a href="#">Flagship Stores</a>
-                    <a href="#">DJI-Operated Stores</a>
-                    <a href="#">Retail Stores</a>
-                    <a href="#">Pro Retailers</a>
+                    <Link to="#">DJI Online Store</Link>
+                    <Link to="#">Flagship Stores</Link>
+                    <Link to="#">DJI-Operated Stores</Link>
+                    <Link to="#">Retail Stores</Link>
+                    <Link to="#">Pro Retailers</Link>
 
                     <h4 className="mt">Cooperation</h4>
-                    <a href="#">Become a Dealer</a>
-                    <a href="#">Apply for Authorized Store</a>
+                    <Link to="#">Become a Dealer</Link>
+                    <Link to="#">Apply for Authorized Store</Link>
                 </div>
 
                 <div className="footer-column">
                     <h4>Support</h4>
-                    <a href="#">Product Support</a>
-                    <a href="#">Repair Services</a>
-                    <a href="#">Help Center</a>
-                    <a href="#">Download Center</a>
-                    <a href="#">Security and Privacy</a>
+                    <Link to="#">Product Support</Link>
+                    <Link to="#">Repair Services</Link>
+                    <Link to="#">Help Center</Link>
+                    <Link to="#">Download Center</Link>
+                    <Link to="#">Security and Privacy</Link>
                 </div>
 
                 <div className="footer-column">
                     <h4>Explore</h4>
-                    <a href="#">Newsroom</a>
-                    <a href="#">Buying Guides</a>
-                    <a href="#">Mini Drones</a>
-                    <a href="#">DJI Camera Drones</a>
+                    <Link to="#">Newsroom</Link>
+                    <Link to="#">Buying Guides</Link>
+                    <Link to="#">Mini Drones</Link>
+                    <Link to="#">DJI Camera Drones</Link>
                 </div>
 
                 <div className="footer-column">
                     <h4>Community</h4>
-                    <a href="#">SkyPixel</a>
-                    <a href="#">DJI Forum</a>
-                    <a href="#">Developer</a>
+                    <Link to="#">SkyPixel</Link>
+                    <Link to="#">DJI Forum</Link>
+                    <Link to="#">Developer</Link>
 
                     <h4 className="mt">Subscribe</h4>
-
                     <div className="subscribe">
                         <input type="email" placeholder="Your email address" />
                         <button className="subscribe-btn">
                             <IoMailOutline />
                         </button>
                     </div>
-
-
                 </div>
 
             </div>
 
-            {/* ===== FOOTER BOTTOM ===== */}
-            <div className="footer-bottom">
-                {/* Row 1 */}
-                <div className="footer-bottom-row">
-                    <div className="footer-left">
-                        <a href="#">Who We Are</a>
-                        <a href="#">Contact Us</a>
-                        <a href="#">Careers</a>
-                        <a href="#">Dealer Portal</a>
-                        <a href="#">RoboMaster</a>
-                        <a href="#">DJI Entertainment</a>
-                    </div>
-
-                    <div className="footer-right social-icons">
-                        <a href="#"><IoLogoFacebook /></a>
-                        <a href="#"><FaXTwitter /></a>
-                        <a href="#"><IoLogoYoutube /></a>
-                        <a href="#"><IoLogoInstagram /></a>
-                    </div>
+            {/* ===== TOP LINKS ===== */}
+            <div className="footer-top-links">
+                <div className="footer-left">
+                    <Link to="#">Who We Are</Link>
+                    <Link to="/contact">
+                        Contact Us
+                    </Link>
+                    <Link to="#">Careers</Link>
+                    <Link to="#">Dealer Portal</Link>
+                    <Link to="#">RoboMaster</Link>
+                    <Link to="#">DJI Entertainment</Link>
                 </div>
 
-                {/* Row 2 */}
+                <div className="footer-right social-icons">
+                    <Link to="#"><IoLogoFacebook /></Link>
+                    <Link to="#"><FaXTwitter /></Link>
+                    <Link to="#"><IoLogoYoutube /></Link>
+                    <Link to="#"><IoLogoInstagram /></Link>
+                </div>
+            </div>
+
+            {/* ===== FOOTER BOTTOM ===== */}
+            <div className="footer-bottom">
                 <div className="footer-bottom-row">
                     <div className="footer-left small-text">
-                        <a href="#">DJI Privacy Policy</a>
+                        <Link to="#">DJI Privacy Policy</Link>
                         <span>·</span>
-                        <a href="#">Use of Cookies</a>
+                        <Link to="#">Use of Cookies</Link>
                         <span>·</span>
-                        <a href="#">Terms of Use</a>
+                        <Link to="#">Terms of Use</Link>
                         <span>·</span>
-                        <a href="#">Business Information</a>
+                        <Link to="#">Business Information</Link>
                         <span>·</span>
-                        <a href="#">Do Not Sell Or Share My Personal Information</a>
+                        <Link to="#">Do Not Sell Or Share My Personal Information</Link>
                         <span>·</span>
-                        <a href="#">Cookie Preferences</a>
+                        <Link to="#">Cookie Preferences</Link>
                     </div>
 
                     <div className="footer-right language">
@@ -119,7 +121,6 @@ const Footer = () => {
                     Copyright © 2026 DJI All Rights Reserved.
                 </p>
             </div>
-
         </footer>
     );
 };
