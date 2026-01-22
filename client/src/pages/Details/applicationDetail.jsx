@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import './ApplicationDetail.css'; // Import file CSS vừa tạo
+import './ApplicationDetail.css';
 
 const ApplicationDetail = () => {
   useEffect(() => {
@@ -127,6 +127,103 @@ const ApplicationDetail = () => {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* 5. CONTACT US SECTION */}
+      <div className="contact-section">
+        <div className="contact-container-compact">
+          
+          <div className="contact-box-light">
+              <h2 className="section-title-contact">Contact Us</h2>
+              <p className="contact-desc">
+                For more information about product demo or trial, leave your contact information in the form below. 
+                You can also reach out <a href="#">to your local dealer</a> for more information.
+              </p>
+              
+              <form className="contact-form-grid">
+                {/* Row 1 */}
+                <div className="form-group">
+                  <label className="form-label">Name *</label>
+                  <input type="text" className="form-input-light" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Tel *</label>
+                  <input type="text" className="form-input-light" />
+                </div>
+
+                {/* Row 2 */}
+                <div className="form-group">
+                  <label className="form-label">Email *</label>
+                  <input type="email" className="form-input-light" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Company *</label>
+                  <input type="text" className="form-input-light" />
+                </div>
+                
+                {/* Row 3 */}
+                <div className="form-group">
+                  <label className="form-label">Industry *</label>
+                  <select className="form-select-light">
+                      <option value="">Industry *</option>
+                      <option>Public Safety</option>
+                      <option>Energy</option>
+                      <option>Agriculture</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Region *</label>
+                  <select className="form-select-light">
+                      <option>North America</option>
+                      <option>Europe</option>
+                      <option>Asia</option>
+                  </select>
+                </div>
+
+                {/* Row 4 */}
+                <div className="form-group">
+                  <label className="form-label">Country *</label>
+                  <select className="form-select-light">
+                      <option>United States</option>
+                      <option>Canada</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">State/Province *</label>
+                  <select className="form-select-light">
+                      <option value="">State *</option>
+                      <option>California</option>
+                      <option>New York</option>
+                      <option>Texas</option>
+                  </select>
+                </div>
+
+                {/* Text Area Remark (Full width) */}
+                <div className="form-group" style={{gridColumn: '1 / -1'}}>
+                    <label className="form-label">Remark</label>
+                    <textarea className="form-input-light" rows="4" placeholder="Remark"></textarea>
+                </div>
+
+                {/* Checkbox Area */}
+                <div className="checkbox-group">
+                    <label className="checkbox-label">
+                        <input type="checkbox" /> 
+                        <span>I would like to receive the DJI Enterprise Newsletter.</span>
+                    </label>
+                    <label className="checkbox-label">
+                        <input type="checkbox" /> 
+                        <span>I agree to the <a href="#">DJI Privacy Policy</a> and the <a href="#">Terms of Use</a>.</span>
+                    </label>
+                </div>
+
+                {/* Submit Button */}
+                <div className="submit-btn-wrapper">
+                  <button type="button" className="submit-btn-blue">Submit</button>
+                </div>
+              </form>
+          </div>
+          
         </div>
       </div>
 
