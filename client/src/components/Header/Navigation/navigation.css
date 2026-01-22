@@ -312,10 +312,7 @@
   padding-left: 16px;
 }
 
-.mm-simple-col:first-child {
-  border-left: none;
-  padding-left: 0;
-}
+
 
 .mm-simple-desc {
   font-size: 13px;

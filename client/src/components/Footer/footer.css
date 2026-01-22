@@ -61,7 +61,7 @@
 .subscribe input {
   width: 100%;
   padding: 8px 40px 8px 10px; 
-  height: 40px ;
+  height: 30px ;
   background: #2a2a2a;
   border: 1px solid #444;
   color: #fff;
@@ -88,7 +88,7 @@
 
 .footer-bottom {
   border-top: 1px solid #333;
-  margin-top: 40px;
+  margin-top: 5px;
   padding-top: 20px;
   font-size: 15px;
   color: #888;
@@ -128,12 +128,12 @@
 }
 .social-icons {
   display: flex;
-  gap: 8px;   /* 👈 cách nhau xíu (có thể thử 6–8px) */
+  gap: 8px;  
 }
 
 .social-icons a {
   color: #aaa;
-  font-size: 18px;
+  font-size: 20px !important;
 }
 
 .social-icons a:hover {
@@ -161,6 +161,33 @@
   font-size: 14px;
   text-align: left;
   color: #666;
+}
+
+.footer-top-links {
+  max-width: 80%;
+  margin: 0 auto; 
+  margin-top: 30px;               
+  padding: 10px 0;              
+  display: flex;                 
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+.footer-top-links .footer-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.footer-top-links a {
+  color: #888;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.footer-top-links a:hover {
+  color: #fff;
 }
 
 
