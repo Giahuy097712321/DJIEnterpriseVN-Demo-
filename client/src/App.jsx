@@ -1,34 +1,75 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+
+// --- Import các Component chung (Header, Footer) ---
 import Navigation from './components/Header/Navigation/navigation';
+import Footer from './components/Footer/footer';
+
+// --- Import các Component của Trang Chủ ---
 import Banner from './components/Banner/banner';
 import Industries from './components/Industries/industries';
 import CaseStudyVideos from './components/CaseStudyVideos/case_study_videos';
 import Updates from './components/Updates/updates';
 import Discover from './components/Discover/discover';
 import SocialMedia from './components/SocialMedia/social_media';
-import Footer from './components/Footer/footer.jsx';
 import PreFooter from './components/PreFooter/pre_footer';
 
-function App() {
+// --- Import Trang Con (Pages) ---
+// Lưu ý: Đảm bảo đường dẫn này đúng với cấu trúc thư mục thực tế của bạn
+import PublicSafety from './pages/PublicSafety/publicSafety';
+
+// [MỚI] Import trang Chi tiết Ứng dụng
+import ApplicationDetail from './pages/Details/ApplicationDetail';
+
+// Component Trang Chủ (Gom nhóm các phần nội dung của trang chủ lại)
+const HomePage = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navigation />
+    <>
       <Banner />
-      
       <main>
         <Industries />
         <CaseStudyVideos />
         <Updates />
         <Discover />
         <SocialMedia />
-
-        
-        {/* Phần Pre-Footer */}
         <PreFooter />
       </main>
-              <Footer />
-    </div>
-  )
+    </>
+  );
+};
+
+function App() {
+  return (
+    // Bọc toàn bộ ứng dụng trong Router
+    <Router>
+      <div className="min-h-screen bg-white flex flex-col">
+        
+        {/* Navigation luôn hiển thị ở trên cùng mọi trang */}
+        <Navigation />
+
+        {/* Khu vực thay đổi nội dung dựa theo đường dẫn (URL) */}
+        <Routes>
+          
+          {/* 1. Đường dẫn gốc "/" -> Hiển thị Trang Chủ */}
+          <Route path="/" element={<HomePage />} />
+
+          {/* 2. Đường dẫn "/industries/public-safety" -> Hiển thị trang Public Safety */}
+          <Route path="/industries/public-safety" element={<PublicSafety />} />
+
+          {/* [MỚI] 3. Đường dẫn chi tiết ứng dụng (khi bấm vào card trong Public Safety) */}
+          <Route 
+            path="/industries/public-safety/situational-awareness" 
+            element={<ApplicationDetail />} 
+          />
+
+        </Routes>
+
+        {/* Footer luôn hiển thị ở dưới cùng mọi trang */}
+        <Footer />
+        
+      </div>
+    </Router>
+  );
 }
 
 export default App;
