@@ -1,0 +1,201 @@
+/* src/pages/PublicSafety.css */
+
+/* --- GENERAL --- */
+.ps-container-fluid {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #111;
+  background-color: #fff;
+}
+
+.ps-content-bg {
+  background-color: #f7f8fa; /* Nền xám nhạt */
+}
+
+.ps-main-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+/* --- HERO SECTION --- */
+.ps-hero {
+  position: relative;
+  height: 400px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .ps-hero {
+    height: 500px;
+  }
+}
+
+.ps-hero-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.ps-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ps-hero-overlay {
+  position: absolute;
+  inset: 0;
+  /* Gradient tím than/đen */
+  background: linear-gradient(to right, rgba(33, 26, 48, 0.8), rgba(33, 26, 48, 0.6));
+  mix-blend-mode: multiply;
+}
+
+.ps-hero-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  color: white;
+  padding: 0 16px;
+  max-width: 896px;
+  margin: 40px auto 0;
+}
+
+.ps-hero-title {
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  .ps-hero-title {
+    font-size: 48px;
+  }
+}
+
+.ps-hero-subtitle {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #f3f4f6;
+  max-width: 768px;
+  margin: 0 auto;
+}
+
+/* --- SECTIONS --- */
+.ps-section {
+  margin-bottom: 80px;
+  scroll-margin-top: 100px; /* Để khi scroll tới id không bị che bởi header */
+}
+
+.ps-section:last-child {
+  margin-bottom: 0;
+}
+
+.ps-section-header {
+  text-align: center;
+  margin-bottom: 40px;
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ps-section-title {
+  font-size: 30px;
+  font-weight: 400; /* Font mảnh theo thiết kế */
+  margin-bottom: 16px;
+  color: #111;
+}
+
+.ps-section-desc {
+  color: #4b5563;
+  line-height: 1.6;
+  font-weight: 300;
+  font-size: 15px;
+}
+
+.ps-app-heading {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #1f2937;
+}
+
+/* --- GRID LAYOUTS --- */
+.ps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+/* Modifier cho grid 3 cột */
+@media (min-width: 768px) {
+  .ps-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Modifier cho grid 2 cột (cho các section layout 'single' nhưng có nhiều item) */
+@media (min-width: 768px) {
+  .ps-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- CARDS --- */
+.ps-card {
+  background-color: white;
+  display: block; /* Link hoạt động như block */
+  text-decoration: none;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.ps-card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.ps-card-img-wrapper {
+  overflow: hidden;
+  height: 220px;
+  width: 100%;
+}
+
+.ps-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.ps-card:hover .ps-card-img {
+  transform: scale(1.05);
+}
+
+.ps-card-body {
+  padding: 24px;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ps-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: #111;
+  transition: color 0.3s ease;
+}
+
+.ps-card:hover .ps-card-title {
+  color: #0070D5; /* Màu xanh DJI */
+}
+
+.ps-card-desc {
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.6;
+  font-weight: 300;
+}
