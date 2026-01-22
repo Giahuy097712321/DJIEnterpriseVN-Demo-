@@ -1,74 +1,61 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './navigation.css';
 
-// --- DỮ LIỆU MENU (MÔ PHỎNG THEO HÌNH ẢNH) ---
+// --- DỮ LIỆU MENU (GIỮ NGUYÊN) ---
 const menuData = {
   Industries: {
-    type: 'sidebar', // Loại menu có sidebar bên trái (giống hình 1)
-    sidebar: ['Public Safety', 'Geospatial', 'Inspection'],
-    content: [
+    type: 'sidebar',
+    tabs: [
       {
-        title: 'Law Enforcement',
-        items: ['Situational Awareness', 'First Response', 'Collision Reconstruction']
+        name: 'Public Safety',
+        content: [
+          { title: 'Law Enforcement', items: ['Situational Awareness', 'First Response', 'Collision Reconstruction'] },
+          { title: 'Firefighting', items: ['Urban Fires', 'Wildfires', 'Additional Response'] },
+          { title: 'Emergency Response', items: ['Disaster Response'] },
+          { title: 'Search and Rescue', items: ['Search and Rescue'] },
+          { title: 'Private Security', items: ['Private Security'] }
+        ],
+        footerLink: 'Learn more about Public Safety solutions >'
       },
       {
-        title: 'Firefighting',
-        items: ['Urban Fires', 'Wildfires', 'Additional Response']
+        name: 'Geospatial',
+        content: [
+          { title: 'Surveying & Mapping', items: ['Land Surveying', 'Urban Planning', 'Cadastral Surveying'] },
+          { title: 'AEC', items: ['Construction Monitoring', 'Site Progression', '3D Modeling'] },
+          { title: 'Natural Resources', items: ['Forestry Management', 'Environmental Monitoring'] }
+        ],
+        footerLink: 'Learn more about Geospatial solutions >'
       },
       {
-        title: 'Emergency Response',
-        items: ['Disaster Response']
-      },
-      {
-        title: 'Search and Rescue',
-        items: ['Search and Rescue']
-      },
-      {
-        title: 'Private Security',
-        items: ['Private Security']
+        name: 'Inspection',
+        content: [
+          { title: 'Energy', items: ['Powerline Inspection', 'Solar Farm Inspection', 'Wind Turbine Inspection'] },
+          { title: 'Oil & Gas', items: ['Pipeline Inspection', 'Refinery Inspection'] },
+          { title: 'Infrastructure', items: ['Bridge Inspection', 'Road Inspection', 'Building Façade'] }
+        ],
+        footerLink: 'Learn more about Inspection solutions >'
       }
     ]
   },
   Products: {
-    type: 'grid', // Loại menu lưới icon + text (giống hình 2)
+    type: 'grid',
     columns: [
-      {
-        category: 'Drones',
-        desc: 'Aerial tools for your daily tasks',
-        items: ['DJI Matrice 400', 'Matrice 350 RTK', 'DJI Matrice 4 Series', 'DJI Mavic 3 Enterprise Series', 'Matrice 30 Series', 'DJI FlyCart 30']
-      },
-      {
-        category: 'Payloads',
-        desc: 'Gather data from multiple angles',
-        items: ['Zenmuse L2', 'Zenmuse H30 Series', 'Zenmuse H20N', 'Zenmuse P1', 'Zenmuse H20 Series']
-      },
-      {
-        category: 'Remote Drone Operation',
-        desc: 'For Roads Less Traveled',
-        items: ['DJI Dock 3', 'DJI Dock 2', 'DJI Dock']
-      },
-      {
-        category: 'Software',
-        desc: 'Create digital transformation',
-        items: ['DJI FlightHub 2', 'DJI Terra', 'DJI Modify']
-      }
+      { category: 'Drones', desc: 'Aerial tools for your daily tasks', items: ['DJI Matrice 400', 'Matrice 350 RTK', 'DJI Matrice 4 Series', 'DJI Mavic 3 Enterprise Series', 'Matrice 30 Series', 'DJI FlyCart 30'] },
+      { category: 'Payloads', desc: 'Gather data from multiple angles', items: ['Zenmuse L2', 'Zenmuse H30 Series', 'Zenmuse H20N', 'Zenmuse P1', 'Zenmuse H20 Series'] },
+      { category: 'Remote Drone Operation', desc: 'For Roads Less Traveled', items: ['DJI Dock 3', 'DJI Dock 2', 'DJI Dock'] },
+      { category: 'Software', desc: 'Create digital transformation', items: ['DJI FlightHub 2', 'DJI Terra', 'DJI Modify'] }
     ]
   },
   Ecosystem: {
-    type: 'simple', // Loại đơn giản (giống hình 3)
+    type: 'simple',
     columns: [
-      {
-        title: 'Ecosystem Solution Catalogue',
-        desc: 'Learn DJI Ecosystem Solution to Expand Drone Application'
-      },
-      {
-        title: 'DJI Developer',
-        desc: 'Automate DJI Drones with Powerful Customization Tools'
-      }
+      { title: 'Ecosystem Solution Catalogue', desc: 'Learn DJI Ecosystem Solution to Expand Drone Application' },
+      { title: 'DJI Developer', desc: 'Automate DJI Drones with Powerful Customization Tools' }
     ]
   },
   Insights: {
-    type: 'simple', // Giống hình 4
+    type: 'simple',
     columns: [
       { title: 'Blogs', desc: 'The latest on enterprise drones' },
       { title: 'Users Stories', desc: 'How industry leaders are putting drones to work' },
@@ -77,7 +64,7 @@ const menuData = {
     ]
   },
   Support: {
-    type: 'simple', // Giống hình 5
+    type: 'simple',
     columns: [
       { title: 'Data Security', desc: 'Put Your Data First' },
       { title: 'Service Request and Inquiry', desc: 'Start your service journey' },
@@ -92,8 +79,12 @@ const menuData = {
 const Navigation = () => {
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [hoveredMenu, setHoveredMenu] = useState(null);
+  const [activeSubTab, setActiveSubTab] = useState(0);
 
-  // Xử lý khi chuột vào vùng Navbar
+  useEffect(() => {
+    setActiveSubTab(0);
+  }, [hoveredMenu]);
+
   const handleMouseEnter = (menuName) => {
     if (menuData[menuName]) {
       setHoveredMenu(menuName);
@@ -102,39 +93,32 @@ const Navigation = () => {
     }
   };
 
-  // Xử lý khi chuột rời khỏi vùng Navbar
   const handleMouseLeave = () => {
     setHoveredMenu(null);
   };
 
   return (
-    <nav 
-      className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 font-sans"
-      onMouseLeave={handleMouseLeave} // Rời khỏi toàn bộ Nav thì đóng menu
-    >
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 relative bg-white z-20">
-        <div className="flex justify-between items-center h-[64px]">
+    <nav className="navbar" onMouseLeave={handleMouseLeave}>
+      <div className="nav-container">
+        <div className="nav-wrapper">
           
-          {/* --- LEFT: LOGO --- */}
-          <div className="flex items-center gap-3 cursor-pointer">
-            <span className="dji-logo-font text-3xl text-black">DJI</span>
-            <span className="text-sm font-bold text-gray-800 tracking-wide uppercase mt-1">
-              Enterprise
-            </span>
-          </div>
+          {/* LOGO */}
+          <Link to="/" className="nav-logo">
+            <span className="logo-text">DJI</span>
+            <span className="logo-sub">Enterprise</span>
+          </Link>
 
-          {/* --- CENTER: MENU (Desktop) --- */}
-          <div className="hidden xl:flex h-full items-center space-x-8">
+          {/* DESKTOP MENU */}
+          <div className="nav-menu-desktop">
             {['Industries', 'Products', 'Ecosystem', 'Learning Center', 'Insights', 'Events', 'Support'].map((item) => (
               <div 
                 key={item}
-                className="h-full flex items-center"
+                className="nav-item"
                 onMouseEnter={() => handleMouseEnter(item)}
               >
                 <a
                   href="#"
-                  className={`text-[15px] font-medium transition-colors h-full flex items-center border-b-2 
-                    ${hoveredMenu === item ? 'text-[#0070D5] border-[#0070D5]' : 'text-gray-700 border-transparent hover:text-[#0070D5]'}`}
+                  className={`nav-link ${hoveredMenu === item ? 'active' : ''}`}
                 >
                   {item}
                 </a>
@@ -142,83 +126,101 @@ const Navigation = () => {
             ))}
           </div>
 
-          {/* --- RIGHT: BUTTONS --- */}
-          <div className="hidden md:flex items-center gap-3">
-            <a href="#" className="bg-[#F5F5F5] hover:bg-gray-200 text-black text-[12px] font-bold px-4 py-2 rounded transition-colors">
-              Contact Us
-            </a>
-            <a href="#" className="bg-[#0070D5] hover:bg-blue-600 text-white text-[12px] font-bold px-4 py-2 rounded transition-colors">
-              Store
-            </a>
+          {/* RIGHT BUTTONS */}
+          <div className="nav-buttons">
+            <a href="#" className="btn-contact">Contact Us</a>
+            <a href="#" className="btn-store">Store</a>
           </div>
 
-          {/* --- MOBILE TOGGLE --- */}
-          <div className="xl:hidden flex items-center">
-             <button onClick={() => setIsOpenMobile(!isOpenMobile)}>
-                <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+          {/* MOBILE TOGGLE */}
+          <div className="nav-mobile-toggle">
+             <button className="toggle-btn" onClick={() => setIsOpenMobile(!isOpenMobile)}>
+                <svg className="icon-menu" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
              </button>
           </div>
         </div>
       </div>
 
-      {/* --- MEGA MENU DROPDOWN AREA --- */}
-      {/* Chỉ hiện khi có hoveredMenu và menu đó có dữ liệu */}
+      {/* --- MEGA MENU DROPDOWN --- */}
       {hoveredMenu && menuData[hoveredMenu] && (
         <div 
-            className="absolute left-0 w-full bg-white border-b border-gray-200 shadow-xl z-10 transition-all duration-200 ease-in-out"
-            style={{ top: '64px' }}
-            onMouseEnter={() => setHoveredMenu(hoveredMenu)} // Giữ menu mở khi chuột ở trong dropdown
+            className="mega-menu-overlay"
+            onMouseEnter={() => setHoveredMenu(hoveredMenu)}
         >
-          <div className="max-w-[1600px] mx-auto px-6 py-8">
+          <div className="mega-menu-content">
             
-            {/* 1. LAYOUT CHO INDUSTRIES (Sidebar trái + Content phải) */}
+            {/* 1. LAYOUT: SIDEBAR (Industries) */}
             {menuData[hoveredMenu].type === 'sidebar' && (
-              <div className="flex">
-                {/* Sidebar xám bên trái */}
-                <div className="w-1/5 bg-gray-50 py-4 pr-4">
-                  {menuData[hoveredMenu].sidebar.map((tab, idx) => (
-                    <div key={idx} className={`px-4 py-3 cursor-pointer text-sm font-medium ${idx === 0 ? 'bg-white border-l-4 border-[#0070D5] text-[#0070D5] shadow-sm' : 'text-gray-600 hover:text-black'}`}>
-                      {tab}
+              <div className="mm-sidebar-layout">
+                {/* CỘT TRÁI */}
+                <div className="mm-sidebar">
+                  {menuData[hoveredMenu].tabs.map((tab, idx) => (
+                    <div 
+                      key={idx} 
+                      onMouseEnter={() => setActiveSubTab(idx)}
+                      className={`mm-tab-item ${activeSubTab === idx ? 'active' : ''}`}
+                    >
+                      {tab.name}
                     </div>
                   ))}
                 </div>
-                {/* Nội dung bên phải */}
-                <div className="w-4/5 pl-8 grid grid-cols-5 gap-8">
-                  {menuData[hoveredMenu].content.map((col, idx) => (
-                    <div key={idx}>
-                      <h4 className="font-bold text-gray-900 mb-3 text-[14px]">{col.title}</h4>
-                      <ul className="space-y-2">
-                        {col.items.map((subItem, sIdx) => (
-                          <li key={sIdx}><a href="#" className="text-[13px] text-gray-500 hover:text-[#0070D5]">{subItem}</a></li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                  <div className="col-span-5 mt-6 pt-4 border-t border-gray-100">
-                    <a href="#" className="text-[#0070D5] text-sm font-medium hover:underline flex items-center gap-1">
-                      Learn more about Public Safety solutions &gt;
-                    </a>
+
+                {/* CỘT PHẢI */}
+                <div className="mm-content-area">
+                  <div className="mm-grid-4">
+                    {menuData[hoveredMenu].tabs[activeSubTab].content.map((col, idx) => (
+                      <div key={idx}>
+                        <h4 className="mm-column-title">{col.title}</h4>
+                        <ul className="mm-list">
+                          {col.items.map((subItem, sIdx) => (
+                            <li key={sIdx}>
+                              <a href="#" className="mm-list-link">{subItem}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Footer Link */}
+                  <div className="mm-footer-link-wrapper">
+                    {hoveredMenu === 'Industries' && activeSubTab === 0 ? (
+                        <Link 
+                            to="/industries/public-safety" 
+                            className="mm-footer-link"
+                            onClick={() => setHoveredMenu(null)}
+                        >
+                            {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
+                        </Link>
+                    ) : (
+                        <a href="#" className="mm-footer-link">
+                            {menuData[hoveredMenu].tabs[activeSubTab].footerLink}
+                        </a>
+                    )}
                   </div>
                 </div>
               </div>
             )}
 
-            {/* 2. LAYOUT CHO PRODUCTS (Grid cột) */}
+            {/* 2. LAYOUT: GRID (Products) */}
             {menuData[hoveredMenu].type === 'grid' && (
-              <div className="grid grid-cols-4 gap-8">
+              <div className="mm-grid-4">
                 {menuData[hoveredMenu].columns.map((col, idx) => (
-                  <div key={idx}>
-                    <div className="flex items-start gap-3 mb-4">
-                        {/* Placeholder cho hình ảnh sản phẩm */}
-                        <div className="w-12 h-12 bg-gray-100 rounded-md flex-shrink-0"></div>
+                  <div key={idx} className="mm-product-item">
+                    <div className="mm-product-header">
+                        <div className="mm-product-icon"></div>
                         <div>
-                            <h4 className="font-bold text-gray-900 text-[15px]">{col.category}</h4>
-                            <p className="text-xs text-gray-500 mt-1">{col.desc}</p>
+                            <h4 className="mm-column-title" style={{marginBottom: '4px'}}>{col.category}</h4>
+                            <p className="mm-product-desc">{col.desc}</p>
                         </div>
                     </div>
-                    <ul className="space-y-2 pl-15"> {/* pl-15 để thụt đầu dòng thẳng hàng với text trên */}
+                    <ul className="mm-list mm-product-list">
                       {col.items.map((item, iIdx) => (
-                        <li key={iIdx}><a href="#" className="text-[13px] text-gray-600 hover:text-[#0070D5] block py-0.5">{item}</a></li>
+                        <li key={iIdx}>
+                          <a href="#" className="mm-list-link">{item}</a>
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -226,15 +228,13 @@ const Navigation = () => {
               </div>
             )}
 
-             {/* 3. LAYOUT ĐƠN GIẢN (Insights, Ecosystem, Support...) */}
+             {/* 3. LAYOUT: SIMPLE (Support/Insights) */}
              {menuData[hoveredMenu].type === 'simple' && (
-              <div className="grid grid-cols-4 gap-x-12 gap-y-8">
+              <div className="mm-grid-4">
                  {menuData[hoveredMenu].columns.map((col, idx) => (
-                   <div key={idx} className="border-l border-gray-100 pl-4 first:border-0 first:pl-0">
-                      <h4 className="font-bold text-gray-900 text-[15px] mb-2">{col.title}</h4>
-                      <p className="text-[13px] text-gray-500 hover:text-[#0070D5] cursor-pointer">
-                        {col.desc}
-                      </p>
+                   <div key={idx} className="mm-simple-col">
+                      <h4 className="mm-column-title">{col.title}</h4>
+                      <p className="mm-simple-desc">{col.desc}</p>
                    </div>
                  ))}
               </div>
@@ -244,11 +244,12 @@ const Navigation = () => {
         </div>
       )}
 
-      {/* MOBILE MENU (Giữ nguyên code cũ) */}
+      {/* MOBILE MENU */}
       {isOpenMobile && (
-        <div className="xl:hidden bg-white border-t border-gray-100 p-4">
-           {/* Code mobile menu... */}
-           <div className="text-center text-gray-500">Mobile Menu Content Here</div>
+        <div className="mobile-menu-drawer">
+           <div style={{textAlign: 'center', color: '#6b7280', marginTop: '40px'}}>
+              Mobile Navigation Content
+           </div>
         </div>
       )}
     </nav>

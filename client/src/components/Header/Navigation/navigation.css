@@ -1,29 +1,347 @@
 /* src/components/Header/Navigation/navigation.css */
 
-/* Mô phỏng font logo DJI */
-.dji-logo-font {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-weight: 900; /* Cực đậm */
-  font-style: italic; /* Nghiêng */
-  letter-spacing: -1px; /* Khoảng cách chữ xít lại */
-}
-
-/* Hiệu ứng hover cho link */
-.nav-link-hover {
-  position: relative;
-}
-
-.nav-link-hover::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -4px;
-  left: 0;
-  background-color: #0070D5;
-  transition: width 0.3s ease-in-out;
-}
-
-.nav-link-hover:hover::after {
+/* --- CẤU TRÚC CHUNG --- */
+.navbar {
   width: 100%;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.nav-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px; /* px-4 lg:px-6 */
+  position: relative;
+  z-index: 20;
+  background-color: #fff;
+}
+
+.nav-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+}
+
+/* --- LOGO --- */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logo-text {
+  font-size: 30px; /* text-3xl */
+  color: #000;
+  font-weight: 700; /* Giả lập dji-logo-font */
+}
+
+.logo-sub {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937; /* gray-800 */
+  letter-spacing: 0.025em; /* tracking-wide */
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* --- DESKTOP MENU --- */
+.nav-menu-desktop {
+  display: none; /* Ẩn trên mobile */
+  height: 100%;
+  align-items: center;
+  gap: 32px; /* space-x-8 */
+}
+
+@media (min-width: 1280px) { /* xl breakpoint */
+  .nav-menu-desktop {
+    display: flex;
+  }
+}
+
+.nav-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.nav-link {
+  font-size: 15px;
+  font-weight: 500;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: #374151; /* gray-700 */
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #0070D5;
+  border-color: #0070D5;
+}
+
+/* --- BUTTONS --- */
+.nav-buttons {
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (min-width: 768px) { /* md breakpoint */
+  .nav-buttons {
+    display: flex;
+  }
+}
+
+.btn-contact {
+  background-color: #f5f5f5;
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn-contact:hover {
+  background-color: #e5e7eb;
+}
+
+.btn-store {
+  background-color: #0070D5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn-store:hover {
+  background-color: #2563eb;
+}
+
+/* --- MOBILE TOGGLE --- */
+.nav-mobile-toggle {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 1280px) {
+  .nav-mobile-toggle {
+    display: none;
+  }
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.icon-menu {
+  width: 24px;
+  height: 24px;
+  color: #4b5563;
+}
+
+/* --- MEGA MENU DROPDOWN --- */
+.mega-menu-overlay {
+  position: absolute;
+  left: 0;
+  top: 64px; /* Chiều cao navbar */
+  width: 100%;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mega-menu-content {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* 1. Sidebar Layout (Industries) */
+.mm-sidebar-layout {
+  display: flex;
+  min-height: 300px;
+}
+
+.mm-sidebar {
+  width: 20%;
+  background-color: #f9fafb; /* gray-50 */
+  padding: 16px 16px 16px 0;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.mm-tab-item {
+  padding: 12px 24px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-left: 4px solid transparent;
+  color: #4b5563; /* gray-600 */
+}
+
+.mm-tab-item:hover {
+  color: #000;
+  background-color: #f3f4f6; /* gray-100 */
+}
+
+.mm-tab-item.active {
+  background-color: #fff;
+  border-color: #0070D5;
+  color: #0070D5;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.mm-content-area {
+  width: 80%;
+  padding-left: 40px;
+  padding-top: 8px;
+}
+
+.mm-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  animation: fadeIn 0.3s;
+}
+
+.mm-column-title {
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.mm-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mm-list-link {
+  font-size: 13px;
+  color: #6b7280; /* gray-500 */
+  text-decoration: none;
+  display: block;
+  padding: 2px 0;
+  transition: color 0.2s;
+}
+
+.mm-list-link:hover {
+  color: #0070D5;
+}
+
+.mm-footer-link-wrapper {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.mm-footer-link {
+  color: #0070D5;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mm-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* 2. Grid Layout (Products) */
+.mm-product-item {
+  margin-bottom: 16px;
+}
+
+.mm-product-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mm-product-icon {
+  width: 48px;
+  height: 48px;
+  background-color: #f3f4f6;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.mm-product-desc {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.mm-product-list {
+  padding-left: 60px; /* Thụt vào thẳng hàng với text */
+}
+
+/* 3. Simple Layout (Support/Insights) */
+.mm-simple-col {
+  border-left: 1px solid #f3f4f6;
+  padding-left: 16px;
+}
+
+.mm-simple-col:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.mm-simple-desc {
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.mm-simple-desc:hover {
+  color: #0070D5;
+}
+
+/* --- MOBILE MENU --- */
+.mobile-menu-drawer {
+  background-color: white;
+  border-top: 1px solid #f3f4f6;
+  padding: 16px;
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  padding-bottom: 80px;
+}
+
+@media (min-width: 1280px) {
+  .mobile-menu-drawer {
+    display: none;
+  }
 }
