@@ -7,21 +7,21 @@ const Discover = () => {
       id: 1,
       title: "UTC Training",
       desc: "Get the training you need in the field and online to start your drone program.",
-      image: "https://images.unsplash.com/photo-1524143878546-1045f7929424?q=80&w=2069&auto=format&fit=crop", // Ảnh người điều khiển drone
+      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop", // Ảnh người điều khiển drone
       isExternal: true // Icon ô vuông mũi tên
     },
     {
       id: 2,
       title: "Fly Safe",
       desc: "Fly safely and responsibly with the latest tips, regulatory links, and instructional videos.",
-      image: "https://images.unsplash.com/photo-1508445839686-3023fc095208?q=80&w=2070&auto=format&fit=crop", // Ảnh tay cầm điều khiển/màn hình
+      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop", // Ảnh tay cầm điều khiển/màn hình
       isExternal: true
     },
     {
       id: 3,
       title: "DJI Care Enterprise",
       desc: "An accident protection solution that provides peace of mind for you and your business.",
-      image: "https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?q=80&w=2070&auto=format&fit=crop", // Ảnh dịch vụ khách hàng/sửa chữa
+      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop", // Ảnh dịch vụ khách hàng/sửa chữa
       isExternal: false // Icon mũi tên thường
     },
     {

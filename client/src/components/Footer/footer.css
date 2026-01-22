@@ -203,3 +203,131 @@
     grid-template-columns: 1fr;
   }
 }
+/* =========================
+   RESPONSIVE FOOTER
+   ========================= */
+
+/* ===== TABLET ===== */
+@media (max-width: 1024px) {
+  .footer {
+    padding: 50px 24px 20px;
+  }
+
+  .footer-container {
+    max-width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .footer-top-links,
+  .footer-bottom-row,
+  .copyright {
+    max-width: 100%;
+  }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+
+  /* FOOTER COLUMNS */
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+
+  .footer-column h4 {
+    font-size: 13px;
+  }
+
+  .footer-column a {
+    font-size: 12px;
+  }
+
+  /* SUBSCRIBE */
+  .subscribe {
+    width: 100%;
+  }
+
+  .subscribe input {
+    width: 100%;
+  }
+
+  /* TOP LINKS */
+  .footer-top-links {
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .footer-top-links .footer-left {
+    gap: 10px;
+  }
+
+  /* SOCIAL */
+  .footer-right {
+    justify-content: flex-start;
+  }
+
+  /* FOOTER BOTTOM */
+  .footer-bottom-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .small-text a {
+    font-size: 10px;
+  }
+
+  .copyright {
+    font-size: 12px;
+    text-align: left;
+  }
+}
+
+/* ===== SMALL MOBILE ===== */
+@media (max-width: 480px) {
+
+  /* ONE COLUMN */
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .footer-column {
+    text-align: left;
+  }
+
+  /* TOP LINKS CENTER */
+  .footer-top-links {
+    align-items: flex-start;
+  }
+
+  .footer-top-links a {
+    font-size: 12px;
+  }
+
+  /* SOCIAL CENTER */
+  .social-icons {
+    gap: 14px;
+  }
+
+  .social-icons a {
+    font-size: 18px !important;
+  }
+
+  /* BOTTOM LINKS */
+  .footer-left {
+    gap: 8px;
+  }
+
+  .footer-left span {
+    display: none; /* Ẩn dấu · cho gọn */
+  }
+}
+@media (max-width: 900px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
