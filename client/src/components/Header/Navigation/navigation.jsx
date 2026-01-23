@@ -124,10 +124,7 @@ const menuData = {
   Insights: {
     type: 'simple',
     columns: [
-      { title: 'Blogs', desc: 'The latest on enterprise drones' },
-      { title: 'Users Stories', desc: 'How industry leaders are putting drones to work' },
-      { title: 'News', desc: 'Stay informed with the latest Enterprise drone trends' },
-      { title: 'Rescue Map', desc: 'Drone have helped rescue people around the world' }
+      { title: 'News', desc: 'Stay informed with the latest Enterprise drone trends', link: '/insights/news' },
     ]
   }
 };
