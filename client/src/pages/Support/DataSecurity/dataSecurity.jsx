@@ -1,76 +1,69 @@
 import "./dataSecurity.css";
+import { useLanguage } from "../../../context/LanguageContext";
+import { dataSecurityText } from "../../../locales/dataSecurity";
 
-const sections = [
-  {
-    title: "How You Control What Data DJI Can Access",
-    desc: "DJI will not access any user data unless the user grants DJI permission to do so.",
-    image: "/images/control-data.png",
-  },
-  {
-    title: "Data Encrypted for Enhanced Security",
-    desc: "Data transmitted between the drone and the ground station is encrypted.",
-    icons: ["Drone", "Smart Controller", "DJI Services", "Third-party Protection"],
-  },
-  {
-    title: "Secure Device Media Storage",
-    desc: "DJI Enterprise drones support encrypted onboard storage to protect sensitive data.",
-    image: "/images/controller.png",
-  },
-  {
-    title: "Cloud Data Storage Security",
-    desc: "DJI uses trusted cloud providers to ensure data security and availability.",
-    icons: ["Users", "Cloud", "Applications"],
-  },
-  {
-    title: "Erasable Data",
-    desc: "Users can erase all data generated during drone operation at any time.",
-    icons: ["DJI Pilot App", "Device Reset", "Account Removal"],
-  },
-];
-
-const DataSecurity = () => {
+export default function DataSecurity() {
+  const { lang } = useLanguage();
+  const t = dataSecurityText[lang];
   return (
-    <div className="data-page">
-      {/* HERO */}
-      <section className="data-hero">
-        <h1>TEST DATA SECURITY</h1>
-        <p>
-          DJI is driven by the relentless pursuit of making complex technology
-          accessible to all. Nowhere is this commitment more visible than in how
-          we help commercial, civil, and government users around the world.
-        </p>
+    <div className="ds">
+      <section className="ds-hero">
+        <h1>{t.hero.title}</h1>
+        <p>{t.hero.desc}</p>
       </section>
 
-      {/* CONTENT */}
-      <section className="data-content">
-        {sections.map((item, index) => (
-          <div className="data-card" key={index}>
-            <div className="data-card-left">
-              <h2>{item.title}</h2>
-              <p>{item.desc}</p>
+      <section className="ds-card">
+        <div>
+          <h2>{t.card1.title}</h2>
+          <p>{t.card1.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/f1d3cd9f49e741af3fe6da4e84b8a698.jpg" />
+      </section>
 
-              {item.icons && (
-                <div className="data-icons">
-                  {item.icons.map((icon, i) => (
-                    <div className="data-icon" key={i}>
-                      <div className="icon-box" />
-                      <span>{icon}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+      <section className="ds-card">
+        <div>
+          <h2>{t.card2.title}</h2>
+          <p>{t.card2.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/78203c87f5a01934eade7e464998e2d3.png" />
+      </section>
 
-            {item.image && (
-              <div className="data-card-right">
-                <img src={item.image} alt="" />
-              </div>
-            )}
-          </div>
-        ))}
+      <section className="ds-card">
+        <div>
+          <h2>{t.card3.title}</h2>
+          <p>{t.card3.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/7a6d9171945e0350d5332d84004a2fec.jpg" />
+      </section>
+
+      <section className="ds-card">
+        <div>
+          <h2>{t.card4.title}</h2>
+          <p>{t.card4.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/0e911b0db18daa5ffb186993bda0f8cd.png" />
+      </section>
+
+      <section className="ds-card">
+        <div>
+          <h2>{t.card5.title}</h2>
+          <p>{t.card5.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/c5162a172573f816f53412dd23dee08d.jpg" />
+      </section>
+
+      <section className="ds-card">
+        <div>
+          <h2>{t.card6.title}</h2>
+          <p>{t.card6.desc}</p>
+        </div>
+        <img src="https://www-cdn.djiits.com/dps/3a573189050e57df0c7138c709316283.png" />
+      </section>
+
+      <section className="ds-footer">
+        <h2>{t.footer.title}</h2>
+        <p>{t.footer.desc}</p>
       </section>
     </div>
   );
-};
-
-export default DataSecurity;
+}
