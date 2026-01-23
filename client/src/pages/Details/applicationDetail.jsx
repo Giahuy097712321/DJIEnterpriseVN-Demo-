@@ -1,8 +1,13 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./applicationDetail.css";
+import { applicationDetailText } from "../../locales/applicationDetail";
+import { useLanguage } from "../../context/LanguageContext";
 
 const ApplicationDetail = () => {
+  const { lang } = useLanguage();
+  const t = applicationDetailText[lang];
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -68,23 +73,24 @@ const ApplicationDetail = () => {
           <div className="hero-overlay"></div>
         </div>
         <div className="hero-content">
-          <h1 className="hero-title">{data.title}</h1>
-          <p className="hero-subtitle">{data.subtitle}</p>
+          <h1 className="hero-title">{t.hero.title}</h1>
+          <p className="hero-subtitle">{t.hero.subtitle}</p>
         </div>
       </div>
 
       {/* 2. CHALLENGES SECTION */}
       <div className="challenges-section">
         <div className="section-container">
-          <h2 className="section-title">Operational Challenges</h2>
+          <h2 className="section-title">{t.challenges.title}</h2>
           <div className="challenges-grid">
-            {data.challenges.map((item, idx) => (
+            {t.challenges.items.map((item, idx) => (
               <div key={idx} className="challenge-card">
                 <div className="challenge-number">{idx + 1}</div>
                 <h3 className="challenge-title">{item.title}</h3>
                 <p className="challenge-desc">{item.desc}</p>
               </div>
             ))}
+
           </div>
         </div>
       </div>
@@ -94,9 +100,9 @@ const ApplicationDetail = () => {
         <div className="section-container">
           <div className="solution-wrapper">
             <div className="solution-text">
-              <h2 className="solution-title">{data.solution.title}</h2>
-              <p className="solution-desc">{data.solution.desc}</p>
-              <button className="solution-btn">Request a Demo</button>
+              <h2 className="solution-title">{t.solution.title}</h2>
+              <p className="solution-desc">{t.solution.desc}</p>
+              <button className="solution-btn">{t.solution.cta}</button>
             </div>
             <div className="solution-img-wrapper">
               <img
@@ -112,7 +118,7 @@ const ApplicationDetail = () => {
       {/* 4. RECOMMENDED PRODUCTS */}
       <div className="products-section">
         <div className="section-container">
-          <h2 className="section-title">Recommended Products</h2>
+          <h2 className="section-title">{t.products.title}</h2>
           <div className="products-grid">
             {data.products.map((product, idx) => (
               <div key={idx} className="product-card group">
@@ -127,7 +133,7 @@ const ApplicationDetail = () => {
                   <h3 className="product-name">{product.name}</h3>
                   <p className="product-desc">{product.desc}</p>
                   <span className="product-link">
-                    Learn More
+                    {t.products.learnMore}
                     <svg
                       className="arrow-icon"
                       fill="none"
@@ -150,49 +156,66 @@ const ApplicationDetail = () => {
       </div>
 
       {/* 5. CONTACT US SECTION */}
-      <div className="contact-section ">
+      <div className="contact-section">
         <div className="contact-container-compact">
-          <h2 className="section-title-contact">Contact Us</h2>
+          <h2 className="section-title-contact">
+            {t.contact?.title}
+          </h2>
+
           <p className="contact-desc">
-            For more information about product demo or trial, leave your contact
-            information in the form below. You can also reach out{" "}
-            <a href="#">to your local dealer</a> for more information.
+            {t.contact?.desc}
           </p>
 
           <form className="contact-form-grid">
             {/* Row 1 */}
             <div className="form-group">
-              <label className="form-label">Name *</label>
+              <label className="form-label">
+                {t.contact.form.name} *
+              </label>
               <input type="text" className="form-input-light" />
             </div>
+
             <div className="form-group">
-              <label className="form-label">Tel *</label>
+              <label className="form-label">
+                {t.contact.form.phone} *
+              </label>
               <input type="text" className="form-input-light" />
             </div>
 
             {/* Row 2 */}
             <div className="form-group">
-              <label className="form-label">Email *</label>
+              <label className="form-label">
+                {t.contact.form.email} *
+              </label>
               <input type="email" className="form-input-light" />
             </div>
+
             <div className="form-group">
-              <label className="form-label">Company *</label>
+              <label className="form-label">
+                {t.contact.form.company} *
+              </label>
               <input type="text" className="form-input-light" />
             </div>
 
             {/* Row 3 */}
             <div className="form-group">
-              <label className="form-label">Industry *</label>
+              <label className="form-label">
+                {t.contact.form.industry} *
+              </label>
               <select className="form-select-light">
-                <option value="">Industry *</option>
+                <option value="">{t.contact.form.industry}</option>
                 <option>Public Safety</option>
                 <option>Energy</option>
                 <option>Agriculture</option>
               </select>
             </div>
+
             <div className="form-group">
-              <label className="form-label">Region *</label>
+              <label className="form-label">
+                {t.contact.form.region} *
+              </label>
               <select className="form-select-light">
+                <option value="">{t.contact.form.region}</option>
                 <option>North America</option>
                 <option>Europe</option>
                 <option>Asia</option>
@@ -201,58 +224,63 @@ const ApplicationDetail = () => {
 
             {/* Row 4 */}
             <div className="form-group">
-              <label className="form-label">Country *</label>
+              <label className="form-label">
+                {t.contact.form.country} *
+              </label>
               <select className="form-select-light">
+                <option value="">{t.contact.form.country}</option>
+                <option>Vietnam</option>
                 <option>United States</option>
                 <option>Canada</option>
               </select>
             </div>
+
             <div className="form-group">
-              <label className="form-label">State/Province *</label>
+              <label className="form-label">
+                {t.contact.form.state} *
+              </label>
               <select className="form-select-light">
-                <option value="">State *</option>
-                <option>California</option>
-                <option>New York</option>
-                <option>Texas</option>
+                <option value="">{t.contact.form.state}</option>
+                <option>Hà Nội</option>
+                <option>TP. Hồ Chí Minh</option>
               </select>
             </div>
 
-            {/* Text Area Remark (Full width) */}
+            {/* Remark */}
             <div className="form-group" style={{ gridColumn: "1 / -1" }}>
-              <label className="form-label">Remark</label>
+              <label className="form-label">
+                {t.contact.form.remark}
+              </label>
               <textarea
-                className="form-input-light"
                 rows="4"
-                placeholder="Remark"
-              ></textarea>
+                className="form-input-light"
+                placeholder={t.contact.form.remark}
+              />
             </div>
 
-            {/* Checkbox Area */}
-            <div className="checkbox-group">
+            {/* Checkbox */}
+            <div className="checkbox-group" style={{ gridColumn: "1 / -1" }}>
               <label className="checkbox-label">
                 <input type="checkbox" />
-                <span>
-                  I would like to receive the DJI Enterprise Newsletter.
-                </span>
+                <span>{t.contact.newsletter}</span>
               </label>
+
               <label className="checkbox-label">
                 <input type="checkbox" />
-                <span>
-                  I agree to the <a href="#">DJI Privacy Policy</a> and the{" "}
-                  <a href="#">Terms of Use</a>.
-                </span>
+                <span>{t.contact.agreement}</span>
               </label>
             </div>
 
-            {/* Submit Button */}
-            <div className="submit-btn-wrapper">
+            {/* Submit */}
+            <div className="submit-btn-wrapper" style={{ gridColumn: "1 / -1" }}>
               <button type="button" className="submit-btn-blue">
-                Submit
+                {t.contact.form.submit}
               </button>
             </div>
           </form>
         </div>
       </div>
+
 
       {/* BACK NAVIGATION */}
       <div className="back-nav">
