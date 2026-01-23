@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MdLanguage } from "react-icons/md";
 import { IoMdArrowDropdown } from "react-icons/io";
+import { useLanguage } from "../../../context/LanguageContext";
+import { navigationText } from "../../../locales/navigation";
+
+
+
 
 import './navigation.css';
 
@@ -135,6 +140,11 @@ const Navigation = () => {
   const [language, setLanguage] = useState("EN");
   const [mobileActiveMenu, setMobileActiveMenu] = useState(null);
 
+  const { lang, setLang } = useLanguage();
+  const t = navigationText[lang];
+
+
+
   useEffect(() => {
     setActiveSubTab(0);
   }, [hoveredMenu]);
@@ -160,6 +170,12 @@ const Navigation = () => {
             {Object.keys(menuData).concat(['Learning Center', 'Events']).map((item) => {
               const isExternal = item === "Learning Center";
 
+              const label =
+                t.menu[item]?.label ||
+                (item === "Learning Center" ? t.common.learningCenter :
+                  item === "Events" ? t.common.events :
+                    item);
+
               return (
                 <div
                   key={item}
@@ -175,13 +191,13 @@ const Navigation = () => {
                       rel="noopener noreferrer"
                       className="nav-link"
                     >
-                      {item}
+                      {label}
                     </a>
                   ) : (
                     <span
                       className={`nav-link ${hoveredMenu === item ? "active" : ""}`}
                     >
-                      {item}
+                      {label}
                     </span>
                   )}
                 </div>
@@ -191,11 +207,13 @@ const Navigation = () => {
 
 
 
+
           {/* RIGHT BUTTONS */}
           <div className="nav-buttons">
             <Link to="/contact" className="btn-contact">
-              Contact Us
+              {t.common.contact}
             </Link>
+
 
 
             {/* LANGUAGE DROPDOWN */}
@@ -215,9 +233,11 @@ const Navigation = () => {
                   <div
                     className={`lang-item ${language === "EN" ? "active" : ""}`}
                     onClick={() => {
+                      setLang("en");
                       setLanguage("EN");
                       setLangOpen(false);
                     }}
+
                   >
                     English
                     {language === "EN" && <span className="check"></span>}
@@ -226,9 +246,11 @@ const Navigation = () => {
                   <div
                     className={`lang-item ${language === "VI" ? "active" : ""}`}
                     onClick={() => {
-                      setLanguage("VI");
+                      setLang("vi");
+                      setLanguage("VI"); // state hiển thị của bạn
                       setLangOpen(false);
                     }}
+
                   >
                     Tiếng Việt
                     {language === "VI" && <span className="check"></span>}
@@ -416,7 +438,7 @@ const Navigation = () => {
                         menuData[item].columns.map((col, idx) => (
                           <Link
                             key={idx}
-                            to={col.link || '#'} 
+                            to={col.link || '#'}
                             className="mobile-sub-link"
                             onClick={handleLinkClick}
                           >
