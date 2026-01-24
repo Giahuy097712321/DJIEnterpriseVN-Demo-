@@ -7,17 +7,10 @@
   width: 100%;
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
-
-  /* --- QUAY VỀ MẶC ĐỊNH (STATIC) --- */
-  position: relative; /* Navbar sẽ nằm yên tại chỗ, cuộn trang là mất */
+  position: relative;
   z-index: 2000;
-  /* Bỏ top, left, right, height cố định nếu không cần thiết, 
-     nhưng giữ height nếu muốn đảm bảo layout không nhảy */
   height: 64px;
-
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .nav-container {
@@ -37,7 +30,6 @@
   height: 100%;
 }
 
-/* ... (GIỮ NGUYÊN TẤT CẢ CÁC PHẦN CSS CÒN LẠI: LOGO, MENU, MEGA MENU...) ... */
 .nav-logo {
   display: flex;
   align-items: center;
@@ -46,13 +38,17 @@
   cursor: pointer;
   color: inherit;
   margin-right: 40px;
+  position: relative;
+  z-index: 52; /* Cao hơn mọi thứ */
 }
+
 .logo-text {
   font-size: 28px;
   color: #000;
   font-weight: 900;
   line-height: 1;
 }
+
 .logo-sub {
   font-size: 13px;
   font-weight: 700;
@@ -62,6 +58,7 @@
   margin-top: 5px;
 }
 
+/* --- DESKTOP MENU --- */
 .nav-menu-desktop {
   display: none;
   height: 100%;
@@ -69,6 +66,7 @@
   gap: 28px;
   flex: 1;
 }
+
 @media (min-width: 1024px) {
   .nav-menu-desktop {
     display: flex;
@@ -79,7 +77,11 @@
   height: 100%;
   display: flex;
   align-items: center;
+  /* QUAN TRỌNG: Z-Index cao để click được */
+  position: relative;
+  z-index: 50; 
 }
+
 .nav-link {
   font-size: 14px;
   font-weight: 500;
@@ -91,23 +93,32 @@
   text-decoration: none;
   transition: all 0.2s ease;
   padding: 0 4px;
+  cursor: pointer; /* Bắt buộc hiện hình bàn tay */
+  position: relative;
+  z-index: 51; /* Cao hơn nav-item một chút */
 }
+
 .nav-link:hover,
 .nav-link.active {
   color: #0070d5;
   border-bottom-color: #c9c9c9;
 }
 
+/* --- BUTTONS & LANG --- */
 .nav-buttons {
   display: none;
   align-items: center;
   gap: 12px;
+  position: relative;
+  z-index: 52;
 }
+
 @media (min-width: 768px) {
   .nav-buttons {
     display: flex;
   }
 }
+
 .btn-contact {
   background-color: #f5f5f5;
   color: #000;
@@ -118,31 +129,37 @@
   text-decoration: none;
   transition: background-color 0.2s;
 }
+
 .btn-contact:hover {
   background-color: #e5e7eb;
 }
 
+/* --- MOBILE TOGGLE --- */
 .nav-mobile-toggle {
   display: flex;
   align-items: center;
 }
+
 @media (min-width: 1024px) {
   .nav-mobile-toggle {
     display: none;
   }
 }
+
 .toggle-btn {
   background: none;
   border: none;
   cursor: pointer;
   padding: 4px;
 }
+
 .icon-menu {
   width: 24px;
   height: 24px;
   color: #333;
 }
 
+/* --- MEGA MENU OVERLAY --- */
 .mega-menu-overlay {
   position: absolute;
   left: 0;
@@ -152,9 +169,11 @@
   border-top: 1px solid #f0f0f0;
   border-bottom: 1px solid #e5e7eb;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  /* Z-Index thấp hơn .nav-item (50) để không che mất nút menu */
   z-index: 10;
   animation: slideDown 0.2s ease-out;
 }
+
 @keyframes slideDown {
   from {
     opacity: 0;
@@ -165,19 +184,19 @@
     transform: translateY(0);
   }
 }
+
 .mega-menu-content {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/* ... (Paste lại phần CSS Mega Menu cũ của bạn vào đây nếu chưa có) ... */
-/* Styles cho Sidebar, Product, Ecosystem, Simple layout... */
-/* Giữ nguyên như cũ */
+/* --- SIDEBAR LAYOUT (INDUSTRIES) --- */
 .mm-sidebar-layout {
   display: flex;
   min-height: 420px;
 }
+
 .mm-sidebar {
   width: 240px;
   background-color: #fafafa;
@@ -186,6 +205,7 @@
   flex-shrink: 0;
   margin-left: -24px;
 }
+
 .mm-tab-item {
   padding: 14px 32px;
   cursor: pointer;
@@ -195,10 +215,12 @@
   border-left: 4px solid transparent;
   transition: all 0.2s;
 }
+
 .mm-tab-item:hover {
   color: #0070d5;
   background-color: #f0f0f0;
 }
+
 .mm-tab-item.active {
   background-color: #fff;
   border-left-color: #0070d5;
@@ -208,36 +230,43 @@
   border-top: 1px solid #f0f0f0;
   border-bottom: 1px solid #f0f0f0;
 }
+
 .mm-content-area {
   flex: 1;
   padding: 40px 0 40px 40px;
   background-color: #fff;
 }
+
 .mm-grid-5 {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0;
 }
+
 .mm-grid-5 > div {
   border-left: 1px solid #e5e7eb;
   padding-left: 24px;
   padding-right: 10px;
 }
+
 .mm-grid-5 > div:first-child {
   border-left: none;
   padding-left: 0;
 }
+
 .mm-column-title {
   font-size: 15px;
   font-weight: 700;
   color: #000;
   margin-bottom: 24px;
 }
+
 .mm-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .mm-list-link {
   font-size: 14px;
   color: #666;
@@ -247,22 +276,27 @@
   transition: color 0.2s;
   font-weight: 400;
 }
+
 .mm-list-link:hover {
   color: #0070d5;
 }
+
 .mm-footer-link-wrapper {
   margin-top: 60px;
   padding-top: 24px;
   border-top: 1px solid #f0f0f0;
 }
+
 .mm-footer-link {
   color: #0070d5;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
-/* --- Thay thế phần CSS Product cũ bằng phần này --- */
 
+/* =========================================
+   NEW PRODUCT LAYOUT (Giống hình mẫu)
+   ========================================= */
 .mm-product-layout {
   display: flex;
   flex-direction: column;
@@ -272,11 +306,11 @@
 
 .mm-prod-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Chia 3 cột đều nhau */
+  grid-template-columns: repeat(3, 1fr);
   width: 100%;
+  gap: 0; 
 }
 
-/* Đường kẻ ngang ngăn cách 2 hàng */
 .mm-prod-divider {
   height: 1px;
   background-color: #e5e7eb;
@@ -288,27 +322,24 @@
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  /* Tạo đường kẻ dọc bên phải mỗi card */
   border-right: 1px solid #e5e7eb;
-  padding-left: 32px; /* Khoảng cách bên trái */
+  padding-left: 32px;
   padding-right: 10px;
 }
 
-/* Card đầu tiên của mỗi hàng không cần padding trái để thẳng lề */
 .mm-prod-card:first-child {
   padding-left: 0;
 }
 
-/* Card cuối cùng của mỗi hàng không có đường kẻ dọc */
 .mm-prod-card:last-child {
   border-right: none;
 }
 
 .mm-prod-img-wrapper {
   flex-shrink: 0;
-  width: 100px; /* Cố định chiều rộng ảnh giống hình mẫu */
+  width: 90px;
   display: flex;
-  justify-content: flex-start; /* Canh ảnh sang trái */
+  justify-content: flex-start;
 }
 
 .mm-prod-img {
@@ -325,16 +356,15 @@
   font-size: 16px;
   font-weight: 700;
   color: #181818;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   line-height: 1.4;
 }
 
 .mm-prod-desc {
   font-size: 13px;
-  color: #6b7280; /* Màu xám nhạt cho mô tả */
+  color: #888;
   margin-bottom: 16px;
   font-weight: 400;
-  line-height: 1.5;
   display: block;
 }
 
@@ -345,12 +375,12 @@
 }
 
 .mm-prod-item {
-  margin-bottom: 8px; /* Tăng khoảng cách giữa các link */
+  margin-bottom: 8px;
 }
 
 .mm-prod-link {
   font-size: 14px;
-  color: #4b5563;
+  color: #555;
   text-decoration: none;
   transition: color 0.2s;
   display: block;
@@ -360,12 +390,15 @@
 .mm-prod-link:hover {
   color: #0070d5;
 }
+
+/* --- ECOSYSTEM & SIMPLE LAYOUT --- */
 .mm-ecosystem-layout {
   display: flex;
   justify-content: center;
   width: 100%;
   padding: 60px 0;
 }
+
 .mm-ecosystem-col {
   flex: 0 1 450px;
   padding: 0 40px;
@@ -373,15 +406,18 @@
   display: flex;
   flex-direction: column;
 }
+
 .mm-ecosystem-col:last-child {
   border-right: none;
 }
+
 .mm-eco-title {
   font-size: 16px;
   font-weight: 700;
   color: #111;
   margin-bottom: 8px;
 }
+
 .mm-eco-desc {
   font-size: 14px;
   color: #666;
@@ -391,27 +427,33 @@
   transition: color 0.2s;
   max-width: 340px;
 }
+
 .mm-eco-desc:hover {
   color: #0070d5;
 }
+
 .mm-simple-container {
   padding: 40px 0;
 }
+
 .mm-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
 }
+
 .mm-simple-col {
   border-left: 1px solid #e5e7eb;
   padding-left: 32px;
   padding-right: 10px;
   margin-bottom: 40px;
 }
+
 .mm-simple-col:nth-child(4n + 1) {
   border-left: none;
   padding-left: 0;
 }
+
 .mm-simple-desc {
   font-size: 14px;
   color: #6b7280;
@@ -421,13 +463,17 @@
   display: block;
   transition: color 0.2s;
 }
+
 .mm-simple-desc:hover,
 .mm-simple-desc:hover .mm-column-title {
   color: #0070d5;
 }
+
+/* --- LANGUAGE DROPDOWN --- */
 .lang-dropdown {
   position: relative;
 }
+
 .lang-btn {
   display: flex;
   align-items: center;
@@ -438,6 +484,7 @@
   font-size: 14px;
   color: #111;
 }
+
 .lang-menu {
   position: absolute;
   top: 120%;
@@ -447,9 +494,11 @@
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   min-width: 120px;
-  left: 70%;
+  left: auto; /* Fix vị trí */
+  right: 0;
   z-index: 999;
 }
+
 .lang-item {
   padding: 10px 14px;
   font-size: 14px;
@@ -458,29 +507,36 @@
   justify-content: space-between;
   align-items: center;
 }
+
 .lang-item:hover {
   background: #f3f4f6;
 }
+
 .lang-item.active {
   color: #1677ff;
   font-weight: 500;
 }
+
+/* --- MOBILE MENU --- */
 .mobile-menu-drawer {
   position: fixed;
   inset: 64px 0 0 0;
   background: white;
-  z-index: 100;
+  z-index: 2100; /* Cao hơn navbar */
   padding: 20px;
   overflow-y: auto;
   border-top: 1px solid #eee;
 }
+
 .mobile-menu {
   display: flex;
   flex-direction: column;
 }
+
 .mobile-menu-item {
   border-bottom: 1px solid #eee;
 }
+
 .mobile-menu-header {
   display: flex;
   justify-content: space-between;
@@ -489,12 +545,14 @@
   font-weight: 500;
   cursor: pointer;
 }
+
 .mobile-submenu {
   padding: 0 0 15px 15px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .mobile-contact-btn {
   margin-top: 24px;
   padding: 12px;
@@ -505,22 +563,26 @@
   text-decoration: none;
   font-weight: 600;
 }
+
 .mobile-lang-section {
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid #eee;
 }
+
 .mobile-lang-options {
   display: flex;
   gap: 12px;
   margin-top: 8px;
 }
+
 .mobile-lang-item {
   padding: 8px 14px;
   border: 1px solid #ddd;
   border-radius: 20px;
   font-size: 14px;
 }
+
 .mobile-lang-item.active {
   border-color: #0070d5;
   color: #0070d5;
