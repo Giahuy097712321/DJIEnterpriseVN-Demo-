@@ -12,79 +12,98 @@ const menuData = {
     type: "sidebar",
     tabs: [
       {
-        name: "Public Safety",
+        name: "An toàn công cộng",
         footerLink: {
-          label: "Learn more about Public Safety solutions >",
+          label: "Tìm hiểu thêm về giải pháp An toàn công cộng >",
           path: "/industries/public-safety",
         },
         content: [
           {
-            title: "Law Enforcement",
+            title: "Thực thi pháp luật",
             items: [
               {
-                label: "Situational Awareness",
+                label: "Nhận thức tình huống",
                 path: "/industries/public-safety/situational-awareness",
               },
-              "First Response",
-              "Collision Reconstruction",
+              "Ứng phó ban đầu",
+              "Tái dựng va chạm",
             ],
           },
           {
-            title: "Firefighting",
-            items: ["Urban Fires", "Wildfires", "Additional Response"],
+            title: "Phòng cháy chữa cháy",
+            items: ["Cháy đô thị", "Cháy rừng", "Ứng phó bổ sung"],
           },
-          { title: "Emergency Response", items: ["Disaster Response"] },
-          { title: "Search and Rescue", items: ["Search and Rescue"] },
-          { title: "Private Security", items: ["Private Security"] },
+          {
+            title: "Ứng phó khẩn cấp",
+            items: ["Ứng phó thảm họa"],
+          },
+          {
+            title: "Tìm kiếm & Cứu nạn",
+            items: ["Tìm kiếm & Cứu nạn"],
+          },
+          {
+            title: "An ninh tư nhân",
+            items: ["An ninh tư nhân"],
+          },
         ],
       },
       {
-        name: "Geospatial",
+        name: "Không gian địa lý",
         footerLink: {
-          label: "Learn more about Geospatial solutions >",
+          label: "Tìm hiểu thêm về giải pháp Không gian địa lý >",
           path: "#",
         },
         content: [
           {
-            title: "Surveying & Mapping",
-            items: ["Land Surveying", "Urban Planning"],
+            title: "Đo đạc & Bản đồ",
+            items: ["Khảo sát đất đai", "Quy hoạch đô thị"],
           },
-          { title: "AEC", items: ["Construction Monitoring"] },
+          {
+            title: "AEC",
+            items: ["Giám sát xây dựng"],
+          },
         ],
       },
       {
-        name: "Inspection",
+        name: "Kiểm tra",
         footerLink: {
-          label: "Learn more about Inspection solutions >",
+          label: "Tìm hiểu thêm về giải pháp Kiểm tra >",
           path: "#",
         },
         content: [
-          { title: "Energy", items: ["Powerline Inspection"] },
-          { title: "Oil & Gas", items: ["Pipeline Inspection"] },
+          {
+            title: "Năng lượng",
+            items: ["Kiểm tra đường dây điện"],
+          },
+          {
+            title: "Dầu khí",
+            items: ["Kiểm tra đường ống"],
+          },
         ],
       },
     ],
   },
+
   Products: {
     type: "product-complex",
     topRow: [
       {
-        category: "Drones",
-        desc: "Aerial tools for your daily tasks",
+        category: "Thiết bị bay (Drone)",
+        desc: "Công cụ trên không cho các tác vụ hằng ngày",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["DJI Matrice 400", "Matrice 350 RTK", "DJI Matrice 4 Series"],
       },
       {
-        category: "Payloads",
-        desc: "Gather data from multiple angles",
+        category: "Thiết bị tải",
+        desc: "Thu thập dữ liệu từ nhiều góc độ",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["Zenmuse L2", "Zenmuse H30 Series", "Zenmuse H20N"],
       },
       {
-        category: "Remote Operation",
-        desc: "For Roads Less Traveled",
+        category: "Vận hành từ xa",
+        desc: "Dành cho những nơi khó tiếp cận",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["DJI Dock 3", "DJI Dock 2"],
@@ -92,68 +111,74 @@ const menuData = {
     ],
     bottomRow: [
       {
-        category: "Software",
-        desc: "Create digital transformation",
+        category: "Phần mềm",
+        desc: "Thúc đẩy chuyển đổi số",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["DJI FlightHub 2", "DJI Terra"],
       },
       {
-        category: "Developer",
-        desc: "Unleash enterprise potential",
+        category: "Nhà phát triển",
+        desc: "Khai phá tiềm năng doanh nghiệp",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["Cloud API", "Mobile SDK"],
       },
       {
-        category: "Accessories",
-        desc: "Expand your capabilities",
+        category: "Phụ kiện",
+        desc: "Mở rộng khả năng vận hành",
         image:
           "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
         items: ["DJI FlightHub 2 AIO"],
       },
     ],
   },
+
   Ecosystem: {
     type: "ecosystem-compact",
     columns: [
       {
-        title: "Ecosystem Solution Catalogue",
-        desc: "Learn DJI Ecosystem Solution to Expand Drone Application",
+        title: "Danh mục giải pháp hệ sinh thái",
+        desc: "Khám phá giải pháp hệ sinh thái DJI để mở rộng ứng dụng drone",
       },
       {
         title: "DJI Developer",
-        desc: "Automate DJI Drones with Powerful Customization Tools",
+        desc: "Tự động hóa drone DJI với các công cụ tùy chỉnh mạnh mẽ",
       },
     ],
   },
+
   Support: {
     type: "simple",
     columns: [
       {
-        title: "Data Security",
-        desc: "Put Your Data First",
+        title: "Bảo mật dữ liệu",
+        desc: "Ưu tiên dữ liệu của bạn",
         link: "/support/data-security",
       },
       {
-        title: "Service Request",
-        desc: "Start your service journey",
+        title: "Yêu cầu dịch vụ",
+        desc: "Bắt đầu hành trình dịch vụ của bạn",
         link: "/support/service-request",
       },
       {
         title: "DJI Care Enterprise",
-        desc: "Comprehensive Fleet Protection",
+        desc: "Bảo vệ đội bay toàn diện",
         link: "/support/care",
       },
-      { title: "UTC Training", desc: "UAS Training Center" },
+      {
+        title: "Đào tạo UTC",
+        desc: "Trung tâm đào tạo UAS",
+      },
     ],
   },
+
   Insights: {
     type: "simple",
     columns: [
       {
-        title: "News",
-        desc: "Stay informed with the latest Enterprise drone trends",
+        title: "Tin tức",
+        desc: "Cập nhật xu hướng drone doanh nghiệp mới nhất",
         link: "/insights/news",
       },
     ],
@@ -165,7 +190,7 @@ const Navigation = () => {
   const [hoveredMenu, setHoveredMenu] = useState(null);
   const [activeSubTab, setActiveSubTab] = useState(0);
   const [langOpen, setLangOpen] = useState(false);
-  const [language, setLanguage] = useState("EN");
+  const [language, setLanguage] = useState("VI");
   const [mobileActiveMenu, setMobileActiveMenu] = useState(null);
   const { lang, setLang } = useLanguage();
   const t = navigationText[lang];
@@ -246,16 +271,6 @@ const Navigation = () => {
                 {langOpen && (
                   <div className="lang-menu">
                     <div
-                      className={`lang-item ${language === "EN" ? "active" : ""}`}
-                      onClick={() => {
-                        setLang("en");
-                        setLanguage("EN");
-                        setLangOpen(false);
-                      }}
-                    >
-                      English
-                    </div>
-                    <div
                       className={`lang-item ${language === "VI" ? "active" : ""}`}
                       onClick={() => {
                         setLang("vi");
@@ -265,6 +280,17 @@ const Navigation = () => {
                     >
                       Tiếng Việt
                     </div>
+                    <div
+                      className={`lang-item ${language === "EN" ? "active" : ""}`}
+                      onClick={() => {
+                        setLang("en");
+                        setLanguage("EN");
+                        setLangOpen(false);
+                      }}
+                    >
+                      English
+                    </div>
+
                   </div>
                 )}
               </div>
