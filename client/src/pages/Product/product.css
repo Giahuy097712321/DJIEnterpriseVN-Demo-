@@ -1,104 +1,223 @@
+/* src/pages/Product/product.css */
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #111;
+  /* [SỬA] Đổi nền body sang màu xám nhạt */
+  background-color: #f5f5f5;
+}
+
 .product-page {
-  display: flex;
-  background: #f7f7f7;
+  width: 100%;
   min-height: 100vh;
+  padding-top: 40px;
+  padding-bottom: 60px;
+  /* [SỬA] Đảm bảo nền trang cũng màu xám */
+  background-color: #f5f5f5;
 }
 
-/* Sidebar */
+.product-container {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+  gap: 40px;
+}
+
+/* --- SIDEBAR --- */
 .sidebar {
-  width: 220px;
-  padding: 20px;
-  background: #fff;
-  border-right: 1px solid #eee;
-}
-
-.sidebar h4 {
-  margin-bottom: 12px;
+  width: 260px;
+  flex-shrink: 0;
+  background: transparent;
+  position: sticky;
+  top: 100px;
 }
 
 .sidebar ul {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .sidebar li {
-  padding: 8px 0;
+  padding: 12px 24px;
+  margin-bottom: 8px;
   cursor: pointer;
-  color: #555;
+  color: #666;
+  font-size: 15px;
+  font-weight: 500;
+  /* Bo tròn nút danh mục (hình viên thuốc) */
+  border-radius: 99px; 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s;
 }
 
 .sidebar li:hover {
   color: #000;
+  background-color: rgba(0,0,0,0.05); /* Hover tối nhẹ */
 }
 
-/* Content */
+.sidebar li.active {
+  /* Màu nền nút active đậm hơn chút để nổi trên nền xám */
+  background-color: #e0e0e0; 
+  color: #000;
+  font-weight: 700;
+}
+
+.badge-new {
+  font-size: 10px;
+  color: #e7501f;
+  background: rgba(231, 80, 31, 0.1);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* --- CONTENT AREA --- */
 .product-content {
   flex: 1;
-  padding: 32px;
+  width: 100%;
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
 }
 
-/* Card */
+/* --- PRODUCT CARD (SỬA ĐỔI LỚN) --- */
 .product-card {
+  /* Nền trắng để nổi trên background xám */
   background: #fff;
-  border-radius: 12px;
-  padding: 20px;
+  
+  /* [SỬA] Cạnh nhọn hơn (4px) thay vì bo tròn nhiều */
+  border-radius: 4px; 
+  
+  /* Bỏ viền đen, dùng viền rất nhạt hoặc bỏ hẳn để dùng shadow */
+  border: none;
+  
+  /* Thêm shadow nhẹ để tách biệt card với nền */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  
+  padding: 40px 30px;
   text-align: center;
-  transition: 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100%;
 }
 
 .product-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+  transform: translateY(-5px);
+  /* Shadow đậm hơn khi hover */
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1); 
+}
+
+.card-image-wrapper {
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
 }
 
 .product-card img {
-  width: 100%;
-  height: 160px;
+  max-width: 90%;
+  max-height: 100%;
   object-fit: contain;
 }
 
 .product-card h3 {
-  margin: 16px 0 8px;
-  font-size: 16px;
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
 }
 
 .product-card p {
   font-size: 14px;
   color: #666;
-  min-height: 42px;
+  line-height: 1.5;
+  margin-bottom: 32px;
+  max-width: 90%;
+  flex-grow: 1;
 }
 
-/* Buttons */
+/* --- BUTTONS --- */
 .actions {
-  margin-top: 16px;
   display: flex;
+  gap: 12px;
   justify-content: center;
-  gap: 10px;
+  width: 100%;
+}
+
+.btn {
+  padding: 10px 24px;
+  /* Nút bấm vẫn giữ bo tròn (viên thuốc) theo yêu cầu cũ */
+  border-radius: 99px; 
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  min-width: 130px;
+  transition: all 0.2s;
 }
 
 .btn-primary {
-  background: #000;
+  background: #181818;
   color: #fff;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 20px;
-  cursor: pointer;
+}
+.btn-primary:hover {
+  background: #333;
 }
 
-.btn-outline {
-  background: #fff;
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 20px;
-  cursor: pointer;
+.btn-secondary {
+  background: #f5f5f5; /* Trùng màu nền web để tạo hiệu ứng "thủng" hoặc đổi sang xám đậm hơn chút */
+  background-color: #eeeeee; 
+  color: #111;
+}
+.btn-secondary:hover {
+  background-color: #e0e0e0;
 }
 
-.btn-outline:hover {
-  border-color: #000;
+/* --- RESPONSIVE --- */
+@media (max-width: 1024px) {
+  .product-container {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .sidebar {
+    width: 100%;
+    position: static;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .sidebar ul {
+    display: flex;
+    gap: 8px;
+  }
+  .sidebar li {
+    white-space: nowrap;
+    margin-bottom: 0;
+    background-color: #fff; /* Nền trắng cho nút mobile */
+    border: 1px solid #eee;
+  }
+  .sidebar li.active {
+    background-color: #333;
+    color: #fff;
+    border-color: #333;
+  }
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
 }
