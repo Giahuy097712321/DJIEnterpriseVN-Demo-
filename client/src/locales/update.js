@@ -43,7 +43,7 @@ export const updatesText = {
       update3: {
         category: "An toàn công cộng",
         title:
-          "10 tính năng mà người dùng drone an toàn công cộng cần biết và cách sử dụng"
+          "10 tính năng mà người dùng drone an ninh công cộng cần biết và cách sử dụng"
       },
       update4: {
         category: "Xây dựng & Khảo sát",
