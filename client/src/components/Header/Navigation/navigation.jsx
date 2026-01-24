@@ -11,9 +11,9 @@ const menuData = {
     type: "sidebar",
     tabs: [
       {
-        name: "An toàn công cộng",
+        name: "An ninh công cộng",
         footerLink: {
-          label: "Tìm hiểu thêm về giải pháp An toàn công cộng >",
+          label: "Tìm hiểu thêm về giải pháp An ninh công cộng >",
           path: "/industries/public-safety",
         },
         content: [

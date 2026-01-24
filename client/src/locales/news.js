@@ -24,7 +24,7 @@ export const newsText = {
     // menu
     all: "TẤT CẢ",
     industry: "CÔNG NGHIỆP",
-    publicSafety: "AN TOÀN CÔNG CỘNG",
+    publicSafety: "AN NINH CÔNG CỘNG",
     aec: "ĐO ĐẠC & KHẢO SÁT",
     oilGas: "DẦU KHÍ",
     electricity: "ĐIỆN LỰC",
