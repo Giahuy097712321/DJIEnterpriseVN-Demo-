@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import './PublicSafety.css'; // Import file CSS
+import './PublicSafety.css';
 
 const PublicSafety = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  // --- DỮ LIỆU TĨNH ---
+
   const heroData = {
     title: "An Ninh Công Cộng",
     subtitle: "Máy bay không người lái nâng cao năng lực của các cơ quan an toàn công cộng bằng cách cải thiện thời gian phản ứng, giảm chi phí vận hành và nâng cao khả năng ra quyết định trong khi đảm bảo an toàn cho nhân viên trong các hoạt động quan trọng.",

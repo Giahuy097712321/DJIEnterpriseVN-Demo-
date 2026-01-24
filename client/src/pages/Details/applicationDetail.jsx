@@ -320,7 +320,7 @@ const ApplicationDetail = () => {
               <label className="form-label">Lĩnh vực *</label>
               <select className="form-select-light">
                 <option value="">Chọn lĩnh vực</option>
-                <option>An ninh – An toàn công cộng</option>
+                <option>An ninh - An toàn công cộng</option>
               </select>
             </div>
             <div className="form-group">
