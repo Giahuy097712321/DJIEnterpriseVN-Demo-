@@ -202,6 +202,85 @@ const Navigation = () => {
     setHoveredMenu(null);
     setIsOpenMobile(false);
   };
+  const renderMobileSubMenu = (menuKey) => {
+    const menu = menuData[menuKey];
+    if (!menu) return null;
+
+    // Sidebar (Industries)
+    if (menu.type === "sidebar") {
+      return (
+        <div className="mobile-submenu-content">
+          {menu.tabs.map((tab, idx) => (
+            <div key={idx} className="mobile-submenu-section">
+              <h4 className="mobile-submenu-title">{tab.name}</h4>
+              {tab.content.map((col, cIdx) => (
+                <div key={cIdx} className="mobile-submenu-group">
+                  <strong>{col.title}</strong>
+                  <ul>
+                    {col.items.map((item, i) => (
+                      <li key={i}>
+                        {typeof item === "object" ? (
+                          <Link
+                            to={item.path}
+                            onClick={handleLinkClick}
+                          >
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <span>{item}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Product complex
+    if (menu.type === "product-complex") {
+      return (
+        <div className="mobile-submenu-content">
+          {[...menu.topRow, ...menu.bottomRow].map((col, idx) => (
+            <div key={idx} className="mobile-submenu-section">
+              <h4 className="mobile-submenu-title">{col.category}</h4>
+              <ul>
+                {col.items.map((item, i) => (
+                  <li key={i}>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Simple / Ecosystem
+    if (menu.type === "simple" || menu.type === "ecosystem-compact") {
+      return (
+        <div className="mobile-submenu-content">
+          {menu.columns.map((col, idx) => (
+            <Link
+              key={idx}
+              to={col.link || "#"}
+              className="mobile-submenu-link"
+              onClick={handleLinkClick}
+            >
+              <strong>{col.title}</strong>
+              <p>{col.desc}</p>
+            </Link>
+          ))}
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <>
@@ -477,9 +556,47 @@ const Navigation = () => {
                       </div>
                       {hasSubMenu && isOpen && (
                         <div className="mobile-submenu">
-                          {/* Render submenu logic */}
+                          {/* INDUSTRIES */}
+                          {menuData[item].type === "sidebar" &&
+                            menuData[item].tabs.map((tab, idx) => (
+                              <div key={idx} className="mobile-submenu-item">
+                                {tab.name}
+                              </div>
+                            ))}
+
+                          {/* PRODUCTS */}
+                          {menuData[item].type === "product-complex" &&
+                            [...menuData[item].topRow, ...menuData[item].bottomRow].map(
+                              (col, idx) => (
+                                <div key={idx} className="mobile-submenu-item">
+                                  {col.category}
+                                </div>
+                              ),
+                            )}
+
+                          {/* ECOSYSTEM */}
+                          {menuData[item].type === "ecosystem-compact" &&
+                            menuData[item].columns.map((col, idx) => (
+                              <div key={idx} className="mobile-submenu-item">
+                                {col.title}
+                              </div>
+                            ))}
+
+                          {/* SIMPLE */}
+                          {menuData[item].type === "simple" &&
+                            menuData[item].columns.map((col, idx) => (
+                              <Link
+                                key={idx}
+                                to={col.link || "#"}
+                                className="mobile-submenu-item link"
+                                onClick={handleLinkClick}
+                              >
+                                {col.title}
+                              </Link>
+                            ))}
                         </div>
                       )}
+
                     </div>
                   );
                 })}
