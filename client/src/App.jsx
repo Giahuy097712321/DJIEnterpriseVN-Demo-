@@ -23,6 +23,7 @@ import PublicSafety from './pages/PublicSafety/publicSafety';
 import ApplicationDetail from './pages/Details/applicationDetail';
 
 import Contact from "./pages/Contact/contact";
+import Product from "./pages/Product/product";
 
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
@@ -72,6 +73,7 @@ function App() {
             element={<ApplicationDetail />}
           />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/product" element={<Product />} />
 
           <Route path="/support/data-security" element={<DataSecurity />} />
           <Route path="/support/service-request" element={<ServiceRequest />} />

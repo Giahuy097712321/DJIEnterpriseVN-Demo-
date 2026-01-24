@@ -198,14 +198,14 @@
 .info-card {
   display: flex;
   flex-direction: column;
-  align-items: center;     /* icon + text vào giữa */
+  align-items: center;     
   text-align: center;
 }
 
 .info-card svg {
-  font-size: 35px;         /* 👈 chỉnh size icon ở đây */
+  font-size: 35px;        
   margin-bottom: 16px;
-  color: #000;             /* đổi màu nếu cần */
+  color: #000;             
 }
 
 /* ===== RESPONSIVE ===== */
