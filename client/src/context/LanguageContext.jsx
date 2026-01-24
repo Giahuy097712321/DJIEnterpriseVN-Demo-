@@ -5,7 +5,7 @@ const LanguageContext = createContext();
 
 // 2. Provider bọc toàn app
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState("en"); // mặc định English
+  const [lang, setLang] = useState("vi"); // mặc định 
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>
