@@ -4,115 +4,116 @@ import "./applicationDetail.css";
 
 const mockData = {
   hero: {
-    title: "Mission Situational Awareness",
+    title: "Nhận thức tình huống nhiệm vụ",
     subtitle:
-      "Gain aerial intel on developing situations with real-time, high-quality imagery, supporting ground teams and enhancing decision-making.",
+      "Thu thập thông tin tình báo trên không về các tình huống đang diễn ra với hình ảnh thời gian thực, chất lượng cao, hỗ trợ lực lượng mặt đất và nâng cao khả năng ra quyết định.",
     image:
       "https://images.unsplash.com/photo-1596564634358-1f55375778b4?q=80&w=2070&auto=format&fit=crop",
   },
   painpoints: [
-    "Traditional air support, such as helicopters, is limited and costly.",
-    "A lack of comprehensive mission information results in exposing ground teams to risk.",
-    "Information is scattered between multiple ground teams and the command center.",
+    "Hỗ trợ trên không truyền thống như trực thăng bị hạn chế và chi phí cao.",
+    "Thiếu thông tin nhiệm vụ toàn diện khiến lực lượng mặt đất đối mặt với nhiều rủi ro.",
+    "Thông tin bị phân tán giữa nhiều đội mặt đất và trung tâm chỉ huy.",
   ],
   advantages: [
-    "Deploy timely and cost-effective aerial support to assist patrol and tactical teams.",
-    "Eliminate uncertainty with visual and thermal drone data.",
-    "Coordinate teams positions and improve tactical deployment.",
+    "Triển khai hỗ trợ trên không kịp thời, tiết kiệm chi phí để hỗ trợ tuần tra và các đội tác chiến.",
+    "Loại bỏ sự không chắc chắn nhờ dữ liệu hình ảnh và nhiệt từ drone.",
+    "Điều phối vị trí các đội và cải thiện triển khai chiến thuật.",
   ],
   solutions: [
     {
       id: "portable",
-      tabLabel: "Portable and Fast Aerial Response",
-      title: "Portable and Fast Aerial Response",
-      desc: "The Matrice 30T solution offers unparalleled portability for quick reconnaissance missions.",
+      tabLabel: "Phản ứng trên không nhanh gọn và linh hoạt",
+      title: "Phản ứng trên không nhanh gọn và linh hoạt",
+      desc: "Giải pháp Matrice 30T mang lại tính cơ động vượt trội cho các nhiệm vụ trinh sát nhanh.",
       bgImage:
         "https://images.unsplash.com/photo-1473968512647-3e447244af8f?q=80&w=2070&auto=format&fit=crop",
       features: [
-        "Thermal and visual sensors.",
-        "Compact and lightweight design.",
-        "Fast and easy deployment.",
+        "Cảm biến hình ảnh và nhiệt.",
+        "Thiết kế nhỏ gọn, trọng lượng nhẹ.",
+        "Triển khai nhanh chóng và dễ dàng.",
       ],
       details: {
         drone: {
           name: "DJI Matrice 30T",
-          specs: "Weight: 3770g | Max Flight Time: 41 min",
+          specs: "Trọng lượng: 3770g | Thời gian bay tối đa: 41 phút",
           icon: "🚁",
         },
         payload: [
-          { name: "DJI FlightHub 2", desc: "Cloud management", icon: "☁️" },
-          { name: "DJI Pilot 2", desc: "Ground control", icon: "📱" },
+          { name: "DJI FlightHub 2", desc: "Quản lý trên nền tảng đám mây", icon: "☁️" },
+          { name: "DJI Pilot 2", desc: "Điều khiển mặt đất", icon: "📱" },
         ],
         workflow: [
           {
-            title: "Execution:",
-            desc: "Use DJI Pilot 2 to add target GPS pin.",
+            title: "Thực hiện:",
+            desc: "Sử dụng DJI Pilot 2 để đánh dấu tọa độ GPS mục tiêu.",
           },
-          { title: "Deploy:", desc: "Manually fly towards area." },
-          { title: "Post Mission:", desc: "Upload to FlightHub 2." },
+          { title: "Triển khai:", desc: "Điều khiển thủ công bay đến khu vực." },
+          { title: "Sau nhiệm vụ:", desc: "Tải dữ liệu lên FlightHub 2." },
         ],
       },
     },
     {
       id: "weather",
-      tabLabel: "Weather Resistant and Quick to Deploy",
-      title: "Weather Resistant and Quick to Deploy",
-      desc: "The Matrice 300 RTK sets a new standard for drone reliability in harsh conditions.",
+      tabLabel: "Chịu thời tiết khắc nghiệt, triển khai nhanh",
+      title: "Chịu thời tiết khắc nghiệt, triển khai nhanh",
+      desc: "Matrice 300 RTK thiết lập tiêu chuẩn mới về độ tin cậy của drone trong điều kiện khắc nghiệt.",
       bgImage:
         "https://images.unsplash.com/photo-1579829366248-204fe8413f31?q=80&w=2070&auto=format&fit=crop",
       features: [
-        "IP45 Rating.",
-        "Temp range -20°C to 50°C.",
-        "Advanced AI capabilities.",
+        "Chuẩn bảo vệ IP45.",
+        "Dải nhiệt độ hoạt động từ -20°C đến 50°C.",
+        "Khả năng AI tiên tiến.",
       ],
       details: {
         drone: {
           name: "Matrice 300 RTK",
-          specs: "Weight: 6.3kg | Max Flight Time: 55 min",
+          specs: "Trọng lượng: 6.3kg | Thời gian bay tối đa: 55 phút",
           icon: "⛈️",
         },
         payload: [
-          { name: "Zenmuse H20N", desc: "Night vision", icon: "📷" },
-          { name: "DJI Terra", desc: "3D mapping", icon: "🗺️" },
+          { name: "Zenmuse H20N", desc: "Quan sát ban đêm", icon: "📷" },
+          { name: "DJI Terra", desc: "Lập bản đồ 3D", icon: "🗺️" },
         ],
         workflow: [
-          { title: "Planning:", desc: "Set waypoints." },
-          { title: "Operation:", desc: "Autonomous flight." },
-          { title: "Analysis:", desc: "AI spot-check." },
+          { title: "Lập kế hoạch:", desc: "Thiết lập điểm bay (waypoints)." },
+          { title: "Vận hành:", desc: "Bay tự động." },
+          { title: "Phân tích:", desc: "Kiểm tra bằng AI." },
         ],
       },
     },
     {
       id: "outdoor",
-      tabLabel: "Outdoor Overwatch Day or Night",
-      title: "Outdoor Overwatch Day or Night",
-      desc: "Monitor large outdoor areas with the Mavic 3 Enterprise Thermal.",
+      tabLabel: "Giám sát ngoài trời ngày và đêm",
+      title: "Giám sát ngoài trời ngày và đêm",
+      desc: "Theo dõi các khu vực ngoài trời rộng lớn với Mavic 3 Enterprise Thermal.",
       bgImage:
         "https://images.unsplash.com/photo-1506947411487-a56738267384?q=80&w=2070&auto=format&fit=crop",
       features: [
-        "640x512 Thermal Camera.",
-        "56× Hybrid Zoom.",
-        "Omnidirectional Obstacle Sensing.",
+        "Camera nhiệt 640x512.",
+        "Zoom lai lên đến 56×.",
+        "Cảm biến tránh vật cản đa hướng.",
       ],
       details: {
         drone: {
           name: "Mavic 3T",
-          specs: "Weight: 920g | Max Flight Time: 45 min",
+          specs: "Trọng lượng: 920g | Thời gian bay tối đa: 45 phút",
           icon: "🦉",
         },
         payload: [
-          { name: "RTK Module", desc: "CM-level positioning", icon: "📍" },
-          { name: "Loudspeaker", desc: "Communication", icon: "📢" },
+          { name: "Mô-đun RTK", desc: "Định vị chính xác cấp cm", icon: "📍" },
+          { name: "Loa phát thanh", desc: "Giao tiếp", icon: "📢" },
         ],
         workflow: [
-          { title: "Launch:", desc: "Handheld launch." },
-          { title: "Scan:", desc: "Thermal scan." },
-          { title: "Report:", desc: "Live stream." },
+          { title: "Cất cánh:", desc: "Cất cánh bằng tay." },
+          { title: "Quét:", desc: "Quét nhiệt." },
+          { title: "Báo cáo:", desc: "Truyền phát trực tiếp." },
         ],
       },
     },
   ],
 };
+
 
 const ApplicationDetail = () => {
   const data = mockData;
@@ -187,7 +188,7 @@ const ApplicationDetail = () => {
         <div className="section-container">
           <div className="comparison-grid">
             <div className="comp-col">
-              <h3>Painpoints</h3>
+              <h3>Điểm Yếu</h3>
               <ul className="comp-list painpoints-list">
                 {data.painpoints.map((item, i) => (
                   <li key={i}>{item}</li>
@@ -195,7 +196,7 @@ const ApplicationDetail = () => {
               </ul>
             </div>
             <div className="comp-col">
-              <h3>Advantages</h3>
+              <h3>Điểm Mạnh</h3>
               <ul className="comp-list advantages-list">
                 {data.advantages.map((item, i) => (
                   <li key={i}>{item}</li>
@@ -209,7 +210,7 @@ const ApplicationDetail = () => {
       {/* 3. SOLUTION (STICKY NAV) */}
       <div className="solution-section">
         <div className="section-container">
-          <h2 className="main-section-title">Solution</h2>
+          <h2 className="main-section-title">Giải Pháp</h2>
 
           <div className="solution-nav-wrapper">
             <div className="solution-tabs">
@@ -241,25 +242,25 @@ const ApplicationDetail = () => {
                       <li key={i}>{f}</li>
                     ))}
                   </ul>
-                  <button className="sol-cta-btn">Contact Us</button>
+                  <button className="sol-cta-btn">Liên Hệ Với Chúng Tôi</button>
                 </div>
               </div>
               <div className="solution-specs">
                 <div className="spec-col">
-                  <h4>Drone Platform</h4>
+                  <h4>Nền Tảng Drone</h4>
                   <div className="spec-item">
                     <div className="spec-icon">{sol.details.drone.icon}</div>
                     <div className="spec-text">
                       <h5>{sol.details.drone.name}</h5>
                       <p>{sol.details.drone.specs}</p>
                       <Link to="#" className="spec-link">
-                        Learn more &gt;
+                        Tìm hiểu thêm &gt;
                       </Link>
                     </div>
                   </div>
                 </div>
                 <div className="spec-col">
-                  <h4>Payload and Software</h4>
+                  <h4>Tải trọng và phần mềm</h4>
                   {sol.details.payload.map((p, i) => (
                     <div className="spec-item" key={i}>
                       <div className="spec-icon">{p.icon}</div>
@@ -267,14 +268,14 @@ const ApplicationDetail = () => {
                         <h5>{p.name}</h5>
                         <p>{p.desc}</p>
                         <Link to="#" className="spec-link">
-                          Learn more &gt;
+                          Tìm hiểu thêm &gt;
                         </Link>
                       </div>
                     </div>
                   ))}
                 </div>
                 <div className="spec-col">
-                  <h4>Workflow</h4>
+                  <h4>Hướng làm việc</h4>
                   {sol.details.workflow.map((w, i) => (
                     <div className="workflow-step" key={i}>
                       <strong>
@@ -293,18 +294,18 @@ const ApplicationDetail = () => {
       {/* 4. CONTACT SECTION */}
       <div className="contact-section">
         <div className="contact-container-compact">
-          <h2 className="section-title-contact">Contact Us</h2>
+          <h2 className="section-title-contact">Liên hệ với chúng tôi</h2>
           <p className="contact-desc">
-            For more information about product demo or trial, leave your contact
-            information below.
+            Để biết thêm thông tin về bản demo hoặc dùng thử sản phẩm, vui lòng để lại
+            thông tin liên hệ bên dưới.
           </p>
           <form className="contact-form-grid">
             <div className="form-group">
-              <label className="form-label">Name *</label>
+              <label className="form-label">Họ và tên *</label>
               <input type="text" className="form-input-light" />
             </div>
             <div className="form-group">
-              <label className="form-label">Phone *</label>
+              <label className="form-label">Số điện thoại *</label>
               <input type="text" className="form-input-light" />
             </div>
             <div className="form-group">
@@ -312,55 +313,57 @@ const ApplicationDetail = () => {
               <input type="email" className="form-input-light" />
             </div>
             <div className="form-group">
-              <label className="form-label">Company *</label>
+              <label className="form-label">Công ty *</label>
               <input type="text" className="form-input-light" />
             </div>
             <div className="form-group">
-              <label className="form-label">Industry *</label>
+              <label className="form-label">Lĩnh vực *</label>
               <select className="form-select-light">
-                <option value="">Select Industry</option>
-                <option>Public Safety</option>
+                <option value="">Chọn lĩnh vực</option>
+                <option>An ninh – An toàn công cộng</option>
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Region *</label>
+              <label className="form-label">Khu vực *</label>
               <select className="form-select-light">
-                <option value="">Select Region</option>
-                <option>North America</option>
+                <option value="">Chọn khu vực</option>
+                <option>Bắc Mỹ</option>
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Country *</label>
+              <label className="form-label">Quốc gia *</label>
               <select className="form-select-light">
-                <option value="">Select Country</option>
-                <option>Vietnam</option>
+                <option value="">Chọn quốc gia</option>
+                <option>Việt Nam</option>
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">State/Province *</label>
+              <label className="form-label">Tỉnh / Thành phố *</label>
               <select className="form-select-light">
-                <option value="">Select State</option>
+                <option value="">Chọn tỉnh / thành phố</option>
                 <option>Hà Nội</option>
               </select>
             </div>
             <div className="form-group" style={{ gridColumn: "1 / -1" }}>
-              <label className="form-label">Remark</label>
+              <label className="form-label">Ghi chú</label>
               <textarea
                 rows="4"
                 className="form-input-light"
-                placeholder="Please describe your needs..."
+                placeholder="Vui lòng mô tả nhu cầu của bạn..."
               />
             </div>
             <div className="checkbox-group" style={{ gridColumn: "1 / -1" }}>
               <label className="checkbox-label">
                 <input type="checkbox" />
-                <span>I would like to receive the Enterprise Newsletter.</span>
+                <span>
+                  Tôi muốn nhận Bản tin Doanh nghiệp.
+                </span>
               </label>
               <label className="checkbox-label">
                 <input type="checkbox" />
                 <span>
-                  I agree to the <Link to="#">Privacy Policy</Link> and{" "}
-                  <Link to="#">Terms of Use</Link>.
+                  Tôi đồng ý với <Link to="#">Chính sách quyền riêng tư</Link> và{" "}
+                  <Link to="#">Điều khoản sử dụng</Link>.
                 </span>
               </label>
             </div>
@@ -369,17 +372,18 @@ const ApplicationDetail = () => {
               style={{ gridColumn: "1 / -1" }}
             >
               <button type="button" className="submit-btn-blue">
-                Submit
+                Gửi thông tin
               </button>
             </div>
           </form>
         </div>
       </div>
 
+
       {/* BACK NAVIGATION */}
       <div className="back-nav">
         <Link to="/industries/public-safety" className="back-link">
-          &larr; Back to Public Safety
+          &larr; Quay về
         </Link>
       </div>
     </div>
