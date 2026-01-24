@@ -261,77 +261,102 @@
   font-weight: 600;
   text-decoration: none;
 }
+/* --- Thay thế phần CSS Product cũ bằng phần này --- */
+
 .mm-product-layout {
   display: flex;
   flex-direction: column;
   padding: 40px 0;
+  width: 100%;
 }
+
 .mm-prod-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  max-width: 1100px;
-  margin: 0 auto;
+  grid-template-columns: repeat(3, 1fr); /* Chia 3 cột đều nhau */
   width: 100%;
 }
+
+/* Đường kẻ ngang ngăn cách 2 hàng */
 .mm-prod-divider {
   height: 1px;
-  background-color: #eee;
-  margin: 32px auto;
-  max-width: 1100px;
+  background-color: #e5e7eb;
+  margin: 40px 0;
   width: 100%;
 }
+
 .mm-prod-card {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
+  /* Tạo đường kẻ dọc bên phải mỗi card */
+  border-right: 1px solid #e5e7eb;
+  padding-left: 32px; /* Khoảng cách bên trái */
+  padding-right: 10px;
 }
+
+/* Card đầu tiên của mỗi hàng không cần padding trái để thẳng lề */
+.mm-prod-card:first-child {
+  padding-left: 0;
+}
+
+/* Card cuối cùng của mỗi hàng không có đường kẻ dọc */
+.mm-prod-card:last-child {
+  border-right: none;
+}
+
 .mm-prod-img-wrapper {
   flex-shrink: 0;
-  width: 90px;
+  width: 100px; /* Cố định chiều rộng ảnh giống hình mẫu */
   display: flex;
-  justify-content: center;
+  justify-content: flex-start; /* Canh ảnh sang trái */
 }
-.mm-prod-img,
-.mm-prod-icon {
+
+.mm-prod-img {
   width: 100%;
   height: auto;
   object-fit: contain;
 }
-.mm-prod-icon {
-  width: 56px;
-  height: 56px;
-}
+
 .mm-prod-content {
   flex: 1;
 }
+
 .mm-prod-category {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #111;
+  color: #181818;
   margin-bottom: 4px;
+  line-height: 1.4;
 }
+
 .mm-prod-desc {
-  font-size: 12px;
-  color: #888;
-  margin-bottom: 12px;
+  font-size: 13px;
+  color: #6b7280; /* Màu xám nhạt cho mô tả */
+  margin-bottom: 16px;
   font-weight: 400;
+  line-height: 1.5;
+  display: block;
 }
+
 .mm-prod-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .mm-prod-item {
-  margin-bottom: 6px;
+  margin-bottom: 8px; /* Tăng khoảng cách giữa các link */
 }
+
 .mm-prod-link {
-  font-size: 13px;
-  color: #555;
+  font-size: 14px;
+  color: #4b5563;
   text-decoration: none;
   transition: color 0.2s;
   display: block;
+  font-weight: 400;
 }
+
 .mm-prod-link:hover {
   color: #0070d5;
 }
