@@ -84,56 +84,51 @@ const menuData = {
     ],
   },
 
-  Products: {
+ Products: {
     type: "product-complex",
     topRow: [
       {
-        category: "Thiết bị bay (Drone)",
-        desc: "Công cụ trên không cho các tác vụ hằng ngày",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["DJI Matrice 400", "Matrice 350 RTK", "DJI Matrice 4 Series"],
+        category: "Drones", // Đã đổi tên cho giống hình
+        desc: "Aerial tools for your daily tasks",
+        // Bạn nhớ thay link ảnh thật của bạn vào đây
+        image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png", 
+        items: ["DJI Matrice 400", "Matrice 350 RTK", "DJI Matrice 4 Series", "DJI Mavic 3 Enterprise Series", "DJI FlyCart 30"],
       },
       {
-        category: "Thiết bị tải",
-        desc: "Thu thập dữ liệu từ nhiều góc độ",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["Zenmuse L2", "Zenmuse H30 Series", "Zenmuse H20N"],
+        category: "Payloads",
+        desc: "Gather data from multiple angles",
+        image: "https://www-cdn.djiits.com/cms/uploads/9f8b9350413009653063544521487532.png", // Ảnh minh họa camera
+        items: ["Zenmuse L2", "Zenmuse H30 Series", "Zenmuse H20N", "Zenmuse P1"],
       },
       {
-        category: "Vận hành từ xa",
-        desc: "Dành cho những nơi khó tiếp cận",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["DJI Dock 3", "DJI Dock 2"],
+        category: "Remote Drone Operation Solutions",
+        desc: "For Roads Less Traveled",
+        image: "https://www-cdn.djiits.com/cms/uploads/8624128527f54784e183748286903697.png", // Ảnh minh họa Dock
+        items: ["DJI Dock 3", "DJI Dock 2", "DJI Dock"],
       },
     ],
+    // Dữ liệu hàng dưới
     bottomRow: [
       {
-        category: "Phần mềm",
-        desc: "Thúc đẩy chuyển đổi số",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["DJI FlightHub 2", "DJI Terra"],
+        category: "Software",
+        desc: "Create digital transformation",
+        image: "https://www-cdn.djiits.com/cms/uploads/2f2329618165b4528198539276532483.png", // Ảnh icon đám mây
+        items: ["DJI FlightHub 2", "DJI Terra", "DJI Modify", "DJI DeliveryHub"],
       },
       {
-        category: "Nhà phát triển",
-        desc: "Khai phá tiềm năng doanh nghiệp",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["Cloud API", "Mobile SDK"],
+        category: "Developer Technologies",
+        desc: "Unleash enterprise potential",
+        image: "https://www-cdn.djiits.com/cms/uploads/403487f71363677429d3326164228392.png", // Ảnh icon API
+        items: ["Cloud API", "Mobile SDK", "Payload SDK"],
       },
       {
-        category: "Phụ kiện",
-        desc: "Mở rộng khả năng vận hành",
-        image:
-          "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: ["DJI FlightHub 2 AIO"],
+        category: "Accessories",
+        desc: "Expand your capabilities",
+        image: "https://www-cdn.djiits.com/cms/uploads/11824422329307779267232306733230.png", // Ảnh phụ kiện
+        items: ["DJI FlightHub 2 AIO", "Manifold 3", "D-RTK 2 Mobile Station"],
       },
     ],
   },
-
   Ecosystem: {
     type: "ecosystem-compact",
     columns: [
@@ -150,7 +145,7 @@ const menuData = {
 
   Support: {
     type: "simple",
-    columns: [
+    columns: [ 
       {
         title: "Bảo mật dữ liệu",
         desc: "Ưu tiên dữ liệu của bạn",
@@ -395,17 +390,46 @@ const Navigation = () => {
               )}
               {menuData[hoveredMenu].type === "product-complex" && (
                 <div className="mm-product-layout">
+                  {/* Hàng trên */}
                   <div className="mm-prod-row">
                     {menuData[hoveredMenu].topRow.map((col, idx) => (
                       <div key={idx} className="mm-prod-card">
                         <div className="mm-prod-img-wrapper">
-                          <img src={col.image} className="mm-prod-img" />
+                          <img src={col.image} alt={col.category} className="mm-prod-img" />
                         </div>
                         <div className="mm-prod-content">
                           <h4 className="mm-prod-category">{col.category}</h4>
+                          <span className="mm-prod-desc">{col.desc}</span>
                           <ul className="mm-prod-list">
                             {col.items.map((it, i) => (
-                              <li key={i}>
+                              <li key={i} className="mm-prod-item">
+                                <a href="#" className="mm-prod-link">
+                                  {it}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Đường kẻ ngang phân cách */}
+                  <div className="mm-prod-divider"></div>
+
+                  {/* Hàng dưới */}
+                  <div className="mm-prod-row">
+                    {menuData[hoveredMenu].bottomRow.map((col, idx) => (
+                      <div key={idx} className="mm-prod-card">
+                        <div className="mm-prod-img-wrapper">
+                          <img src={col.image} alt={col.category} className="mm-prod-img" />
+                        </div>
+                        <div className="mm-prod-content">
+                          <h4 className="mm-prod-category">{col.category}</h4>
+                          <span className="mm-prod-desc">{col.desc}</span>
+                          <ul className="mm-prod-list">
+                            {col.items.map((it, i) => (
+                              <li key={i} className="mm-prod-item">
                                 <a href="#" className="mm-prod-link">
                                   {it}
                                 </a>
