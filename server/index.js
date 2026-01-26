@@ -2,7 +2,9 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const sequelize = require('./config/database');
+
 const industryRoutes = require('./routes/industryRoutes');
+const bannerRoutes = require('./routes/banner');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -12,6 +14,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/industries', industryRoutes);
+app.use('/api/banners', bannerRoutes);
 
 // Kết nối Database và chạy Server
 sequelize.sync().then(() => {
