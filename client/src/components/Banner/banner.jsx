@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 // Import Swiper React components
 import { Swiper, SwiperSlide } from 'swiper/react';
 
@@ -12,16 +12,14 @@ import './banner.css'; // Import file CSS tùy chỉnh vừa tạo
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 
 const Banner = () => {
-  // Dữ liệu giả lập cho các Slide
-  const slides = [
+  // Sử dụng useState để quản lý dữ liệu, dễ dàng setSlides từ API sau này
+  const [slides, setSlides] = useState([
     {
       id: 1,
       title: "DJI FLIGHTHUB 2",
       subtitle: "Fly With Cloud Intelligence",
-      // Hình nền tối (Background)
-      bgImage: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop", 
-      // Hình sản phẩm bên phải (Monitor/Drone)
-      productImage: "https://dji-official-apsoutheast-1.oss-ap-southeast-1.aliyuncs.com/cms/uploads/0ec134304892284988775f0a3596541f.png" 
+      bgImage: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop",
+      productImage: "https://dji-official-apsoutheast-1.oss-ap-southeast-1.aliyuncs.com/cms/uploads/0ec134304892284988775f0a3596541f.png"
     },
     {
       id: 2,
@@ -37,7 +35,14 @@ const Banner = () => {
       bgImage: "https://images.unsplash.com/photo-1506947411487-a56738267384?q=80&w=2070&auto=format&fit=crop",
       productImage: "https://dji-official-apsoutheast-1.oss-ap-southeast-1.aliyuncs.com/cms/uploads/9d77292268758c5f5904945199616035.png"
     }
-  ];
+  ]);
+
+  // Ví dụ: useEffect để gọi API (bạn có thể bỏ comment khi có API thực tế)
+  /*
+  useEffect(() => {
+    // fetch('api/banners').then(res => res.json()).then(data => setSlides(data));
+  }, []);
+  */
 
   return (
     // Container chính: Width 100%, Height 600px
