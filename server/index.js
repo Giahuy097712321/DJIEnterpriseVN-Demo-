@@ -1,0 +1,24 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const sequelize = require('./config/database');
+const industryRoutes = require('./routes/industryRoutes');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/industries', industryRoutes);
+
+// Kết nối Database và chạy Server
+sequelize.sync().then(() => {
+  console.log('✅ MySQL Database connected & synced');
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+  });
+}).catch(err => {
+  console.error('❌ Database connection error:', err);
+});

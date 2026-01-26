@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './industries.css'; // Import file CSS
 import { useLanguage } from "../../context/LanguageContext";
@@ -9,26 +9,23 @@ const Industries = () => {
   const t = industriesText[lang];
 
   // Sử dụng useState để quản lý dữ liệu, dễ dàng mở rộng hoặc fetch API sau này
-  const [industries, setIndustries] = useState([
-    {
-      id: 1,
-      key: "publicSafety",
-      image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070&auto=format&fit=crop",
-      path: "/industries/public-safety"
-    },
-    {
-      id: 2,
-      key: "geospatial",
-      image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070&auto=format&fit=crop",
-      path: "#" // Cập nhật link thực tế sau
-    },
-    {
-      id: 3,
-      key: "inspection",
-      image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070&auto=format&fit=crop",
-      path: "#" // Cập nhật link thực tế sau
-    },
-  ]);
+  const [industries, setIndustries] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/industries')
+      .then(res => res.json())
+      .then(data => {
+        setIndustries(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Error fetching industries:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <div style={{textAlign: 'center', padding: '50px'}}>Loading...</div>;
 
   return (
     <section className="industries-section">
@@ -37,7 +34,7 @@ const Industries = () => {
 
         <div className="industries-grid">
           {industries.map((item) => (
-            <Link to={item.path} key={item.id} className="industry-card group">
+            <Link to={item.path} key={item.id || item._id} className="industry-card group">
               <img src={item.image} alt={t.items[item.key]?.title} className="industry-img" />
               <div className="industry-overlay"></div>
 
