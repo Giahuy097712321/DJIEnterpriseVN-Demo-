@@ -34,6 +34,7 @@
 
 /* --- CARD STYLES --- */
 .industry-card {
+  display: block; 
   position: relative;
   height: 550px; /* Chiều cao cố định */
   overflow: hidden;
