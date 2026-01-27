@@ -105,7 +105,7 @@ export const navigationText = {
 
     menu: {
       Industries: {
-        label: "Ngành nghề",
+        label: "Lĩnh Vực",
         tabs: [
           {
             name: "An ninh công cộng",

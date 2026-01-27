@@ -142,7 +142,7 @@ const Navigation = () => {
 
   const navigate = useNavigate();
 
-  // --- 3. GỌI API LẤY DỮ LIỆU NGÀNH NGHỀ ---
+  // --- 3. GỌI API LẤY DỮ LIỆU Lĩnh Vực ---
   useEffect(() => {
     const controller = new AbortController();
 
