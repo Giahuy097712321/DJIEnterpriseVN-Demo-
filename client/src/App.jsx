@@ -13,6 +13,7 @@ import Updates from './components/Updates/updates';
 import Discover from './components/Discover/discover';
 import SocialMedia from './components/SocialMedia/social_media';
 import PreFooter from './components/PreFooter/pre_footer';
+import NotFound from './pages/NotFound/notFound';
 
 
 // --- Import Trang Con (Pages) ---
@@ -81,6 +82,7 @@ function App() {
 
           <Route path="/insights/news" element={<News />} />
 
+           <Route path="*" element={<NotFound />} />
         </Routes>
 
         {/* Footer luôn hiển thị ở dưới cùng mọi trang */}
