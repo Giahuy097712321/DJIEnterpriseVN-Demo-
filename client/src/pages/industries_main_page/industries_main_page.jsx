@@ -18,7 +18,7 @@ const IndustryMainPage = () => {
     setLoading(true);
     setError(false);
 
-    // 2. Gọi API lấy chi tiết ngành nghề dựa trên slug
+    // 2. Gọi API lấy chi tiết Lĩnh Vực dựa trên slug
     fetch(`http://localhost:5000/api/industries/details/${slug}`)
       .then((res) => {
         if (!res.ok) {
@@ -36,7 +36,7 @@ const IndustryMainPage = () => {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Lỗi khi tải dữ liệu ngành nghề:", err);
+        console.error("Lỗi khi tải dữ liệu Lĩnh Vực:", err);
         setError(true);
         setLoading(false);
       });

@@ -69,7 +69,13 @@ const Contact = () => {
             <div className="form-group">
               <label>{t.industry} *</label>
               <select>
-                <option>{t.industry} *</option>
+                <option>Chọn Lĩnh vực</option>
+                <option>Nông nghiệp</option>
+                <option>Xây dựng</option>
+                <option>Truyền thông</option>
+                <option>Giáo dục</option>
+                <option>Chính phủ</option>
+                <option>Khác</option>
               </select>
             </div>
             <div className="form-group">
@@ -79,16 +85,16 @@ const Contact = () => {
           </div>
 
           <div className="form-row">
-            <div className="form-group">
+            {/* <div className="form-group">
               <label>{t.continent} *</label>
               <select>
                 <option>North America</option>
               </select>
-            </div>
+            </div> */}
             <div className="form-group">
-              <label>{t.country} *</label>
+              <label>{t.province} *</label>
               <select>
-                <option>{t.country} *</option>
+                <option>Chọn Tỉnh/Thành</option>
               </select>
             </div>
           </div>
@@ -111,30 +117,15 @@ const Contact = () => {
         {/* RIGHT SIDEBAR */}
         <div className="contact-sidebar">
           <div className="sidebar-box">
-            <h3>{t.becomeDealer}</h3>
+            <h3>TEST {t.becomeDealer}</h3>
+            <p>Hãy để chúng tôi giúp bạn với hỗ trợ sản phẩm chuyên nghiệp, dịch vụ bảo hành, sửa chữa, dịch vụ sau bán hàng và nhiều hơn nữa.</p>
             <a href="#">{t.applyNow} ↗</a>
           </div>
 
-          <div className="sidebar-box">
-            <h3>{t.afterSalesSupport}</h3>
-            <a href="#">{t.onlineSupport} ↗</a>
-          </div>
 
-          <div className="sidebar-box">
-            <h3>{t.becomeDeveloper}</h3>
-            <a href="#">{t.visitDeveloper} ↗</a>
-          </div>
 
-          <div className="sidebar-box">
-            <h3>{t.learnMoreProducts}</h3>
-            <ul>
-              <li><a href="#">DJI Matrice 4 Series ↗</a></li>
-              <li><a href="#">DJI Matrice 400 ↗</a></li>
-              <li><a href="#">DJI Dock 3 ↗</a></li>
-              <li><a href="#">DJI Terra ↗</a></li>
-              <li><a href="#">DJI FlightHub 2 ↗</a></li>
-            </ul>
-          </div>
+
+
         </div>
 
 

@@ -20,7 +20,7 @@ export const contactText = {
     industry: "Industry",
     company: "Company",
     continent: "Continent",
-    country: "Country/Region",
+    province: "Province",
 
     // policy
     agreeText: "I agree to the",
@@ -68,10 +68,9 @@ export const contactText = {
     yourMessage: "Nội dung tin nhắn",
     name: "Họ và tên",
     email: "Email",
-    industry: "Ngành nghề",
+    industry: "Lĩnh Vực",
     company: "Công ty",
-    continent: "Châu lục",
-    country: "Quốc gia/Khu vực",
+    province:"Tỉnh/Thành",
 
     // policy
     agreeText: "Tôi đồng ý với",
