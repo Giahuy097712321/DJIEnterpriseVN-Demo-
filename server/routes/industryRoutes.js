@@ -56,7 +56,7 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * API 2: LẤY CHI TIẾT NGÀNH NGHỀ (QUAN TRỌNG - BẠN ĐANG THIẾU CÁI NÀY)
+ * API 2: LẤY CHI TIẾT Lĩnh Vực (QUAN TRỌNG - BẠN ĐANG THIẾU CÁI NÀY)
  * GET /api/industries/details/:slug
  * Ví dụ: /api/industries/details/public-safety
  */
@@ -65,7 +65,7 @@ router.get('/details/:slug', async (req, res) => {
     const { slug } = req.params;
     console.log("🔍 Đang tìm dữ liệu cho slug:", slug);
 
-    // BƯỚC 1: Tìm Ngành nghề Cha (Level 2) theo slug
+    // BƯỚC 1: Tìm Lĩnh Vực Cha (Level 2) theo slug
     const rootIndustry = await Industry.findOne({
       where: { slug: slug },
       raw: true
@@ -73,8 +73,8 @@ router.get('/details/:slug', async (req, res) => {
 
     // Nếu không thấy -> Trả về lỗi 404 để Frontend biết
     if (!rootIndustry) {
-      console.log("❌ Không tìm thấy ngành nghề nào với slug:", slug);
-      return res.status(404).json({ success: false, message: 'Ngành nghề không tồn tại' });
+      console.log("❌ Không tìm thấy Lĩnh Vực nào với slug:", slug);
+      return res.status(404).json({ success: false, message: 'Lĩnh Vực không tồn tại' });
     }
 
     // BƯỚC 2: Tìm các Nhóm con (Level 3) thuộc ngành này
