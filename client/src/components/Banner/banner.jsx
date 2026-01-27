@@ -8,9 +8,7 @@ import './banner.css';
 
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 
-// (OPTIONAL) nếu bạn dùng đa ngôn ngữ
-// import { useLanguage } from '../../context/LanguageContext';
-// import { bannersText } from '../../locales/banners';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const Banner = () => {
   // const { lang } = useLanguage();
@@ -20,7 +18,7 @@ const Banner = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/banners')
+    fetch(`${API_URL}/api/banners`)
       .then(res => res.json())
       .then(res => {
         setSlides(res.data || []);
