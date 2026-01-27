@@ -1,0 +1,22 @@
+/* RESET */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+/* LAYOUT */
+.layout {
+  display: flex;
+  margin-top: 64px; /* chiều cao header */
+}
+
+/* CONTENT PHẢI */
+.content {
+  flex: 1;
+  background: #f5f6fa;
+  min-height: calc(100vh - 64px);
+}

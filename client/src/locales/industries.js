@@ -24,7 +24,7 @@ export const industriesText = {
   },
 
   vi: {
-    title: "Ngành Nghề",
+    title: "Lĩnh Vực",
 
     items: {
       publicSafety: {
