@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
+
 // --- Import các Component chung (Header, Footer) ---
 import Navigation from './components/Header/Navigation/navigation';
 import Footer from './components/Footer/footer';
@@ -15,24 +16,20 @@ import SocialMedia from './components/SocialMedia/social_media';
 import PreFooter from './components/PreFooter/pre_footer';
 import NotFound from './pages/NotFound/notFound';
 
-
 // --- Import Trang Con (Pages) ---
-// Lưu ý: Đảm bảo đường dẫn này đúng với cấu trúc thư mục thực tế của bạn
-import PublicSafety from './pages/PublicSafety/publicSafety';
+// [QUAN TRỌNG]: Component này giờ sẽ xử lý hiển thị cho MỌI ngành nghề
+// Tôi đổi tên biến import thành IndustryMainPage cho đúng nghĩa (dù file vẫn tên cũ)
+import IndustryMainPage from './pages/industries_main_page/industries_main_page';
 
-// [MỚI] Import trang Chi tiết Ứng dụng
 import ApplicationDetail from './pages/Details/applicationDetail';
-
 import Contact from "./pages/Contact/contact";
 import Product from "./pages/Product/product";
-
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
-
 import News from "./pages/Insights/News/news";
 
-// Component Trang Chủ (Gom nhóm các phần nội dung của trang chủ lại)
+// Component Trang Chủ
 const HomePage = () => {
   return (
     <>
@@ -51,8 +48,8 @@ const HomePage = () => {
 
 function App() {
   return (
-    // Bọc toàn bộ ứng dụng trong Router
-    <Router>
+    // Thêm prop future để tắt cảnh báo React Router v7
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ScrollToTop />
       <div className="min-h-screen bg-white flex flex-col">
 
@@ -65,14 +62,19 @@ function App() {
           {/* 1. Đường dẫn gốc "/" -> Hiển thị Trang Chủ */}
           <Route path="/" element={<HomePage />} />
 
-          {/* 2. Đường dẫn "/industries/public-safety" -> Hiển thị trang Public Safety */}
-          <Route path="/industries/public-safety" element={<PublicSafety />} />
+          {/* --- [SỬA ĐỔI QUAN TRỌNG 1] --- */}
+          {/* Thay vì hardcode "/industries/public-safety", dùng ":slug" để bắt mọi ngành */}
+          {/* Ví dụ: /industries/public-safety, /industries/geospatial đều vào đây */}
+          <Route path="/industries/:slug" element={<IndustryMainPage />} />
 
-          {/* [MỚI] 3. Đường dẫn chi tiết ứng dụng (khi bấm vào card trong Public Safety) */}
+          {/* --- [SỬA ĐỔI QUAN TRỌNG 2] --- */}
+          {/* Route chi tiết ứng dụng con cũng cần động */}
+          {/* Ví dụ: /industries/public-safety/situational-awareness */}
           <Route
-            path="/industries/public-safety/situational-awareness"
+            path="/industries/:slug/:subSlug"
             element={<ApplicationDetail />}
           />
+          
           <Route path="/contact" element={<Contact />} />
           <Route path="/product" element={<Product />} />
 
