@@ -1,0 +1,26 @@
+.level-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.level-1 {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.level-2 {
+  background: #f6ffed;
+  color: #389e0d;
+}
+
+.level-3 {
+  background: #fff7e6;
+  color: #d46b08;
+}
+
+.level-4 {
+  background: #fff1f0;
+  color: #cf1322;
+}
