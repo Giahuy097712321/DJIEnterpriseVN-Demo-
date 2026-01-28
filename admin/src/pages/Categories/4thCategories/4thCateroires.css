@@ -1,0 +1,67 @@
+/* ===== FORM ===== */
+.category-form {
+  max-width: 100%;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  margin-left: 250px;
+}
+
+.category-form h3 {
+  margin-bottom: 16px;
+  text-align: center;
+  color: #1677ff;
+}
+
+/* ===== FORM GROUP ===== */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* ===== INPUT ===== */
+.form-group input[type="text"],
+.form-group select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  height: 40px;
+  font-size: 20px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #1677ff;
+}
+
+/* ===== ERROR ===== */
+.error {
+  color: red;
+  margin-bottom: 10px;
+}
+
+/* ===== BUTTON ===== */
+.btn-primary {
+  padding: 10px 16px;
+  background: #1677ff;
+  border: none;
+  color: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  text-transform: capitalize;
+  font-size: 15px;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}

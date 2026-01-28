@@ -1,0 +1,124 @@
+.category-form {
+  max-width: 100%;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  margin-left: 250px;
+}
+
+.category-form h3 {
+  margin-bottom: 16px;
+  text-align: center;
+  color:#1677ff ;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+  font-size: 16px ; 
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  height: 40px ;
+  font-size: 20px
+}
+
+.form-group.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.error {
+  color: red;
+  margin-bottom: 10px;
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  background: #1677ff;
+  border: none;
+  color: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100% ;
+  text-transform: capitalize ;
+  font-size: 15px;
+}
+
+
+
+
+/* LIST */
+.category-list {
+  margin-top: 30px;
+  margin-left: 280px;
+}
+
+.category-list h3{
+    color:#1677ff ;
+}
+
+.category-table {
+  width: 99%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.category-table th,
+.category-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+}
+
+.category-table th {
+  background: #f0f2f5;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+}
+
+.icon-btn.edit {
+  color: #1677ff;
+}
+
+.icon-btn.delete {
+  color: #ff4d4f;
+}
+
+.icon-btn:hover {
+  opacity: 0.8;
+}
+
+/* Zebra rows */
+.category-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+.category-table tbody tr:nth-child(even) {
+  background-color: #ebeaea;
+}
