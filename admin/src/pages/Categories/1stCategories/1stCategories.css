@@ -1,97 +1,95 @@
-.category-form {
-  max-width: 100%;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: #fff;
-  margin-left: 250px;
+/* ===== RESET AN TOÀN ===== */
+* {
+  box-sizing: border-box;
 }
 
+/* ===== LAYOUT ===== */
+.category-wrapper {
+  display: grid;
+  grid-template-columns: 3fr 2fr; /* 60% - 40% */
+  gap: 24px;
+  padding: 24px;
+  background: #f4f6f8;
+  min-height: 100vh;
+
+  /* QUAN TRỌNG: không cho lệch phải */
+  margin-left: 280px; /* nếu có sidebar */
+}
+
+/* ===== CARD BASE ===== */
+.category-list,
+.category-form {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  width: 100%; /* ❌ bỏ width cứng */
+}
+
+/* ===== TITLES ===== */
+.category-list h3,
 .category-form h3 {
   margin-bottom: 16px;
-  text-align: center;
-  color:#1677ff ;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-.form-group {
-  margin-bottom: 14px;
-}
-
-.form-group label {
-  display: block;
-  font-weight: 500;
-  margin-bottom: 6px;
-  font-size: 16px ; 
-}
-
-.form-group input[type="text"],
-.form-group input[type="number"] {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  height: 40px ;
-  font-size: 20px
-}
-
-.form-group.checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.error {
-  color: red;
-  margin-bottom: 10px;
-}
-
-.btn-primary {
-  padding: 10px 16px;
-  background: #1677ff;
-  border: none;
-  color: #fff;
-  border-radius: 5px;
-  cursor: pointer;
-  width: 100% ;
-  text-transform: capitalize ;
-  font-size: 15px;
-}
-
-
-
-
-/* LIST */
-.category-list {
-  margin-top: 30px;
-  margin-left: 280px;
-}
-
-.category-list h3{
-    color:#1677ff ;
-}
-
+/* ================= TABLE ================= */
 .category-table {
-  width: 99%;
-  border-collapse: collapse;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
   background: #fff;
 }
 
-.category-table th,
-.category-table td {
-  border: 1px solid #ddd;
-  padding: 10px;
-  text-align: left;
-}
-
-.category-table th {
-  background: #f0f2f5;
+/* HEADER */
+.category-table thead th {
+  background: #f8fafc;
+  font-size: 13px;
   font-weight: 600;
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
 }
 
+.category-table thead th:last-child {
+  border-right: none;
+  text-align: center;
+}
+
+/* BODY */
+.category-table tbody td {
+  padding: 12px;
+  font-size: 14px;
+  color: #374151;
+  border-bottom: 1px solid #f0f0f0;
+  border-right: 1px solid #f0f0f0;
+}
+
+.category-table tbody td:last-child {
+  border-right: none;
+}
+
+/* LAST ROW */
+.category-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* HOVER */
+.category-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+/* ================= ACTIONS ================= */
 .actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .icon-btn {
@@ -99,26 +97,73 @@
   background: transparent;
   cursor: pointer;
   font-size: 18px;
-  padding: 4px;
+  padding: 6px;
+  border-radius: 6px;
+  transition: background 0.2s ease, transform 0.15s ease;
 }
 
 .icon-btn.edit {
-  color: #1677ff;
+  color: #2563eb;
 }
 
 .icon-btn.delete {
-  color: #ff4d4f;
+  color: #dc2626;
 }
 
 .icon-btn:hover {
-  opacity: 0.8;
+  background: #f3f4f6;
+  transform: scale(1.05);
 }
 
-/* Zebra rows */
-.category-table tbody tr:nth-child(odd) {
-  background-color: #ffffff;
+/* ================= FORM ================= */
+.category-form {
+  align-self: flex-start;
 }
 
-.category-table tbody tr:nth-child(even) {
-  background-color: #ebeaea;
+.form-group {
+  margin-bottom: 16px;
 }
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  outline: none;
+}
+
+/* ================= BUTTON ================= */
+.btn-primary {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+

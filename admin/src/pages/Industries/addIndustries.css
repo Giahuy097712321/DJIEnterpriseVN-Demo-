@@ -47,6 +47,7 @@
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
+  width: 100%
 }
 
 .main-content button:hover {

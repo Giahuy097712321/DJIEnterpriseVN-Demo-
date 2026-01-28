@@ -150,13 +150,13 @@ const Navigation = () => {
       try {
         // QUAN TRỌNG: Sử dụng dấu backticks (`) để nội suy biến API_URL
         const response = await fetch(`${API_URL}/api/industries`, { signal: controller.signal });
-        
+
         if (!response.ok) {
-            throw new Error('Network response was not ok');
+          throw new Error('Network response was not ok');
         }
 
         const result = await response.json();
-        
+
         // Xử lý dữ liệu trả về tùy theo format backend
         let industriesData = [];
         if (result.success && Array.isArray(result.data)) {
@@ -223,8 +223,8 @@ const Navigation = () => {
                     (item === "Learning Center"
                       ? t.common.learningCenter
                       : item === "Events"
-                      ? t.common.events
-                      : item);
+                        ? t.common.events
+                        : item);
 
                   return (
                     <div
@@ -247,9 +247,8 @@ const Navigation = () => {
                         </a>
                       ) : isProduct ? (
                         <div
-                          className={`nav-link ${
-                            hoveredMenu === item ? "active" : ""
-                          }`}
+                          className={`nav-link ${hoveredMenu === item ? "active" : ""
+                            }`}
                           onClick={handleProductClick}
                           role="button"
                           tabIndex={0}
@@ -258,9 +257,8 @@ const Navigation = () => {
                         </div>
                       ) : (
                         <span
-                          className={`nav-link ${
-                            hoveredMenu === item ? "active" : ""
-                          }`}
+                          className={`nav-link ${hoveredMenu === item ? "active" : ""
+                            }`}
                         >
                           {label}
                         </span>
@@ -285,9 +283,8 @@ const Navigation = () => {
                 {langOpen && (
                   <div className="lang-menu">
                     <div
-                      className={`lang-item ${
-                        language === "VI" ? "active" : ""
-                      }`}
+                      className={`lang-item ${language === "VI" ? "active" : ""
+                        }`}
                       onClick={() => {
                         setLang("vi");
                         setLanguage("VI");
@@ -297,9 +294,8 @@ const Navigation = () => {
                       Tiếng Việt
                     </div>
                     <div
-                      className={`lang-item ${
-                        language === "EN" ? "active" : ""
-                      }`}
+                      className={`lang-item ${language === "EN" ? "active" : ""
+                        }`}
                       onClick={() => {
                         setLang("en");
                         setLanguage("EN");
@@ -354,9 +350,8 @@ const Navigation = () => {
                         <div
                           key={idx}
                           onMouseEnter={() => setActiveSubTab(idx)}
-                          className={`mm-tab-item ${
-                            activeSubTab === idx ? "active" : ""
-                          }`}
+                          className={`mm-tab-item ${activeSubTab === idx ? "active" : ""
+                            }`}
                         >
                           {tab.name}
                         </div>
@@ -381,21 +376,21 @@ const Navigation = () => {
                                 <ul className="mm-list">
                                   {/* BẬC 4: ITEMS */}
                                   {col.items?.map((subItem, sIdx) => {
-                                      // Chuẩn hóa dữ liệu
-                                      const label = typeof subItem === "object" ? subItem.label : subItem;
-                                      const path = typeof subItem === "object" ? subItem.path : "#";
-                                      
-                                      return (
-                                        <li key={sIdx}>
-                                            <Link
-                                                to={path}
-                                                className="mm-list-link"
-                                                onClick={handleLinkClick}
-                                            >
-                                                {label}
-                                            </Link>
-                                        </li>
-                                      );
+                                    // Chuẩn hóa dữ liệu
+                                    const label = typeof subItem === "object" ? subItem.label : subItem;
+                                    const path = typeof subItem === "object" ? subItem.path : "#";
+
+                                    return (
+                                      <li key={sIdx}>
+                                        <Link
+                                          to={path}
+                                          className="mm-list-link"
+                                          onClick={handleLinkClick}
+                                        >
+                                          {label}
+                                        </Link>
+                                      </li>
+                                    );
                                   })}
                                 </ul>
                               </div>
@@ -543,12 +538,28 @@ const Navigation = () => {
                     (item === "Learning Center"
                       ? t.common.learningCenter
                       : item === "Events"
-                      ? t.common.events
-                      : item);
+                        ? t.common.events
+                        : item);
 
                   return (
                     <div key={item} className="mobile-menu-item">
-                      {item === "Products" ? (
+                      {/* HEADER */}
+                      {item === "Learning Center" ? (
+                        /* LEARNING CENTER – LINK NGOÀI */
+                        <div
+                          className="mobile-menu-header"
+                          onClick={() => {
+                            handleLinkClick();
+                            window.open(
+                              "https://uavtrainningcenter.vn/",
+                              "_blank"
+                            );
+                          }}
+                        >
+                          <span>{label}</span>
+                        </div>
+                      ) : item === "Products" ? (
+                        /* PRODUCTS – VỪA LINK VỪA CÓ SUBMENU */
                         <div
                           className="mobile-menu-header"
                           style={{ padding: 0 }}
@@ -584,15 +595,16 @@ const Navigation = () => {
                           </div>
                         </div>
                       ) : (
+                        /* MENU BÌNH THƯỜNG */
                         <div
                           className="mobile-menu-header"
                           onClick={() =>
                             hasSubMenu
                               ? setMobileActiveMenu(isOpen ? null : item)
-                              : setIsOpenMobile(false)
+                              : handleLinkClick()
                           }
                         >
-                          <span>{label}</span>{" "}
+                          <span>{label}</span>
                           {hasSubMenu && (
                             <span className={`arrow ${isOpen ? "open" : ""}`}>
                               <IoMdArrowDropdown />
@@ -604,6 +616,7 @@ const Navigation = () => {
                       {/* SUBMENU MOBILE */}
                       {hasSubMenu && isOpen && (
                         <div className="mobile-submenu">
+                          {/* SIDEBAR TYPE */}
                           {menuData[item].type === "sidebar" &&
                             menuData[item].tabs.map((tab, idx) => (
                               <div key={idx} style={{ marginBottom: "15px" }}>
@@ -619,18 +632,21 @@ const Navigation = () => {
                                   {tab.content?.map((c, ci) => (
                                     <div key={ci}>
                                       {c.items?.map((it, i) => {
-                                        const label = typeof it === 'object' ? it.label : it;
+                                        const label =
+                                          typeof it === "object"
+                                            ? it.label
+                                            : it;
                                         return (
-                                            <div
+                                          <div
                                             key={i}
                                             style={{
-                                                fontSize: "14px",
-                                                color: "#555",
-                                                marginBottom: "3px",
+                                              fontSize: "14px",
+                                              color: "#555",
+                                              marginBottom: "3px",
                                             }}
-                                            >
+                                          >
                                             {label}
-                                            </div>
+                                          </div>
                                         );
                                       })}
                                     </div>
@@ -639,6 +655,7 @@ const Navigation = () => {
                               </div>
                             ))}
 
+                          {/* PRODUCT COMPLEX */}
                           {menuData[item].type === "product-complex" &&
                             [
                               ...menuData[item].topRow,
@@ -674,6 +691,7 @@ const Navigation = () => {
                               </div>
                             ))}
 
+                          {/* SIMPLE / ECOSYSTEM */}
                           {(menuData[item].type === "simple" ||
                             menuData[item].type === "ecosystem-compact") &&
                             menuData[item].columns.map((col, idx) => (
@@ -712,6 +730,7 @@ const Navigation = () => {
                   );
                 })}
 
+              {/* LANGUAGE */}
               <div className="mobile-lang-section">
                 <div className="mobile-lang-options">
                   <div
@@ -728,6 +747,8 @@ const Navigation = () => {
                   </div>
                 </div>
               </div>
+
+              {/* CONTACT */}
               <Link
                 to="/contact"
                 className="mobile-contact-btn"
@@ -738,6 +759,7 @@ const Navigation = () => {
             </div>
           </div>
         )}
+
       </nav>
     </>
   );
