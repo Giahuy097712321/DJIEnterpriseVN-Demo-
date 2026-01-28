@@ -75,16 +75,15 @@ const Sidebar = () => {
               <li><Link to="/categories">Danh sách danh mục</Link></li>
 
               <li><Link to="/categories/level-1">Danh mục Lv 1</Link></li>
-              <li><Link to="/categories/level-1/add">Thêm danh mục Lv 1</Link></li>
 
               <li><Link to="/categories/level-2">Danh mục Lv 2</Link></li>
-              <li><Link to="/categories/level-2/add">Thêm danh mục Lv 2</Link></li>
+
 
               <li><Link to="/categories/level-3">Danh mục Lv 3</Link></li>
-              <li><Link to="/categories/level-3/add">Thêm danh mục Lv 3</Link></li>
+
 
               <li><Link to="/categories/level-4">Danh mục Lv 4</Link></li>
-              <li><Link to="/categories/level-4/add">Thêm danh mục Lv 4</Link></li>
+
             </ul>
           )}
         </li>
