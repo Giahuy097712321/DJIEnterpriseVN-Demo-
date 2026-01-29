@@ -3,20 +3,20 @@ const router = express.Router();
 const Banner = require('../models/Banner');
 
 /**
- * =========================
- * GET ALL banners
+ * ==================================================
+ * GET ALL BANNERS (PUBLIC)
  * GET /api/banners
- * =========================
+ * ==================================================
  */
 router.get('/', async (req, res) => {
   try {
     const banners = await Banner.findAll({
+      where: { isActive: true },
       order: [['order', 'ASC']]
     });
 
     res.status(200).json({
       success: true,
-      message: 'Lấy danh sách banner thành công',
       data: banners
     });
   } catch (err) {
@@ -29,10 +29,34 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * =========================
- * GET ONE banner by ID
+ * ==================================================
+ * GET ALL BANNERS (ADMIN)
+ * GET /api/banners/admin
+ * ==================================================
+ */
+router.get('/admin', async (req, res) => {
+  try {
+    const banners = await Banner.findAll({
+      order: [['order', 'ASC']]
+    });
+
+    res.status(200).json({
+      success: true,
+      data: banners
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+});
+
+/**
+ * ==================================================
+ * GET ONE BANNER BY ID
  * GET /api/banners/:id
- * =========================
+ * ==================================================
  */
 router.get('/:id', async (req, res) => {
   try {
@@ -47,41 +71,38 @@ router.get('/:id', async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Lấy thông tin banner thành công',
       data: banner
     });
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: 'Không thể lấy thông tin banner',
       error: err.message
     });
   }
 });
 
 /**
- * =========================
- * CREATE banner
+ * ==================================================
+ * CREATE BANNER
  * POST /api/banners
- * =========================
+ * ==================================================
  */
 router.post('/', async (req, res) => {
-  const { key, bgImage, productImage, order, isActive } = req.body;
-
-  if (!key || !bgImage || !productImage) {
-    return res.status(400).json({
-      success: false,
-      message: 'Thiếu thông tin bắt buộc (key, bgImage, productImage)'
-    });
-  }
-
   try {
     const banner = await Banner.create({
-      key,
-      bgImage,
-      productImage,
-      order: order ?? 0,
-      isActive: isActive ?? true
+      key: req.body.key,
+      bgImage: req.body.bgImage,
+
+      bannerLink: req.body.bannerLink,
+
+      primaryButtonText: req.body.primaryButtonText,
+      primaryButtonLink: req.body.primaryButtonLink,
+
+      secondaryButtonText: req.body.secondaryButtonText,
+      secondaryButtonLink: req.body.secondaryButtonLink,
+
+      order: req.body.order ?? 0,
+      isActive: req.body.isActive ?? true
     });
 
     res.status(201).json({
@@ -99,10 +120,10 @@ router.post('/', async (req, res) => {
 });
 
 /**
- * =========================
- * UPDATE banner
+ * ==================================================
+ * UPDATE BANNER
  * PUT /api/banners/:id
- * =========================
+ * ==================================================
  */
 router.put('/:id', async (req, res) => {
   try {
@@ -111,7 +132,7 @@ router.put('/:id', async (req, res) => {
     if (!banner) {
       return res.status(404).json({
         success: false,
-        message: 'Không tìm thấy banner để cập nhật'
+        message: 'Không tìm thấy banner'
       });
     }
 
@@ -132,10 +153,10 @@ router.put('/:id', async (req, res) => {
 });
 
 /**
- * =========================
- * DELETE banner
+ * ==================================================
+ * DELETE BANNER
  * DELETE /api/banners/:id
- * =========================
+ * ==================================================
  */
 router.delete('/:id', async (req, res) => {
   try {
@@ -144,7 +165,7 @@ router.delete('/:id', async (req, res) => {
     if (!banner) {
       return res.status(404).json({
         success: false,
-        message: 'Không tìm thấy banner để xoá'
+        message: 'Không tìm thấy banner'
       });
     }
 
@@ -164,10 +185,10 @@ router.delete('/:id', async (req, res) => {
 });
 
 /**
- * =========================
- * TOGGLE ACTIVE banner
+ * ==================================================
+ * TOGGLE ACTIVE
  * PATCH /api/banners/:id/toggle
- * =========================
+ * ==================================================
  */
 router.patch('/:id/toggle', async (req, res) => {
   try {
@@ -185,13 +206,12 @@ router.patch('/:id/toggle', async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Cập nhật trạng thái banner thành công',
+      message: 'Đã cập nhật trạng thái banner',
       data: banner
     });
   } catch (err) {
     res.status(400).json({
       success: false,
-      message: 'Không thể cập nhật trạng thái banner',
       error: err.message
     });
   }
