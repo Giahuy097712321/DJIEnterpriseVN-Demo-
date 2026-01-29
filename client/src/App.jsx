@@ -17,6 +17,8 @@ import PreFooter from './components/PreFooter/pre_footer';
 import NotFound from './pages/NotFound/notFound';
 
 // --- Import Trang Con (Pages) ---
+import PolicyPage from "./pages/Policy/policy";
+
 // [QUAN TRỌNG]: Component này giờ sẽ xử lý hiển thị cho MỌI Lĩnh Vực
 // Tôi đổi tên biến import thành IndustryMainPage cho đúng nghĩa (dù file vẫn tên cũ)
 import IndustryMainPage from './pages/industries_main_page/industries_main_page';
@@ -75,6 +77,8 @@ function App() {
             element={<ApplicationDetail />}
           />
           
+          <Route path="/policy" element={<PolicyPage/>} />
+
           <Route path="/contact" element={<Contact />} />
           <Route path="/product" element={<Product />} />
 

@@ -31,7 +31,7 @@ export default function News() {
         {/* CONTENT */}
         <div className="news-list">
           <div className="news-item big">
-            <img src="https://www-cdn.djiits.com/cms/uploads/d963bc4bef8183fb533a9b76b896ac40@630*310.jpg" />
+            <img src="https://www-cdn.djiits.com/cms/uploads/b3a3c4f60a196e3e0d8fb8cda331ed2a@630*310.jpg" />
             <h3>Zenmuse L3 launches DJI's First Long-Range LiDAR</h3>
             <span>2023-11-04</span>
           </div>
