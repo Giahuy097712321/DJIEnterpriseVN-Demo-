@@ -11,9 +11,6 @@ import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const Banner = () => {
-  // const { lang } = useLanguage();
-  // const t = bannersText[lang];
-
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,58 +53,70 @@ const Banner = () => {
           <SwiperSlide key={slide.id}>
             <div className="relative w-full h-full overflow-hidden">
 
-              {/* BACKGROUND */}
-              <div className="absolute inset-0">
+              {/* BACKGROUND (KHÔNG NHẬN CLICK) */}
+              <div className="absolute inset-0 pointer-events-none">
                 <img
                   src={slide.bgImage}
-                  alt="Background"
+                  alt={slide.key}
                   className="w-full h-full object-cover opacity-60"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
               </div>
 
+              {/* CLICK TOÀN BANNER */}
+              {slide.bannerLink && (
+                <a
+                  href={slide.bannerLink}
+                  className="absolute inset-0 z-10"
+                  aria-label="Banner link"
+                />
+              )}
+
               {/* CONTENT */}
-              <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 h-full flex items-center">
+              <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 h-full flex items-center z-20 pointer-events-none">
                 <div className="grid grid-cols-1 md:grid-cols-2 w-full items-center">
 
                   {/* TEXT */}
-                  <div className="text-white space-y-6 z-10 pl-4 md:pl-0">
-                    <div>
-                      <h2 className="text-4xl md:text-5xl font-bold tracking-wide uppercase mb-2">
-                        {/* Nếu có locale */}
-                        {/* {t[slide.key]?.title} */}
-                        {slide.key}
-                      </h2>
-                      <p className="text-xl md:text-2xl font-light text-gray-200">
-                        {/* {t[slide.key]?.subtitle} */}
-                      </p>
-                    </div>
+                  <div className="text-white space-y-6 pl-4 md:pl-0">
+                    <h2 className="text-4xl md:text-5xl font-bold uppercase">
+                      {slide.key}
+                    </h2>
 
-                    <div className="flex items-center gap-4 pt-4">
-                      <button className="flex items-center gap-2 bg-white text-black px-6 py-2.5 rounded-full font-medium hover:bg-gray-200 transition-colors">
-                        Watch Video
-                      </button>
+                    {/* BUTTONS */}
+                    <div className="flex items-center gap-4 pt-4 pointer-events-auto">
 
-                      <button className="px-8 py-2.5 rounded-full border border-gray-400 text-white font-medium hover:border-white hover:bg-white/10 transition-colors">
-                        Learn More
-                      </button>
+                      {slide.primaryButtonLink && (
+                        <a
+                          href={slide.primaryButtonLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-white text-black px-6 py-2.5 rounded-full font-medium hover:bg-gray-200"
+                        >
+                          {slide.primaryButtonText || 'Watch Video'}
+                        </a>
+                      )}
+
+                      {slide.secondaryButtonLink && (
+                        <a
+                          href={slide.secondaryButtonLink}
+                          className="px-8 py-2.5 rounded-full border border-gray-400 text-white hover:border-white hover:bg-white/10"
+                        >
+                          {slide.secondaryButtonText || 'Learn More'}
+                        </a>
+                      )}
+
                     </div>
                   </div>
 
                   {/* PRODUCT IMAGE */}
-                  <div className="hidden md:flex justify-end items-center h-full">
-                    <img
-                      src={slide.productImage}
-                      alt={slide.key}
-                      className="max-h-[450px] w-auto object-contain drop-shadow-2xl animate-fade-in-up"
-                    />
-                  </div>
+                
 
                 </div>
               </div>
 
             </div>
           </SwiperSlide>
+
         ))}
       </Swiper>
     </div>

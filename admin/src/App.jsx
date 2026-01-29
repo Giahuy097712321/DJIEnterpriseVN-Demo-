@@ -1,8 +1,13 @@
 import { Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+
 
 import Header from "./components/Header/header";
 import Sidebar from "./components/SideBar/sidebar";
 
+import BannerList from "./pages/Banner/listBanner"
 import AddBanner from "./pages/Banner/banner";
 
 import ListCategories from "./pages/Categories/listCategories";
@@ -28,60 +33,71 @@ import "./App.css";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-
-      <Route
-        path="/*"
-        element={
-          <>
-            <Header />
-
-            <div className="layout">
-              <Sidebar />
-
-              <div className="content">
-                <Routes>
-                  <Route path="/" element={<h1>Dashboard</h1>} />
-
-                  <Route path="banner/add" element={<AddBanner />} />
-
-                  <Route
-                    path="/categories"
-                    element={<ListCategories />}
-                  />
-                  <Route
-                    path="/categories/level-1"
-                    element={<FirstListCategories />}
-                  />
-
-                  <Route
-                    path="/categories/level-2"
-                    element={<ListCategoriesLevel2 />}
-                  />
-          
-
-                  <Route
-                    path="/categories/level-3"
-                    element={<ListCategoriesLevel3 />}
-                  />
-
-                  <Route
-                    path="/categories/level-4"
-                    element={<ListCategoriesLevel4 />}
-                  />
-
-
-                  <Route path="/news/add-news" element={<AddNews />} />
-
-                  <Route path="/industries/add" element={<AddIndustries />} />
-                </Routes>
-              </div>
-            </div>
-          </>
-        }
+    <>
+       <ToastContainer
+        position="bottom-right"
+        autoClose={2000}
+        newestOnTop
+        pauseOnHover
       />
-    </Routes>
+
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          path="/*"
+          element={
+            <>
+              <Header />
+
+              <div className="layout">
+                <Sidebar />
+
+                <div className="content">
+                  <Routes>
+                    <Route path="/" element={<h1>Dashboard</h1>} />
+
+                    <Route path="/banner" element={<BannerList />} />
+                    <Route path="/banner/add" element={<AddBanner />} />
+
+                    <Route
+                      path="/categories"
+                      element={<ListCategories />}
+                    />
+                    <Route
+                      path="/categories/level-1"
+                      element={<FirstListCategories />}
+                    />
+
+                    <Route
+                      path="/categories/level-2"
+                      element={<ListCategoriesLevel2 />}
+                    />
+
+
+                    <Route
+                      path="/categories/level-3"
+                      element={<ListCategoriesLevel3 />}
+                    />
+
+                    <Route
+                      path="/categories/level-4"
+                      element={<ListCategoriesLevel4 />}
+                    />
+
+
+                    <Route path="/news/add-news" element={<AddNews />} />
+
+                    <Route path="/industries/add" element={<AddIndustries />} />
+                  </Routes>
+                </div>
+              </div>
+            </>
+          }
+        />
+      </Routes>
+    </>
+
   );
 }
 
