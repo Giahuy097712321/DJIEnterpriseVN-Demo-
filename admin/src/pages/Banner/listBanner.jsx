@@ -68,7 +68,7 @@ const BannerList = () => {
           <tr>
             <th>Ảnh</th>
             <th>Key</th>
-            <th>Link</th>
+            <th>Link liên kết</th>
             <th>TT Hiển thị</th>
             <th>Active</th>
             <th>Tùy chỉnh</th>

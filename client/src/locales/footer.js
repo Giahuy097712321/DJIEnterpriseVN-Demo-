@@ -132,7 +132,7 @@ export const footerText = {
         // footer bottom links
         privacyPolicy: "Quyền riêng tư",
         useOfCookies: "Sử dụng cookie",
-        termsOfUse: "Điều khoản sử dụng",
+        termsOfUse: "Chính sách DJI",
         businessInformation: "Thông tin doanh nghiệp",
         doNotSellOrShare: "Không bán hoặc chia sẻ thông tin cá nhân của tôi",
         cookiePreferences: "Tùy chọn cookie"

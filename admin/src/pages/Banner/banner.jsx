@@ -18,9 +18,9 @@ const AddBanner = () => {
     key: "",
     bannerLink: "",
     bgImage: "",
-    primaryButtonText: "Watch Video",
+    primaryButtonText: "Xem Video",
     primaryButtonLink: "",
-    secondaryButtonText: "Learn More",
+    secondaryButtonText: "Tìm hiểu thêm",
     secondaryButtonLink: "",
     order: 0,
     isActive: true
