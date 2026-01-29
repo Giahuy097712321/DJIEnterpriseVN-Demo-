@@ -4,53 +4,22 @@ const Industry = require('../models/Industry');
 const { Op } = require('sequelize'); // Import Op để dùng toán tử tìm kiếm
 
 /**
- * API 1: LẤY MENU CHÍNH (Dùng cho Navbar)
+ * API 1: LẤY DANH SÁCH CÁC LĨNH VỰC CHÍNH (dùng cho homepage)
  * GET /api/industries
  */
 router.get('/', async (req, res) => {
   try {
+    // Lấy các ngành cấp 2 (là các ngành chính hiển thị ở homepage)
     const industries = await Industry.findAll({
-      raw: true,
+      where: { level: 2 },
       order: [['id', 'ASC']]
     });
-
-    if (!industries || industries.length === 0) {
-      return res.json({ success: true, data: [] });
-    }
-
-    const buildTree = (items, parentId = null) => {
-      return items
-        .filter(item => item.parentId === parentId)
-        .map(item => ({
-          ...item,
-          children: buildTree(items, item.id)
-        }));
-    };
-
-    const treeData = buildTree(industries, null);
-    const rootNode = treeData.find(node => node.level === 1);
-    
-    // Format dữ liệu cho Menu Navbar
-    const formattedMenu = rootNode ? rootNode.children.map(level2 => ({
-      id: level2.id,
-      name: level2.name,
-      footerLink: {
-        label: level2.footerLabel,
-        path: level2.footerLink // Ví dụ: /industries/public-safety
-      },
-      content: (level2.children || []).map(level3 => ({
-        title: level3.name,
-        items: (level3.children || []).map(level4 => ({
-          label: level4.name,
-          path: level4.footerLink || level4.slug // Link con
-        }))
-      }))
-    })) : [];
-
-    res.json({ success: true, data: formattedMenu });
+    // Trả về một mảng trực tiếp để component ở client có thể sử dụng ngay.
+    // Điều này cũng sửa lỗi component Industries ở trang chủ không hiển thị được dữ liệu.
+    res.json(industries);
 
   } catch (err) {
-    console.error("Lỗi Menu:", err);
+    console.error("Lỗi khi lấy danh sách Industries:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
