@@ -53,7 +53,7 @@ const Sidebar = () => {
 
           {activeTab === 1 && openSub && (
             <ul className="submenu">
-              <li><Link to="/">Danh sách banner</Link></li>
+              <li><Link to="/banner">Danh sách banner</Link></li>
               <li><Link to="/banner/add">Thêm Banner</Link></li>
             </ul>
           )}
