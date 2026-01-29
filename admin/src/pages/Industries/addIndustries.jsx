@@ -81,7 +81,7 @@ const AddIndustries = () => {
           hidden
         />
 
-        <button type="submit">Thêm lĩnh vực</button>
+        <button type="submit">Thêm Lĩnh Vực</button>
       </form>
     </div>
   );
