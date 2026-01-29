@@ -1,99 +1,228 @@
 import React, { useState, useRef } from "react";
 import { FaImage } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import "./banner.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 const AddBanner = () => {
-  const fileRef = useRef(null);
-  const [preview, setPreview] = useState(null);
+  const navigate = useNavigate();
+  const bgRef = useRef(null);
+
+  const [bgType, setBgType] = useState("upload");
+  const [bgPreview, setBgPreview] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: "",
-    link: "",
-    image: null
+    key: "",
+    bannerLink: "",
+    bgImage: "",
+    primaryButtonText: "Watch Video",
+    primaryButtonLink: "",
+    secondaryButtonText: "Learn More",
+    secondaryButtonLink: "",
+    order: 0,
+    isActive: true
   });
 
+  // ================= HANDLE CHANGE =================
   const handleChange = (e) => {
-    const { name, value, files } = e.target;
+    const { name, value, files, type, checked } = e.target;
 
-    if (name === "image") {
-      const file = files[0];
-      setFormData({ ...formData, image: file });
-
-      if (file) {
-        setPreview(URL.createObjectURL(file));
-      }
-    } else {
-      setFormData({ ...formData, [name]: value });
+    // upload file
+    if (files?.[0]) {
+      const previewUrl = URL.createObjectURL(files[0]);
+      setBgPreview(previewUrl);
+      setFormData({ ...formData, bgImage: previewUrl });
+      return;
     }
+
+    setFormData({
+      ...formData,
+      [name]: type === "checkbox" ? checked : value
+    });
+
+    if (name === "bgImage") setBgPreview(value);
   };
 
-  const handleSubmit = (e) => {
+  // ================= SUBMIT =================
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Banner data:", formData);
+    setLoading(true);
 
-    setFormData({ name: "", link: "", image: null });
-    setPreview(null);
+    try {
+      const res = await fetch(`${API_URL}/api/banners`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.message || "Thêm banner thất bại");
+      }
+
+      toast.success("Thêm banner thành công");
+
+      // đợi toast hiện rồi chuyển trang
+      setTimeout(() => {
+        navigate("/banner");
+      }, 1200);
+    } catch (err) {
+      toast.error("❌ " + err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <form className="banner-form" onSubmit={handleSubmit}>
       <h3>Thêm Banner</h3>
 
+      {/* NAME */}
       <div className="form-group">
-        <label>Tên banner</label>
+        <label>Tên Banner</label>
         <input
           type="text"
-          name="name"
-          value={formData.name}
+          name="key"
+          value={formData.key}
           onChange={handleChange}
-          placeholder="Nhập tên banner"
           required
         />
       </div>
 
+      {/* LINK */}
       <div className="form-group">
-        <label>Link liên kết Banner</label>
+        <label>Link Liên Kết Banner</label>
         <input
           type="text"
-          name="link"
-          value={formData.link}
+          name="bannerLink"
+          value={formData.bannerLink}
           onChange={handleChange}
-          placeholder="https://example.com"
-          required
         />
       </div>
 
-      {/* IMAGE UPLOAD */}
+      {/* IMAGE */}
       <div className="form-group">
-        <label>Ảnh banner</label>
+        <label>Ảnh Banner</label>
 
-        <div
-          className="image-upload-box"
-          onClick={() => fileRef.current.click()}
-        >
-          {preview ? (
-            <img src={preview} alt="Preview" className="preview-img" />
-          ) : (
-            <>
-              <FaImage size={40} />
-              <span>Chọn ảnh banner</span>
-            </>
-          )}
-        </div>
+        <label className="checkbox-inline">
+          <input
+            type="checkbox"
+            checked={bgType === "link"}
+            onChange={(e) => {
+              const isLink = e.target.checked;
+              setBgType(isLink ? "link" : "upload");
+              setBgPreview(null);
+              setFormData({ ...formData, bgImage: "" });
+            }}
+          />
+          Dùng link ảnh
+        </label>
 
+        {bgType === "upload" ? (
+          <>
+            <div
+              className="image-upload-box"
+              onClick={() => bgRef.current.click()}
+            >
+              {bgPreview ? (
+                <img src={bgPreview} className="preview-img" />
+              ) : (
+                <>
+                  <FaImage size={36} />
+                  <span>Chọn ảnh banner</span>
+                </>
+              )}
+            </div>
+
+            <input
+              type="file"
+              hidden
+              ref={bgRef}
+              name="bgImage"
+              accept="image/*"
+              onChange={handleChange}
+            />
+          </>
+        ) : (
+          <input
+            type="text"
+            name="bgImage"
+            value={formData.bgImage}
+            onChange={handleChange}
+            placeholder="https://example.com/banner.jpg"
+          />
+        )}
+      </div>
+
+      {/* BUTTONS */}
+      <div className="form-group">
+        <label>Tên nút chính</label>
         <input
-          type="file"
-          name="image"
-          accept="image/*"
-          ref={fileRef}
+          type="text"
+          name="primaryButtonText"
+          value={formData.primaryButtonText}
           onChange={handleChange}
-          hidden
-          required
         />
       </div>
 
-      <button type="submit" className="btn-primary">
-        Lưu banner
+      <div className="form-group">
+        <label>Link nút chính</label>
+        <input
+          type="text"
+          name="primaryButtonLink"
+          value={formData.primaryButtonLink}
+          onChange={handleChange}
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Tên nút phụ</label>
+        <input
+          type="text"
+          name="secondaryButtonText"
+          value={formData.secondaryButtonText}
+          onChange={handleChange}
+        />
+      </div>
+
+      <div className="form-group">
+        <label>Link nút phụ</label>
+        <input
+          type="text"
+          name="secondaryButtonLink"
+          value={formData.secondaryButtonLink}
+          onChange={handleChange}
+        />
+      </div>
+
+      {/* ORDER */}
+      <div className="form-group">
+        <label>Thứ tự hiển thị</label>
+        <input
+          type="number"
+          name="order"
+          value={formData.order}
+          onChange={handleChange}
+        />
+      </div>
+
+      {/* ACTIVE */}
+      <div className="form-group">
+        <label>
+          <input
+            type="checkbox"
+            name="isActive"
+            checked={formData.isActive}
+            onChange={handleChange}
+          /> Hiển thị banner
+        </label>
+      </div>
+
+      <button className="btn-primary" disabled={loading}>
+        {loading ? "Đang lưu..." : "Lưu banner"}
       </button>
     </form>
   );
