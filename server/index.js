@@ -5,6 +5,7 @@ const sequelize = require('./config/database');
 
 const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
+const navigationRoutes = require('./routes/navigationRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -13,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
+app.use('/api/navigation', navigationRoutes);
 app.use('/api/industries', industryRoutes);
 app.use('/api/banners', bannerRoutes);
 

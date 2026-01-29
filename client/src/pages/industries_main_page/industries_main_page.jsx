@@ -4,6 +4,9 @@ import { useParams, Link } from 'react-router-dom';
 // hoặc giữ nguyên tên cũ và import vào đây.
 import './industries_main_page.css'; 
 
+// Định nghĩa API URL (Lấy từ biến môi trường hoặc mặc định localhost)
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const IndustryMainPage = () => {
   // 1. Lấy slug từ URL (ví dụ: /industries/public-safety -> slug = "public-safety")
   const { slug } = useParams();
@@ -19,7 +22,7 @@ const IndustryMainPage = () => {
     setError(false);
 
     // 2. Gọi API lấy chi tiết Lĩnh Vực dựa trên slug
-    fetch(`http://localhost:5000/api/industries/details/${slug}`)
+    fetch(`${API_URL}/api/industries/details/${slug}`)
       .then((res) => {
         if (!res.ok) {
            throw new Error('Kết nối thất bại');
@@ -117,10 +120,13 @@ const IndustryMainPage = () => {
 
                   {/* Lặp qua các ứng dụng con (Ví dụ: Nhận thức tình huống...) */}
                   {section.items && section.items.length > 0 ? (
-                    section.items.map((item, idx) => (
+                    section.items.map((item, idx) => {
+                      // Xử lý link: Nếu path là # hoặc rỗng thì giữ nguyên #, ngược lại tạo link chi tiết
+                      const itemLink = item.path && item.path !== '#' ? `/industries/${slug}/${item.path.split('/').pop()}` : "#";
+                      return (
                       <Link
                         // Link tới trang chi tiết con (nếu có slug), hoặc link tĩnh #
-                        to={item.path ? `/industries/${slug}/${item.path.split('/').pop()}` : "#"} 
+                        to={itemLink} 
                         key={idx}
                         className="ps-card group"
                       >
@@ -146,7 +152,8 @@ const IndustryMainPage = () => {
                           </p>
                         </div>
                       </Link>
-                    ))
+                      );
+                    })
                   ) : (
                     <p style={{ color: '#666', fontStyle: 'italic' }}>Đang cập nhật danh sách ứng dụng...</p>
                   )}

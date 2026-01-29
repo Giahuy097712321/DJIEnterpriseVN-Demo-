@@ -26,15 +26,26 @@ body {
   padding: 0 24px;
   box-sizing: border-box;
   gap: 40px;
+  /* Đảm bảo container không cắt khuất phần tử sticky */
+  overflow: visible;
 }
 
 /* --- SIDEBAR --- */
 .sidebar {
+  /* [GIỮ NGUYÊN STYLE CŨ] */
   width: 260px;
   flex-shrink: 0;
   background: transparent;
-  position: sticky;
-  top: 100px;
+  align-self: flex-start;
+  height: fit-content;
+  z-index: 10;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+
+  /* [CHỈ SỬA PHẦN NÀY] */
+  /* Thay đổi từ 'sticky' sang 'relative' để sidebar đứng yên tại chỗ */
+  position: relative; 
+  top: auto;
 }
 
 .sidebar ul {
@@ -84,6 +95,8 @@ body {
 .product-content {
   flex: 1;
   width: 100%;
+  /* Đảm bảo nội dung đủ dài để sidebar có không gian trượt (stick) ngay cả khi ít sản phẩm */
+  min-height: 80vh;
 }
 
 .product-grid {

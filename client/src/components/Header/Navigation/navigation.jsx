@@ -9,127 +9,9 @@ import "./navigation.css";
 // Định nghĩa API URL (Lấy từ biến môi trường hoặc mặc định localhost)
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-// --- 1. DỮ LIỆU TĨNH (Giữ nguyên các phần không cần động) ---
-const staticMenuData = {
-  Products: {
-    type: "product-complex",
-    topRow: [
-      {
-        category: "Drones",
-        desc: "Aerial tools for your daily tasks",
-        image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-        items: [
-          "DJI Matrice 400",
-          "Matrice 350 RTK",
-          "DJI Matrice 4 Series",
-          "DJI Mavic 3 Enterprise Series",
-          "DJI FlyCart 30",
-        ],
-      },
-      {
-        category: "Payloads",
-        desc: "Gather data from multiple angles",
-        image: "https://www-cdn.djiits.com/cms/uploads/9f8b9350413009653063544521487532.png",
-        items: [
-          "Zenmuse L2",
-          "Zenmuse H30 Series",
-          "Zenmuse H20N",
-          "Zenmuse P1",
-        ],
-      },
-      {
-        category: "Remote Drone Operation Solutions",
-        desc: "For Roads Less Traveled",
-        image: "https://www-cdn.djiits.com/cms/uploads/8624128527f54784e183748286903697.png",
-        items: ["DJI Dock 3", "DJI Dock 2", "DJI Dock"],
-      },
-    ],
-    bottomRow: [
-      {
-        category: "Software",
-        desc: "Create digital transformation",
-        image: "https://www-cdn.djiits.com/cms/uploads/2f2329618165b4528198539276532483.png",
-        items: [
-          "DJI FlightHub 2",
-          "DJI Terra",
-          "DJI Modify",
-          "DJI DeliveryHub",
-        ],
-      },
-      {
-        category: "Developer Technologies",
-        desc: "Unleash enterprise potential",
-        image: "https://www-cdn.djiits.com/cms/uploads/403487f71363677429d3326164228392.png",
-        items: ["Cloud API", "Mobile SDK", "Payload SDK"],
-      },
-      {
-        category: "Accessories",
-        desc: "Expand your capabilities",
-        image: "https://www-cdn.djiits.com/cms/uploads/11824422329307779267232306733230.png",
-        items: [
-          "DJI FlightHub 2 AIO",
-          "Manifold 3",
-          "D-RTK 2 Mobile Station",
-        ],
-      },
-    ],
-  },
-  Ecosystem: {
-    type: "ecosystem-compact",
-    columns: [
-      {
-        title: "Danh mục giải pháp hệ sinh thái",
-        desc: "Khám phá giải pháp hệ sinh thái DJI để mở rộng ứng dụng drone",
-      },
-      {
-        title: "DJI Developer",
-        desc: "Tự động hóa drone DJI với các công cụ tùy chỉnh mạnh mẽ",
-      },
-    ],
-  },
-  Support: {
-    type: "simple",
-    columns: [
-      {
-        title: "Bảo mật dữ liệu",
-        desc: "Ưu tiên dữ liệu của bạn",
-        link: "/support/data-security",
-      },
-      {
-        title: "Yêu cầu dịch vụ",
-        desc: "Bắt đầu hành trình dịch vụ của bạn",
-        link: "/support/service-request",
-      },
-      {
-        title: "DJI Care Enterprise",
-        desc: "Bảo vệ đội bay toàn diện",
-        link: "/support/care",
-      },
-      {
-        title: "Đào tạo UTC",
-        desc: "Trung tâm đào tạo UAS",
-      },
-    ],
-  },
-  Insights: {
-    type: "simple",
-    columns: [
-      {
-        title: "Tin tức",
-        desc: "Cập nhật xu hướng drone doanh nghiệp mới nhất",
-        link: "/insights/news",
-      },
-    ],
-  },
-};
-
 const Navigation = () => {
-  // --- 2. STATE QUẢN LÝ MENU (Dynamic) ---
-  const [menuData, setMenuData] = useState({
-    Industries: { type: "sidebar", tabs: [] },
-    ...staticMenuData, // Merge các mục tĩnh vào
-  });
-
+  // --- STATE QUẢN LÝ MENU (HOÀN TOÀN ĐỘNG) ---
+  const [menuData, setMenuData] = useState({});
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [hoveredMenu, setHoveredMenu] = useState(null);
   const [activeSubTab, setActiveSubTab] = useState(0);
@@ -142,44 +24,35 @@ const Navigation = () => {
 
   const navigate = useNavigate();
 
-  // --- 3. GỌI API LẤY DỮ LIỆU Lĩnh Vực ---
+  // --- GỌI API LẤY TOÀN BỘ DỮ LIỆU NAVIGATION ---
   useEffect(() => {
     const controller = new AbortController();
 
-    const fetchIndustries = async () => {
+    const fetchNavigationData = async () => {
       try {
-        // QUAN TRỌNG: Sử dụng dấu backticks (`) để nội suy biến API_URL
-        const response = await fetch(`${API_URL}/api/industries`, { signal: controller.signal });
+        // Gọi đến endpoint mới để lấy toàn bộ cấu trúc menu
+        const response = await fetch(`${API_URL}/api/navigation`, { signal: controller.signal });
         
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
 
         const result = await response.json();
-        
-        // Xử lý dữ liệu trả về tùy theo format backend
-        let industriesData = [];
-        if (result.success && Array.isArray(result.data)) {
-          industriesData = result.data;
-        } else if (Array.isArray(result)) {
-          industriesData = result;
-        }
 
-        // Cập nhật State
-        setMenuData((prev) => ({
-          ...prev,
-          Industries: {
-            ...prev.Industries,
-            tabs: industriesData, // Gán dữ liệu 4 bậc vào đây
-          },
-        }));
+        if (result.success && result.data) {
+          setMenuData(result.data);
+        } else {
+          console.error("API không trả về dữ liệu menu hợp lệ:", result);
+          setMenuData({});
+        }
       } catch (error) {
         if (error.name === 'AbortError') return;
-        console.error("Lỗi khi tải menu Industries:", error);
+        console.error("Lỗi khi tải dữ liệu navigation:", error);
+        setMenuData({}); // Set về rỗng nếu có lỗi
       }
     };
 
-    fetchIndustries();
+    fetchNavigationData();
 
     return () => controller.abort();
   }, []);
@@ -363,7 +236,7 @@ const Navigation = () => {
                       ))
                     ) : (
                       <div style={{ padding: 20, color: "#999" }}>
-                        Loading...
+                        Đang cập nhật...
                       </div>
                     )}
                   </div>
@@ -452,13 +325,17 @@ const Navigation = () => {
                           <h4 className="mm-prod-category">{col.category}</h4>
                           <span className="mm-prod-desc">{col.desc}</span>
                           <ul className="mm-prod-list">
-                            {col.items.map((it, i) => (
-                              <li key={i} className="mm-prod-item">
-                                <a href="#" className="mm-prod-link">
-                                  {it}
-                                </a>
-                              </li>
-                            ))}
+                            {col.items.map((it, i) => {
+                              const label = typeof it === 'object' ? it.label : it;
+                              const path = typeof it === 'object' ? it.path : '#';
+                              return (
+                                <li key={i} className="mm-prod-item">
+                                  <Link to={path} className="mm-prod-link" onClick={handleLinkClick}>
+                                    {label}
+                                  </Link>
+                                </li>
+                              );
+                            })}
                           </ul>
                         </div>
                       </div>
@@ -479,13 +356,17 @@ const Navigation = () => {
                           <h4 className="mm-prod-category">{col.category}</h4>
                           <span className="mm-prod-desc">{col.desc}</span>
                           <ul className="mm-prod-list">
-                            {col.items.map((it, i) => (
-                              <li key={i} className="mm-prod-item">
-                                <a href="#" className="mm-prod-link">
-                                  {it}
-                                </a>
-                              </li>
-                            ))}
+                            {col.items.map((it, i) => {
+                              const label = typeof it === 'object' ? it.label : it;
+                              const path = typeof it === 'object' ? it.path : '#';
+                              return (
+                                <li key={i} className="mm-prod-item">
+                                  <Link to={path} className="mm-prod-link" onClick={handleLinkClick}>
+                                    {label}
+                                  </Link>
+                                </li>
+                              );
+                            })}
                           </ul>
                         </div>
                       </div>
@@ -659,17 +540,14 @@ const Navigation = () => {
                                     margin: "5px 0",
                                   }}
                                 >
-                                  {col.items.map((it, i) => (
-                                    <li
-                                      key={i}
-                                      style={{
-                                        fontSize: "13px",
-                                        color: "#666",
-                                      }}
-                                    >
-                                      {it}
-                                    </li>
-                                  ))}
+                                  {col.items.map((it, i) => {
+                                    const label = typeof it === 'object' ? it.label : it;
+                                    return (
+                                      <li key={i} style={{ fontSize: "13px", color: "#666" }}>
+                                        {label}
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                               </div>
                             ))}
