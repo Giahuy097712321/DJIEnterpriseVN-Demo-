@@ -64,6 +64,7 @@ const Banner = () => {
               {slide.bannerLink && (
                 <a
                   href={slide.bannerLink}
+                  target="_blank"
                   className="banner-click"
                   aria-label="Banner link"
                 />

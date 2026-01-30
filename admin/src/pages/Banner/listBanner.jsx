@@ -61,7 +61,7 @@ const BannerList = () => {
 
   return (
     <div className="banner-list">
-      <h3>Danh Sách Banner</h3>
+      <h3>Danh Sách Banner ( Chỗ chỉnh sửa ảnh - sau này có thể kêu chỉnh bằng upload - hiện tại chỉ có link ảnh)</h3>
 
       <table>
         <thead>
