@@ -7,9 +7,11 @@ import "react-toastify/dist/ReactToastify.css";
 import Header from "./components/Header/header";
 import Sidebar from "./components/SideBar/sidebar";
 
+// Banner
 import BannerList from "./pages/Banner/listBanner"
 import AddBanner from "./pages/Banner/banner";
 
+// Danh mục
 import ListCategories from "./pages/Categories/listCategories";
 
 import FirstListCategories from "./pages/Categories/1stCategories/FirstCategories";
@@ -20,21 +22,22 @@ import ListCategoriesLevel3 from "./pages/Categories/3rdCategories/3rdCategories
 
 import ListCategoriesLevel4 from "./pages/Categories/4thCategories/4thCategories";
 
-
+//Đăng nhập
 import Login from "./pages/Login/login";
+
+//Tin tức
 import AddNews from "./pages/News/addNews";
 
+// Lĩnh vực (Ngành nghề)
 import AddIndustries from "./pages/Industries/addIndustries";
 
-
-
-
+//CSS
 import "./App.css";
 
 function App() {
   return (
     <>
-       <ToastContainer
+      <ToastContainer
         position="bottom-right"
         autoClose={2000}
         newestOnTop
@@ -97,7 +100,6 @@ function App() {
         />
       </Routes>
     </>
-
   );
 }
 

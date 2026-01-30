@@ -110,7 +110,7 @@ const Footer = () => {
                         <span>·</span>
                         <Link to="#">{t.useOfCookies}</Link>
                         <span>·</span>
-                        <Link to="#">{t.termsOfUse}</Link>
+                        <Link to="/policy">{t.termsOfUse}</Link>
                         <span>·</span>
                         <Link to="#">{t.businessInformation}</Link>
                         <span>·</span>

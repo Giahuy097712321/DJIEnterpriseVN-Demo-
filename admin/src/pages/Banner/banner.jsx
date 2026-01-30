@@ -18,9 +18,9 @@ const AddBanner = () => {
     key: "",
     bannerLink: "",
     bgImage: "",
-    primaryButtonText: "Watch Video",
+    primaryButtonText: "Xem Video",
     primaryButtonLink: "",
-    secondaryButtonText: "Learn More",
+    secondaryButtonText: "Tìm hiểu thêm",
     secondaryButtonLink: "",
     order: 0,
     isActive: true
@@ -78,7 +78,7 @@ const AddBanner = () => {
 
   return (
     <form className="banner-form" onSubmit={handleSubmit}>
-      <h3>Thêm Banner</h3>
+      <h3>Thêm Banner ( Sau này chỉnh sửa cách chọn ảnh lại-  hiện tại chỉ thêm được bằng link )</h3>
 
       {/* NAME */}
       <div className="form-group">
