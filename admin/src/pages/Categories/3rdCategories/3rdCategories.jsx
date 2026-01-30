@@ -70,7 +70,7 @@ const ListCategoriesLevel3 = () => {
     <div className="category-wrapper">
       {/* ===== LEFT: LIST ===== */}
       <div className="category-list">
-        <h3>Danh Sách Danh Mục Cấp 3</h3>
+        <h3>Danh Sách Danh Mục Cấp 3 (Chưa có API)</h3>
 
         <table className="category-table">
           <thead>

@@ -28,7 +28,7 @@ const Header = () => {
           </IconButton>
 
           <Typography className="admin-header__brand">
-            DJI ENTERPRISE VIỆT NAM
+            DJI ENTERPRISE VIỆT NAM - ADMIN DASHBOARD
           </Typography>
         </div>
 
@@ -53,9 +53,9 @@ const Header = () => {
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           transformOrigin={{ vertical: "top", horizontal: "right" }}
         >
-          <MenuItem>⚠️ Hệ thống vừa cập nhật</MenuItem>
-          <MenuItem>📦 Có sản phẩm sắp hết hàng</MenuItem>
-          <MenuItem>👤 Người dùng mới đăng ký</MenuItem>
+          <MenuItem>Hệ thống vừa cập nhật</MenuItem>
+          <MenuItem>Có sản phẩm sắp hết hàng</MenuItem>
+          <MenuItem>Người dùng mới đăng ký</MenuItem>
         </Menu>
 
         {/* USER DROPDOWN */}

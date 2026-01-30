@@ -17,6 +17,8 @@ import PreFooter from './components/PreFooter/pre_footer';
 import NotFound from './pages/NotFound/notFound';
 
 // --- Import Trang Con (Pages) ---
+import PolicyPage from "./pages/Policy/policy";
+
 // [QUAN TRỌNG]: Component này giờ sẽ xử lý hiển thị cho MỌI Lĩnh Vực
 // Tôi đổi tên biến import thành IndustryMainPage cho đúng nghĩa (dù file vẫn tên cũ)
 import IndustryMainPage from './pages/industries_main_page/industries_main_page';
@@ -28,6 +30,7 @@ import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
+import NewsDetail from "./pages/Insights/News/newDetail"
 
 // Component Trang Chủ
 const HomePage = () => {
@@ -74,7 +77,9 @@ function App() {
             path="/industries/:slug/:subSlug"
             element={<ApplicationDetail />}
           />
-          
+
+          <Route path="/policy" element={<PolicyPage />} />
+
           <Route path="/contact" element={<Contact />} />
           <Route path="/product" element={<Product />} />
 
@@ -83,8 +88,8 @@ function App() {
           <Route path="/support/care" element={<Care />} />
 
           <Route path="/insights/news" element={<News />} />
-
-           <Route path="*" element={<NotFound />} />
+          <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
 
         {/* Footer luôn hiển thị ở dưới cùng mọi trang */}
