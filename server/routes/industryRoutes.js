@@ -189,4 +189,140 @@ router.post('/create', async (req, res) => {
   }
 });
 
+/**
+ * API 4: LẤY CHI TIẾT 1 LĨNH VỰC (ADMIN)
+ * GET /api/industries/:id
+ */
+router.get('/:id', async (req, res) => {
+  try {
+    const industry = await Industry.findByPk(req.params.id);
+
+    if (!industry) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy lĩnh vực'
+      });
+    }
+
+    res.json({ success: true, data: industry });
+
+  } catch (err) {
+    console.error("Lỗi lấy chi tiết:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+/**
+ * API 5: CẬP NHẬT LĨNH VỰC
+ * PUT /api/industries/update/:id
+ */
+router.put('/update/:id', async (req, res) => {
+  try {
+    const industry = await Industry.findByPk(req.params.id);
+
+    if (!industry) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy lĩnh vực'
+      });
+    }
+
+    const {
+      name,
+      slug,
+      parentId,
+      description,
+      image,
+      heroImage,
+      footerLabel,
+      footerLink
+    } = req.body;
+
+    // Tính lại level nếu đổi parent
+    let newLevel = industry.level;
+    if (parentId && parentId !== industry.parentId) {
+      const parent = await Industry.findByPk(parentId);
+      newLevel = parent ? parent.level + 1 : 1;
+    }
+
+    await industry.update({
+      name,
+      slug,
+      parentId: parentId || industry.parentId,
+      level: newLevel,
+      description,
+      image,
+      heroImage,
+      footerLabel,
+      footerLink
+    });
+
+    res.json({
+      success: true,
+      message: 'Cập nhật thành công',
+      data: industry
+    });
+
+  } catch (err) {
+    console.error("Lỗi update:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+/**
+ * API 6: XOÁ LĨNH VỰC
+ * DELETE /api/industries/delete/:id
+ */
+router.delete('/delete/:id', async (req, res) => {
+  try {
+    const industry = await Industry.findByPk(req.params.id);
+
+    if (!industry) {
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy lĩnh vực'
+      });
+    }
+
+    // Check còn con không
+    const childrenCount = await Industry.count({
+      where: { parentId: industry.id }
+    });
+
+    if (childrenCount > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Không thể xoá vì còn danh mục con'
+      });
+    }
+
+    await industry.destroy();
+
+    res.json({
+      success: true,
+      message: 'Xoá thành công'
+    });
+
+  } catch (err) {
+    console.error("Lỗi xoá:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+/**
+ * API 7: LẤY DANH SÁCH PHẲNG (ADMIN)
+ * GET /api/industries/admin/list
+ */
+router.get('/admin/list', async (req, res) => {
+  try {
+    const list = await Industry.findAll({
+      attributes: ['id', 'name', 'level', 'parentId'],
+      order: [['level', 'ASC'], ['id', 'ASC']]
+    });
+
+    res.json({ success: true, data: list });
+
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+
 module.exports = router;
