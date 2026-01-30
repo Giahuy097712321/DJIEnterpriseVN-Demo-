@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { FaEdit, FaTrash } from "react-icons/fa";
+import { FaEdit, FaTrash, FaPlus } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import "./banner-list.css";
 import BannerEditModal from "./BannerEditModal";
@@ -61,8 +62,16 @@ const BannerList = () => {
 
   return (
     <div className="banner-list">
-      <h3>Danh Sách Banner ( Chỗ chỉnh sửa ảnh - sau này có thể kêu chỉnh bằng upload - hiện tại chỉ có link ảnh)</h3>
+      <div className="banner-header">
+        <h3 className="banner-title">Danh Sách Banner ( Chỗ chỉnh sửa ảnh - sau này có thể kêu chỉnh bằng upload - hiện tại chỉ có link ảnh)</h3>
 
+        <Link to="/banner/add" className="btn-add-link">
+          <button className="btn-add">
+            <FaPlus /> Thêm Mới
+          </button>
+        </Link>
+      </div>
+    
       <table>
         <thead>
           <tr>

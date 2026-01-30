@@ -34,7 +34,7 @@ function App() {
     <>
       <ToastContainer
         position="bottom-right"
-        autoClose={2000}
+        autoClose={1500}
         newestOnTop
         pauseOnHover
       />

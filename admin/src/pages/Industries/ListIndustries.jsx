@@ -94,6 +94,9 @@ const ListIndustries = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  /**
+   * LOAD DATA
+   */
   useEffect(() => {
     fetch(`${API_URL}/api/industries`)
       .then((res) => res.json())
@@ -161,3 +164,4 @@ const ListIndustries = () => {
 };
 
 export default ListIndustries;
+
