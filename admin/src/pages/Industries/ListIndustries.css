@@ -85,6 +85,8 @@
 .tree-prefix {
   color: #ccc;
   margin-right: 5px;
+
+
 }
 
 .font-bold {
@@ -120,9 +122,13 @@
 }
 
 .btn-edit {
-  color: #ffc107;
-  margin-right: 10px;
+  color: #1677ff;
 }
+
+.btn-edit:hover {
+  color: #0958d9;
+}
+
 
 .btn-delete {
   color: #dc3545;
