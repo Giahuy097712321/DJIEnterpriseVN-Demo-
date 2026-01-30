@@ -63,7 +63,7 @@ const ListCategoriesLevel2 = () => {
     <div className="category-wrapper">
       {/* ===== LIST ===== */}
       <div className="category-list">
-        <h3>Danh Sách Danh Mục Cấp 2</h3>
+        <h3>Danh Sách Danh Mục Cấp 2 (Chưa có API)</h3>
 
         <table className="category-table">
           <thead>

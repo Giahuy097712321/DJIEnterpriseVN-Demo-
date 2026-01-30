@@ -46,7 +46,7 @@ const ListCategories = () => {
 
   return (
     <div className="category-tree-page">
-      <h3>Danh Sách Tất Cả Danh Mục</h3>
+      <h3>Danh Sách Tất Cả Danh Mục (Chưa có API)</h3>
 
       {level1List.map(root => (
         <div key={root.id} className="tree-root">

@@ -86,3 +86,8 @@
   color: #007bff;
   cursor: pointer;
 }
+.news-item {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
