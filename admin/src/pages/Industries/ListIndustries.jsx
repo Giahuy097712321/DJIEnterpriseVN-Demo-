@@ -1,46 +1,93 @@
 import { useState, useEffect } from "react";
-import { FaEdit, FaTrash, FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { FaPlus } from "react-icons/fa"; // Chỉ cần icon Plus cho nút thêm
 import "./ListIndustries.css";
 
 const API_URL = "http://localhost:5000";
 
-// --- HÀM LÀM PHẲNG DỮ LIỆU CHO BẢNG ---
-// Hàm này giúp biến cây thư mục (Cha -> Con -> Cháu) thành danh sách dọc để hiển thị Table
-const flattenForList = (nodes, level = 0) => {
-  let result = [];
-  if (!Array.isArray(nodes)) return result;
+const IndustryNode = ({ node, level, onDelete }) => {
+  // Level 0 mặc định đóng, các level khác cũng đóng
+  const [isOpen, setIsOpen] = useState(false);
 
-  nodes.forEach(node => {
-    // 1. Chuẩn hóa tên (vì API trả về nhiều tên khác nhau: name, title, label)
-    const displayName = node.name || node.title || node.label || "Không tên";
-    
-    // 2. Chuẩn hóa đường dẫn (slug hoặc footerLink)
-    let displayPath = node.slug || "";
-    if (!displayPath && node.footerLink) {
-        displayPath = typeof node.footerLink === 'string' ? node.footerLink : node.footerLink.path;
-    }
+  const children = node.content || node.items || node.children || [];
+  const hasChildren = children.length > 0;
 
-    // 3. Thêm vào danh sách kết quả
-    result.push({
-      id: node.id,
-      name: displayName,
-      level: level, // Lưu lại cấp độ để thụt lề
-      path: displayPath,
-      image: node.image || "",
-      original: node // Giữ lại data gốc nếu cần dùng
-    });
+  const displayName = node.name || node.title || node.label || "Không tên";
+  let displayPath = node.slug || "";
+  if (!displayPath && node.footerLink) {
+    displayPath =
+      typeof node.footerLink === "string"
+        ? node.footerLink
+        : node.footerLink.path;
+  }
 
-    // 4. Tìm con (chấp nhận mọi key: content, items, children)
-    const children = node.content || node.items || node.children || [];
-    
-    // 5. Đệ quy
-    if (children.length > 0) {
-      result = [...result, ...flattenForList(children, level + 1)];
-    }
-  });
+  // Xác định class để CSS style riêng cho Cha (Level 0) và Con
+  const nodeClass = level === 0 ? "level-0" : "level-other";
+  // Nếu đang mở thì thêm class expanded
+  const expandedClass = isOpen ? "expanded" : "";
 
-  return result;
+  return (
+    <div className={`tree-node ${nodeClass} ${expandedClass}`}>
+      {/* HEADER / CONTENT CỦA DÒNG */}
+      <div
+        className="node-content"
+        onClick={() => hasChildren && setIsOpen(!isOpen)}
+        style={{
+          paddingLeft: level > 1 ? `${(level - 1) * 20 + 16}px` : undefined,
+        }} // Thụt đầu dòng cho cháu chắt
+      >
+        <div className="node-left">
+          {/* ICON DRAG HANDLE GIỐNG TRANG MẪU */}
+          <span className="drag-handle">{level === 0 ? "☰" : "⠿"}</span>
+
+          {/* TÊN */}
+          <span className="node-name">{displayName}</span>
+
+          {/* SỐ LƯỢNG CON (CHỈ HIỆN Ở CHA) */}
+          {hasChildren && level === 0 && (
+            <span className="node-count">({children.length})</span>
+          )}
+        </div>
+
+        <div className="node-right">
+          {/* SLUG */}
+          {displayPath && <span className="node-slug">{displayPath}</span>}
+
+          {/* ACTIONS */}
+          <div className="actions" onClick={(e) => e.stopPropagation()}>
+            <button className="action-btn btn-edit">Sửa</button>
+            <button
+              className="action-btn btn-delete"
+              onClick={() => onDelete(node.id)}
+            >
+              Xóa
+            </button>
+          </div>
+
+          {/* MŨI TÊN TOGGLE (CHỈ HIỆN NẾU CÓ CON) */}
+          <div
+            className={`toggle-icon ${isOpen ? "expanded" : ""} ${!hasChildren ? "hidden" : ""}`}
+          >
+            ▼
+          </div>
+        </div>
+      </div>
+
+      {/* DANH SÁCH CON (DROPDOWN) */}
+      {isOpen && hasChildren && (
+        <div className="node-children">
+          {children.map((child) => (
+            <IndustryNode
+              key={child.id || Math.random()}
+              node={child}
+              level={level + 1}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };
 
 const ListIndustries = () => {
@@ -52,95 +99,61 @@ const ListIndustries = () => {
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
-          // Xử lý dữ liệu ngay khi lấy về
-          const flatList = flattenForList(res.data);
-          setData(flatList);
+          setData(res.data);
         }
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Lỗi tải danh sách:", err);
+        console.error("Lỗi:", err);
         setLoading(false);
       });
   }, []);
 
+  const handleDelete = (id) => {
+    if (window.confirm("Bạn có chắc chắn muốn xóa?")) {
+      alert("Chức năng xóa ID: " + id);
+    }
+  };
+
   return (
-    <div className="list-industries-container">
+    <div className="list-container">
+      {/* Header riêng biệt giống panel-form bên trang mẫu */}
       <div className="list-header">
-        <h2 className="list-title">Danh Sách Lĩnh Vực</h2>
-        
-        {/* Nút thêm mới */}
-        <Link to="/industries/add" className="btn-add-link">
-            <button className="btn-add">
-                <FaPlus /> Thêm Mới
-            </button>
+        <h2>Danh sách Lĩnh Vực</h2>
+        <Link to="/industries/add" className="btn-add">
+          <FaPlus /> Thêm mới
         </Link>
       </div>
 
+      {/* Danh sách cuộn */}
       {loading ? (
-        <p>Đang tải dữ liệu...</p>
+        <div style={{ textAlign: "center", padding: "20px", color: "#666" }}>
+          Đang tải dữ liệu...
+        </div>
       ) : (
-        <div className="table-responsive">
-            <table className="data-table">
-            <thead>
-                <tr>
-                <th>Tên Lĩnh Vực / Nhóm / Ứng Dụng</th>
-                <th>Đường dẫn (Slug)</th>
-                <th>Cấp độ</th>
-                <th style={{ textAlign: "center" }}>Hành động</th>
-                </tr>
-            </thead>
-            <tbody>
-                {data.length > 0 ? (
-                data.map((item) => (
-                    <tr key={item.id} className={item.level === 0 ? "row-level-0" : "row-level-other"}>
-                    
-                    {/* CỘT TÊN (Có thụt đầu dòng) */}
-                    <td>
-                        <div className="name-cell-content" style={{ marginLeft: `${item.level * 30}px` }}>
-                            {item.level > 0 && <span className="tree-prefix">└──</span>}
-                            <span className={item.level === 0 ? "font-bold" : "font-normal"}>
-                                {item.name}
-                            </span>
-                        </div>
-                    </td>
-
-                    {/* CỘT ĐƯỜNG DẪN */}
-                    <td>
-                        <span className="slug-text">
-                            {item.path || "---"}
-                        </span>
-                    </td>
-
-                    {/* CỘT CẤP ĐỘ */}
-                    <td>
-                        <span style={{
-                            backgroundColor: item.level === 0 ? "#007bff" : item.level === 1 ? "#17a2b8" : "#6c757d"
-                        }} className="level-badge">
-                            Level {item.level + 1}
-                        </span>
-                    </td>
-
-                    {/* CỘT HÀNH ĐỘNG */}
-                    <td className="action-cell">
-                        <button title="Sửa" className="btn-icon btn-edit">
-                            <FaEdit size={18} />
-                        </button>
-                        <button title="Xóa" className="btn-icon btn-delete">
-                            <FaTrash size={18} />
-                        </button>
-                    </td>
-                    </tr>
-                ))
-                ) : (
-                <tr>
-                    <td colSpan="4" className="empty-state">
-                        Chưa có dữ liệu. Hãy bấm "Thêm Mới" để bắt đầu.
-                    </td>
-                </tr>
-                )}
-            </tbody>
-            </table>
+        <div className="tree-wrapper">
+          {data.length > 0 ? (
+            data.map((rootNode) => (
+              <IndustryNode
+                key={rootNode.id}
+                node={rootNode}
+                level={0}
+                onDelete={handleDelete}
+              />
+            ))
+          ) : (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "40px",
+                color: "#888",
+                background: "#fff",
+                borderRadius: "8px",
+              }}
+            >
+              Chưa có dữ liệu
+            </div>
+          )}
         </div>
       )}
     </div>
