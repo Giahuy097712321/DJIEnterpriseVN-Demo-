@@ -54,7 +54,7 @@ const FirstCategories = () => {
     <div className="category-wrapper">
       {/* LEFT */}
       <div className="category-list">
-        <h3>Danh Sách Danh Mục Chính</h3>
+        <h3>Danh Sách Danh Mục Chính (Chưa có API)</h3>
 
         <table className="category-table">
           <thead>

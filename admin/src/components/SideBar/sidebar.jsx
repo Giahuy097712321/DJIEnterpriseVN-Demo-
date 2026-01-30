@@ -53,7 +53,7 @@ const Sidebar = () => {
 
           {activeTab === 1 && openSub && (
             <ul className="submenu">
-              <li><Link to="/">Danh sách banner</Link></li>
+              <li><Link to="/banner">Danh sách banner</Link></li>
               <li><Link to="/banner/add">Thêm Banner</Link></li>
             </ul>
           )}
@@ -72,17 +72,17 @@ const Sidebar = () => {
 
           {activeTab === 2 && openSub && (
             <ul className="submenu">
-              <li><Link to="/categories">Danh sách danh mục</Link></li>
+              <li><Link to="/categories">Danh sách danh mục (Test)</Link></li>
 
-              <li><Link to="/categories/level-1">Danh mục Lv 1</Link></li>
+              <li><Link to="/categories/level-1">Danh mục Lv 1 (Test)</Link></li>
 
-              <li><Link to="/categories/level-2">Danh mục Lv 2</Link></li>
-
-
-              <li><Link to="/categories/level-3">Danh mục Lv 3</Link></li>
+              <li><Link to="/categories/level-2">Danh mục Lv 2 (Test)</Link></li>
 
 
-              <li><Link to="/categories/level-4">Danh mục Lv 4</Link></li>
+              <li><Link to="/categories/level-3">Danh mục Lv 3 (Test)</Link></li>
+
+
+              <li><Link to="/categories/level-4">Danh mục Lv 4 (Test)</Link></li>
 
             </ul>
           )}
