@@ -230,7 +230,7 @@ const Navigation = () => {
                         </div>
                       ))
                     ) : (
-                      <div style={{ padding: 20, color: "#999" }}>
+                      <div className="mm-loading">
                         Đang cập nhật...
                       </div>
                     )}
@@ -442,8 +442,7 @@ const Navigation = () => {
                       ) : item === "Products" ? (
                         /* PRODUCTS – VỪA LINK VỪA CÓ SUBMENU */
                         <div
-                          className="mobile-menu-header"
-                          style={{ padding: 0 }}
+                          className="mobile-menu-header mobile-menu-header-product"
                         >
                           <div
                             onClick={(e) => {
@@ -451,12 +450,7 @@ const Navigation = () => {
                               handleLinkClick();
                               navigate("/product");
                             }}
-                            style={{
-                              flex: 1,
-                              padding: "15px 0",
-                              cursor: "pointer",
-                              fontWeight: 500,
-                            }}
+                            className="mobile-prod-label"
                           >
                             {label}
                           </div>
@@ -464,11 +458,7 @@ const Navigation = () => {
                             onClick={() =>
                               setMobileActiveMenu(isOpen ? null : item)
                             }
-                            style={{
-                              padding: "15px 0 15px 20px",
-                              cursor: "pointer",
-                              display: "flex",
-                            }}
+                            className="mobile-prod-arrow"
                           >
                             <span className={`arrow ${isOpen ? "open" : ""}`}>
                               <IoMdArrowDropdown />
@@ -500,16 +490,11 @@ const Navigation = () => {
                           {/* SIDEBAR TYPE */}
                           {menuData[item].type === "sidebar" &&
                             menuData[item].tabs.map((tab, idx) => (
-                              <div key={idx} style={{ marginBottom: "15px" }}>
-                                <div
-                                  style={{
-                                    fontWeight: 600,
-                                    marginBottom: "5px",
-                                  }}
-                                >
+                              <div key={idx} className="mobile-sub-group">
+                                <div className="mobile-sub-title">
                                   {tab.name}
                                 </div>
-                                <div style={{ paddingLeft: "10px" }}>
+                                <div className="mobile-sub-content">
                                   {tab.content?.map((c, ci) => (
                                     <div key={ci}>
                                       {c.items?.map((it, i) => {
@@ -520,11 +505,7 @@ const Navigation = () => {
                                         return (
                                           <div
                                             key={i}
-                                            style={{
-                                              fontSize: "14px",
-                                              color: "#555",
-                                              marginBottom: "3px",
-                                            }}
+                                            className="mobile-sub-item"
                                           >
                                             {label}
                                           </div>
@@ -542,25 +523,17 @@ const Navigation = () => {
                               ...menuData[item].topRow,
                               ...menuData[item].bottomRow,
                             ].map((col, idx) => (
-                              <div key={idx} style={{ marginBottom: "10px" }}>
-                                <div
-                                  style={{
-                                    fontWeight: 600,
-                                    fontSize: "14px",
-                                  }}
-                                >
+                              <div key={idx} className="mobile-prod-group">
+                                <div className="mobile-prod-cat">
                                   {col.category}
                                 </div>
                                 <ul
-                                  style={{
-                                    paddingLeft: "15px",
-                                    margin: "5px 0",
-                                  }}
+                                  className="mobile-prod-list"
                                 >
                                   {col.items.map((it, i) => {
                                     const label = typeof it === 'object' ? it.label : it;
                                     return (
-                                      <li key={i} style={{ fontSize: "13px", color: "#666" }}>
+                                      <li key={i} className="mobile-prod-list-item">
                                         {label}
                                       </li>
                                     );
@@ -577,27 +550,12 @@ const Navigation = () => {
                                 key={idx}
                                 to={col.link || "#"}
                                 onClick={handleLinkClick}
-                                style={{
-                                  display: "block",
-                                  marginBottom: "10px",
-                                  textDecoration: "none",
-                                  color: "#333",
-                                }}
+                                className="mobile-simple-link"
                               >
-                                <div
-                                  style={{
-                                    fontWeight: 600,
-                                    fontSize: "14px",
-                                  }}
-                                >
+                                <div className="mobile-simple-title">
                                   {col.title}
                                 </div>
-                                <div
-                                  style={{
-                                    fontSize: "12px",
-                                    color: "#777",
-                                  }}
-                                >
+                                <div className="mobile-simple-desc">
                                   {col.desc}
                                 </div>
                               </Link>
