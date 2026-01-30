@@ -4,13 +4,12 @@ const Industry = require('../models/Industry');
 const { Op } = require('sequelize');
 
 /**
- * API 1: LẤY MENU & DANH SÁCH (Dùng cho cả Navbar và Homepage)
+ * API 1: LẤY MENU & DANH SÁCH (Sửa lỗi hiển thị Menu và lỗi Key React)
  * GET /api/industries
- * Logic: Lấy toàn bộ và xếp thành cây cha-con để Menu hiển thị được
  */
 router.get('/', async (req, res) => {
   try {
-    // 1. Lấy tất cả bản ghi
+    // 1. Lấy tất cả bản ghi từ DB, sắp xếp theo ID
     const industries = await Industry.findAll({
       raw: true,
       order: [['id', 'ASC']]
@@ -21,6 +20,7 @@ router.get('/', async (req, res) => {
     }
 
     // 2. Hàm đệ quy xây dựng cây (Tree)
+    // Gom nhóm các con (parentId) vào cha
     const buildTree = (items, parentId = null) => {
       return items
         .filter(item => item.parentId === parentId)
@@ -33,32 +33,37 @@ router.get('/', async (req, res) => {
     // 3. Xây dựng cây từ Root
     const treeData = buildTree(industries, null);
     
-    // Tìm node gốc (Level 1 - Thường là "Ngành nghề")
+    // Tìm node gốc (Level 1 - ID 1: Ngành nghề)
     const rootNode = treeData.find(node => node.level === 1);
     
-    // 4. Format dữ liệu chuẩn cho Frontend React (Navigation.js)
-    // Cấu trúc: Level 2 -> Level 3 -> Level 4
+    // 4. Format dữ liệu chuẩn cho Frontend (QUAN TRỌNG NHẤT)
+    // Navbar cần cấu trúc: id, name, content (level 3), items (level 4)
     const formattedData = rootNode ? rootNode.children.map(level2 => ({
-      id: level2.id,
+      id: level2.id,             
       name: level2.name,
-      image: level2.image, // Thêm ảnh để Homepage dùng
-      description: level2.description, // Thêm mô tả để Homepage dùng
-      slug: level2.slug, // Slug để tạo link
+      slug: level2.slug,
+      image: level2.image,
+      description: level2.description,
       footerLink: {
         label: level2.footerLabel,
         path: level2.footerLink || `/industries/${level2.slug}`
       },
-      // Content dành cho Mega Menu
+      // Cấp 3 (Nhóm con): Đổi tên 'children' thành 'content' cho đúng ý Frontend
       content: (level2.children || []).map(level3 => ({
-        title: level3.name,
+        id: level3.id,           // <--- Có ID để sửa lỗi Key React
+        title: level3.name,      // Frontend dùng title hoặc name
+        name: level3.name,       
+        // Cấp 4 (Ứng dụng): Đổi tên 'children' thành 'items'
         items: (level3.children || []).map(level4 => ({
-          label: level4.name,
-          path: level4.footerLink || level4.slug // Link con
+          id: level4.id,         // <--- Có ID
+          label: level4.name,    // Frontend dùng label
+          name: level4.name,     
+          path: level4.footerLink || level4.slug
         }))
       }))
     })) : [];
 
-    // Trả về formattedData (Mảng các ngành cấp 2 nhưng có chứa children bên trong)
+    // Trả về dữ liệu đã format kỹ càng
     res.json({ success: true, data: formattedData });
 
   } catch (err) {
@@ -68,14 +73,13 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * API 2: LẤY CHI TIẾT LĨNH VỰC (Dùng cho trang chi tiết)
+ * API 2: LẤY CHI TIẾT LĨNH VỰC (Giữ nguyên logic của bạn nhưng thêm log)
  * GET /api/industries/details/:slug
  */
 router.get('/details/:slug', async (req, res) => {
   try {
     const { slug } = req.params;
     
-    // BƯỚC 1: Tìm Lĩnh Vực Cha (Level 2) theo slug
     const rootIndustry = await Industry.findOne({
       where: { slug: slug },
       raw: true
@@ -85,14 +89,12 @@ router.get('/details/:slug', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Lĩnh Vực không tồn tại' });
     }
 
-    // BƯỚC 2: Tìm các Nhóm con (Level 3)
     const sections = await Industry.findAll({
       where: { parentId: rootIndustry.id },
       raw: true,
       order: [['id', 'ASC']]
     });
 
-    // BƯỚC 3: Tìm các Item con (Level 4)
     const sectionIds = sections.map(sec => sec.id);
     const items = await Industry.findAll({
       where: { parentId: sectionIds },
@@ -100,15 +102,15 @@ router.get('/details/:slug', async (req, res) => {
       order: [['id', 'ASC']]
     });
 
-    // BƯỚC 4: Gom nhóm dữ liệu
     const formattedSections = sections.map(section => {
         const myItems = items.filter(item => item.parentId === section.id);
         return {
             id: section.id,
             title: section.name,
             description: section.description,
-            layout: myItems.length > 2 ? 'grid-3' : 'grid-2', // Tự động chọn layout
+            layout: myItems.length > 2 ? 'grid-3' : 'grid-2',
             items: myItems.map(item => ({
+                id: item.id,
                 title: item.name,
                 desc: item.description,
                 image: item.image || "https://via.placeholder.com/400x300",
@@ -117,7 +119,6 @@ router.get('/details/:slug', async (req, res) => {
         };
     });
 
-    // BƯỚC 5: Trả về kết quả
     res.json({
       success: true,
       data: {
@@ -137,7 +138,7 @@ router.get('/details/:slug', async (req, res) => {
 });
 
 /**
- * API 3: TẠO MỚI LĨNH VỰC (Dùng cho trang addIndustries.jsx)
+ * API 3: TẠO MỚI LĨNH VỰC
  * POST /api/industries/create
  */
 router.post('/create', async (req, res) => {
@@ -148,10 +149,17 @@ router.post('/create', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Thiếu tên lĩnh vực (name)' });
     }
 
-    // Tự động tính toán Level: Nếu có cha -> Level cha + 1, không có -> Level 1
+    // Logic tính Level tự động
     let newLevel = 1;
-    if (parentId) {
-      const parent = await Industry.findByPk(parentId);
+    let actualParentId = parentId;
+
+    // Nếu không chọn cha -> Mặc định gán vào ID 1 (Ngành nghề) để hiện ra trang chủ
+    if (!actualParentId || actualParentId === "") {
+        actualParentId = 1; 
+    }
+
+    if (actualParentId) {
+      const parent = await Industry.findByPk(actualParentId);
       if (parent) {
         newLevel = parent.level + 1;
       }
@@ -160,11 +168,11 @@ router.post('/create', async (req, res) => {
     const newIndustry = await Industry.create({
       name,
       slug: slug || null,
-      parentId: parentId || null,
+      parentId: actualParentId,
       level: newLevel,
       description: description || null,
-      image: image || null,         // Ảnh thumbnail
-      heroImage: heroImage || null, // Ảnh bìa lớn
+      image: image || null,
+      heroImage: heroImage || null,
       footerLabel: footerLabel || null,
       footerLink: footerLink || null
     });

@@ -1,0 +1,135 @@
+.list-industries-container {
+  position: absolute;
+  top: 80px;
+  left: 260px;
+  right: 20px;
+  min-height: 80vh;
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  border: 1px solid #e0e0e0;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.list-title {
+  color: #1976d2;
+  margin: 0;
+}
+
+.btn-add-link {
+  text-decoration: none;
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 12px;
+  background: #f4f6f8;
+  border-bottom: 2px solid #ddd;
+  font-weight: bold;
+  color: #555;
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+  vertical-align: middle;
+}
+
+.row-level-0 {
+  background-color: #eef6fc;
+}
+
+.row-level-other {
+  background-color: white;
+}
+
+.name-cell-content {
+  display: flex;
+  align-items: center;
+}
+
+.tree-prefix {
+  color: #ccc;
+  margin-right: 5px;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.font-normal {
+  font-weight: normal;
+}
+
+.slug-text {
+  color: #666;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.level-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  color: white;
+}
+
+.action-cell {
+  text-align: center;
+}
+
+.btn-icon {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.btn-edit {
+  color: #ffc107;
+  margin-right: 10px;
+}
+
+.btn-delete {
+  color: #dc3545;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: #888;
+}
