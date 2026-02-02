@@ -118,3 +118,17 @@
 .btn-delete:hover {
   color: #cf1322;
 }
+/* ===== Zebra rows (màu xen kẽ) ===== */
+.banner-list tbody tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.banner-list tbody tr:nth-child(odd) {
+  background-color: #e8e8e8;
+}
+
+/* hover cho đã mắt hơn */
+.banner-list tbody tr:hover {
+  background-color: #e6f4ff;
+  transition: 0.15s;
+}
