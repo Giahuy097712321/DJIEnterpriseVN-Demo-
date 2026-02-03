@@ -56,7 +56,7 @@ const Sidebar = () => {
         </li>
 
         {/* QUẢN LÝ DANH MỤC */}
-        <li>
+        {/* <li>
           <div
             className={`menu-btn ${activeTab === 2 && openSub ? "active" : ""}`}
             onClick={() => toggleSubmenu(2)}
@@ -75,7 +75,7 @@ const Sidebar = () => {
               <li><Link to="/categories/level-4">Danh mục Lv 4 (Test)</Link></li>
             </ul>
           )}
-        </li>
+        </li> */}
 
         {/* QUẢN LÝ LĨNH VỰC (Đã sửa link) */}
         <li>
@@ -93,7 +93,6 @@ const Sidebar = () => {
               {/* SỬA DÒNG NÀY: Từ to="/" thành to="/industries/list" */}
               <li><Link to="/industries/list">Danh sách lĩnh vực</Link></li> 
               <li><Link to="/industries/add">Thêm lĩnh vực</Link></li>
-              <li><Link to="/">Thêm chi tiết lĩnh vực</Link></li>
             </ul>
           )}
         </li>

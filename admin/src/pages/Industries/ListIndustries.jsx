@@ -43,8 +43,14 @@ const flattenForList = (nodes, level = 0) => {
 };
 
 const ListIndustries = () => {
+  const [showEdit, setShowEdit] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [parentOptions, setParentOptions] = useState([]);
+
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedId, setSelectedId] = useState(null);
+
 
   /**
    * LOAD DATA
@@ -99,6 +105,62 @@ const ListIndustries = () => {
       toast.error("Lỗi server khi xóa");
     }
   };
+  const handleUpdate = async () => {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/industries/update/${editingItem.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editingItem),
+        }
+      );
+
+      const result = await res.json();
+
+      if (!result.success) {
+        toast.error(result.message || "Cập nhật thất bại");
+        return;
+      }
+
+      // ✅ toast hiện được
+      toast.success("Cập nhật thành công");
+
+      // ✅ update UI ngay, KHÔNG reload
+      setData((prev) =>
+        prev.map((item) =>
+          item.id === editingItem.id
+            ? {
+              ...item,
+              name: editingItem.name,
+              path: editingItem.slug,
+            }
+            : item
+        )
+      );
+
+      setShowEdit(false);
+
+    } catch {
+      toast.error("Lỗi server");
+    }
+  };
+
+
+  const handleEdit = async (id) => {
+    try {
+      const res = await fetch(`${API_URL}/api/industries/${id}`);
+      const result = await res.json();
+
+      if (!result.success) return toast.error("Không tải được dữ liệu");
+
+      setEditingItem(result.data);
+      setShowEdit(true);
+    } catch {
+      toast.error("Lỗi server");
+    }
+  };
+
 
   return (
     <div className="list-industries-container">
@@ -130,12 +192,11 @@ const ListIndustries = () => {
                 data.map((item) => (
                   <tr
                     key={item.id}
-                    className={
-                      item.level === 0
-                        ? "row-level-0"
-                        : "row-level-other"
-                    }
+                    onClick={() => setSelectedId(item.id)}
+                    className={`${item.level === 0 ? "row-level-0" : "row-level-other"
+                      } ${selectedId === item.id ? "row-selected" : ""}`}
                   >
+
                     {/* TÊN */}
                     <td>
                       <div
@@ -173,8 +234,8 @@ const ListIndustries = () => {
                             item.level === 0
                               ? "#007bff"
                               : item.level === 1
-                              ? "#17a2b8"
-                              : "#6c757d",
+                                ? "#17a2b8"
+                                : "#6c757d",
                         }}
                       >
                         Level {item.level + 1}
@@ -183,14 +244,14 @@ const ListIndustries = () => {
 
                     {/* ACTION */}
                     <td className="action-cell">
-                      <Link to={`/`}>
-                        <button
-                          title="Sửa"
-                          className="btn-icon btn-edit"
-                        >
-                          <FaEdit size={18} />
-                        </button>
-                      </Link>
+
+                      <button
+                        title="Sửa"
+                        className="btn-icon btn-edit"
+                        onClick={() => handleEdit(item.id)}
+                      >
+                        <FaEdit size={18} />
+                      </button>
 
                       <button
                         title="Xóa"
@@ -213,6 +274,107 @@ const ListIndustries = () => {
           </table>
         </div>
       )}
+      {showEdit && editingItem && (
+        <div className="modal-overlay">
+          <div className="modal-box big">
+            <h3>Chỉnh sửa lĩnh vực</h3>
+
+            {/* NAME */}
+            <input
+              placeholder="Tên"
+              value={editingItem.name || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, name: e.target.value })
+              }
+            />
+
+            {/* SLUG */}
+            <input
+              placeholder="Slug"
+              value={editingItem.slug || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, slug: e.target.value })
+              }
+            />
+
+            {/* PARENT */}
+            <select
+              value={editingItem.parentId || ""}
+              onChange={(e) =>
+                setEditingItem({
+                  ...editingItem,
+                  parentId: Number(e.target.value),
+                })
+              }
+            >
+              <option value="">-- Không có cha --</option>
+              {parentOptions
+                .filter(p => p.id !== editingItem.id)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {"—".repeat(p.level - 1)} {p.name}
+                  </option>
+                ))}
+            </select>
+
+            {/* DESCRIPTION */}
+            <textarea
+              placeholder="Mô tả"
+              value={editingItem.description || ""}
+              onChange={(e) =>
+                setEditingItem({
+                  ...editingItem,
+                  description: e.target.value,
+                })
+              }
+            />
+
+            {/* IMAGE */}
+            <input
+              placeholder="Link ảnh"
+              value={editingItem.image || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, image: e.target.value })
+              }
+            />
+
+            {/* HERO IMAGE */}
+            <input
+              placeholder="Link ảnh Hero"
+              value={editingItem.heroImage || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, heroImage: e.target.value })
+              }
+            />
+
+            {/* FOOTER LABEL */}
+            <input
+              placeholder="Tên link dưới "
+              value={editingItem.footerLabel || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, footerLabel: e.target.value })
+              }
+            />
+
+            {/* FOOTER LINK */}
+            <input
+              placeholder="Đường dẫn link dưới"
+              value={editingItem.footerLink || ""}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, footerLink: e.target.value })
+              }
+            />
+
+            <div className="modal-actions">
+              <button className="btn-remove" onClick={() => setShowEdit(false)}>Huỷ</button>
+              <button className="btn-save" onClick={handleUpdate} >
+                Lưu thay đổi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
