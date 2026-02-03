@@ -41,6 +41,12 @@
   position: relative;
   z-index: 52; /* Cao hơn mọi thứ */
 }
+.nav-logo-img {
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
 
 .logo-text {
   font-size: 28px;
@@ -587,4 +593,115 @@
   border-color: #0070d5;
   color: #0070d5;
   font-weight: 500;
+}
+
+/* =========================
+   SIMPLE MOBILE MENU
+========================= */
+
+.mobile-logo {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 30px;
+}
+
+.mobile-logo img {
+  height: 26px;
+}
+
+.mobile-simple-item {
+  padding: 16px 0;
+  font-size: 16px;
+  font-weight: 500;
+  border-bottom: 1px solid #eee;
+  text-decoration: none;
+  color: #222;
+}
+
+.mobile-simple-item:hover {
+  color: #0070d5;
+}
+
+.mobile-lang-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.mobile-lang-row button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+/* ========= ACCORDION ========= */
+
+.mobile-accordion {
+  border-bottom: 1px solid #eee;
+}
+
+.mobile-accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mobile-accordion-content {
+  display: flex;
+  flex-direction: column;
+  padding-left: 14px;
+  padding-bottom: 10px;
+}
+
+.mobile-sub-item {
+  padding: 10px 0;
+  font-size: 14px;
+  color: #555;
+  text-decoration: none;
+}
+
+.mobile-sub-item:hover {
+  color: #0070d5;
+}
+
+.arrow {
+  transition: 0.2s;
+}
+
+.arrow.open {
+  transform: rotate(180deg);
+}
+.mobile-simple-item {
+  padding: 15px 0;
+  font-size: 16px;
+  font-weight: 500;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  color: #111;
+}
+
+.mobile-accordion-content {
+  padding-left: 16px;
+  background: #fafafa;
+}
+
+.mobile-sub-item {
+  display: block;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #555;
+  text-decoration: none;
+  border-bottom: 1px solid #eee;
+}
+
+.mobile-sub-item:hover {
+  color: #0070d5;
 }
