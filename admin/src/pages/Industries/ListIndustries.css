@@ -69,12 +69,37 @@
   vertical-align: middle;
 }
 
-.row-level-0 {
+/* .row-level-0 {
   background-color: #eef6fc;
 }
 
 .row-level-other {
   background-color: white;
+} */
+/* =========================
+   Zebra rows (xen kẽ màu)
+========================= */
+
+
+/* level 0 nổi nhẹ hơn */
+.data-table tbody tr.row-level-0 {
+  background-color: #eaf4ff !important;
+  font-weight: 600;
+}
+
+/* hover highlight */
+/* hover */
+.data-table tbody tr:hover {
+  background-color: #efefef !important;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+/* click giữ màu */
+.row-selected {
+  background-color: #efefef !important;
+  box-shadow: inset 4px 0 0 #1677ff;
+  font-weight: 600;
 }
 
 .name-cell-content {
@@ -138,4 +163,66 @@
   text-align: center;
   padding: 30px;
   color: #888;
+}
+
+.modal-box.big {
+  overflow-y: auto;
+  width : 70% ;
+}
+
+.modal-box select,
+.modal-box input
+ {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+.modal-box textarea{
+  height : 150px ; 
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-box {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-box input,
+.modal-box textarea {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-save {
+  background: #007bff;
+  border-radius: 50px;
+  padding: 10px 10px ;
+  color: white;
+}
+.btn-remove {
+  background: #ddd8d8;
+  border-radius: 50px;
+  padding: 10px 10px ;
+  color: #333;
 }

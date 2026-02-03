@@ -9,7 +9,7 @@
 }
 
 .modal-box {
-  width: 800px;
+  width: 70% !important;
   margin-top: 70px ;
   max-height: 90vh;
   overflow-y: auto;

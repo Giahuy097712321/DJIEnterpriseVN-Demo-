@@ -1,7 +1,6 @@
-/* src/components/Industries/industries.css */
-
+/* ===== SECTION ===== */
 .industries-section {
-  background-color: #fff;
+  background: #fff;
   padding: 80px 0;
 }
 
@@ -13,99 +12,110 @@
 
 .industries-title {
   font-size: 36px;
-  font-weight: bold;
+  font-weight: 700;
   text-align: center;
-  color: #111;
   margin-bottom: 48px;
+  color: #111;
 }
 
+/* ===== GRID ===== */
 .industries-grid {
   display: grid;
-  grid-template-columns: repeat(1, 1fr); /* Mobile: 1 cột */
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
-/* Responsive: Tablet trở lên chia 3 cột */
-@media (min-width: 768px) {
-  .industries-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* --- CARD STYLES --- */
+/* ===== CARD ===== */
 .industry-card {
-  display: block; 
   position: relative;
-  height: 550px; /* Chiều cao cố định */
+  display: block;
+  height: 420px;
   overflow: hidden;
+  border-radius: 16px;
+  text-decoration: none;
+  color: white;
   cursor: pointer;
 }
 
-/* Hình nền */
+/* ===== IMAGE ===== */
 .industry-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s ease-out; /* Hiệu ứng zoom mượt */
+  transition: transform 0.6s ease;
 }
 
 .industry-card:hover .industry-img {
-  transform: scale(1.1); /* Zoom khi hover */
+  transform: scale(1.08);
 }
 
-/* Lớp phủ đen (Gradient) */
+/* ===== DARK GRADIENT OVERLAY ===== */
 .industry-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4), transparent);
-  opacity: 0.9;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 10%,
+    rgba(0, 0, 0, 0.45) 40%,
+    rgba(0, 0, 0, 0.05) 70%
+  );
 }
 
-/* Nội dung chữ */
+/* ===== CONTENT (TEXT ON IMAGE) ===== */
 .industry-content {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  padding: 32px;
-  width: 100%;
+  bottom: 28px;
+  left: 28px;
+  right: 28px;
+  z-index: 2;
 }
 
 .industry-content h3 {
-  font-size: 24px;
-  font-weight: bold;
-  color: white;
-  margin-bottom: 12px;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
 
 .industry-content p {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 15px;
-  font-weight: 300;
+  font-size: 14px;
+  opacity: 0.9;
+  margin-bottom: 14px;
   line-height: 1.6;
-  margin-bottom: 24px;
-  max-width: 90%;
 }
 
+/* ===== LINK ===== */
 .industry-link {
-  display: flex;
-  align-items: center;
-  color: #3B99FC;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
-  transition: color 0.3s;
+  color: #3b99fc;
+  transition: 0.3s;
 }
 
 .industry-card:hover .industry-link {
   color: #60a5fa;
 }
 
-.arrow-icon {
-  width: 16px;
-  height: 16px;
-  margin-left: 4px;
-  transition: transform 0.3s;
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .industries-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-.industry-card:hover .arrow-icon {
-  transform: translateX(4px);
+@media (max-width: 640px) {
+  .industries-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.industry-content h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.industry-content p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

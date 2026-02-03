@@ -2,6 +2,8 @@ import React, { useState, useRef } from "react";
 import { FaImage } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import Tutorial from "../../assets/tutorial.png";
+
 import "./banner.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -70,7 +72,7 @@ const AddBanner = () => {
         navigate("/banner");
       }, 1200);
     } catch (err) {
-      toast.error("❌ " + err.message);
+      toast.error("Lỗi" + err.message);
     } finally {
       setLoading(false);
     }
@@ -197,6 +199,12 @@ const AddBanner = () => {
           onChange={handleChange}
         />
       </div>
+
+      <div className="form-group">
+        <label>Nút Chính(bên trái) - Nút Phụ (bên phải)</label>
+        <img src={Tutorial} alt="banner" style={{ width: 400 }} />
+      </div>
+
 
       {/* ORDER */}
       <div className="form-group">
