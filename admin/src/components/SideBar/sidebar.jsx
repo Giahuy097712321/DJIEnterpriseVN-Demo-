@@ -28,13 +28,13 @@ const Sidebar = () => {
       <ul className="menu">
 
         {/* TRANG CHỦ */}
-        <li>
+        {/* <li>
           <Link to="/" className={`menu-btn ${activeTab === 0 ? "active" : ""}`}
             onClick={() => setActiveTab(0)}>
             <FaHome className="icon" />
             <span>Trang Chủ</span>
           </Link>
-        </li>
+        </li> */}
 
         {/* QUẢN LÝ BANNER */}
         <li>
