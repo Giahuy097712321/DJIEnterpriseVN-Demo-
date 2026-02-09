@@ -15,7 +15,7 @@ const BannerList = () => {
   // ================= FETCH =================
   const fetchBanners = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/banners`);
+      const res = await fetch(`${API_URL}/api/banners/admin`); 
       const data = await res.json();
 
       if (!data.success) {
@@ -29,6 +29,7 @@ const BannerList = () => {
       setLoading(false);
     }
   };
+
 
   useEffect(() => {
     fetchBanners();
@@ -71,7 +72,7 @@ const BannerList = () => {
           </button>
         </Link>
       </div>
-    
+
       <table>
         <thead>
           <tr>

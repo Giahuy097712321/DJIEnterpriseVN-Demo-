@@ -10,7 +10,7 @@ const Discover = () => {
   const items = [
     {
       id: 1,
-      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop",
+      image: "https://uavtrainningcenter.vn/dieu-khien-uv-hang-a.jpg",
       isExternal: true,
       text: t.items.item1
     },

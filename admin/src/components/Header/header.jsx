@@ -10,6 +10,8 @@ import {
 } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import { RiAdminFill } from "react-icons/ri";
+import Logo from "../../assets/logo.png"
 import { useState } from "react";
 import "./header.css";
 
@@ -23,18 +25,22 @@ const Header = () => {
 
         {/* LEFT */}
         <div className="admin-header__left">
-          <IconButton disableRipple onClick={(e) => setAnchorUser(e.currentTarget)}>
-            <Avatar className="admin-header__avatar">A</Avatar>
-          </IconButton>
+          {/* LOGO */}
+          <img src={Logo} alt="logo" className="admin-header__logo" />
 
-          <Typography className="admin-header__brand">
-            DJI ENTERPRISE VIỆT NAM - ADMIN DASHBOARD
-          </Typography>
+
         </div>
+
 
         {/* RIGHT */}
         <div className="admin-header__right">
           {/* NOTIFICATION */}
+          <IconButton disableRipple onClick={(e) => setAnchorUser(e.currentTarget)}>
+            <Avatar className="admin-header__avatar">
+              <RiAdminFill size={18} />
+            </Avatar>
+          </IconButton>
+
           <IconButton
             disableRipple
             onClick={(e) => setAnchorNotify(e.currentTarget)}
@@ -43,6 +49,7 @@ const Header = () => {
               <NotificationsIcon />
             </Badge>
           </IconButton>
+
         </div>
 
         {/* NOTIFICATION DROPDOWN */}
