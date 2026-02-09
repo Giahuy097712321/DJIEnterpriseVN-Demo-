@@ -15,7 +15,6 @@ html, body {
 .login-page {
   position: fixed;
   inset: 0;
-
   background:
     linear-gradient(
       rgba(0, 0, 0, 0.35),
@@ -38,7 +37,7 @@ html, body {
   padding: 32px;
   border-radius: 18px;
   text-align: center;
-
+  margin-left: 100px;
   /* GLASS RÕ NỀN */
   background: rgba(255, 255, 255, 0.35);
 
@@ -48,6 +47,7 @@ html, body {
   box-shadow:
     0 15px 40px rgba(0, 0, 0, 0.3),
     inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  
 }
 
 /* ================= TEXT ================= */
@@ -138,14 +138,48 @@ html, body {
 
 /* ================= HELP ================= */
 .login-help {
-  font-size: 13px;
+  font-size: 14px;
   color: rgba(0, 0, 0, 0.6);
   margin-bottom: 16px;
 }
 
-.login-help b {
-  color: #1976d2;
+
+/* link style */
+.login-help a{
+  color: #cfcfcf;
   font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: 0.2s;
+}
+
+.login-help a:hover {
+  text-decoration: underline;
+  color: #b3b3b3;
+}
+
+/* ===== LEFT TEXT SIMPLE ===== */
+.login-left-text {
+  position: absolute;
+  left: 100px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-shadow: 0 8px 30px rgba(0,0,0,0.7);
+  color: white;
+  max-width: 320px;
+}
+
+.login-left-text h2 {
+  font-size: clamp(40px, 6vw, 0px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+.login-left-text p {
+  font-size: 14px;
+  opacity: 0.9;
+  line-height: 1.6;
 }
 
 /* ================= RESPONSIVE ================= */
