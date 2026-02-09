@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { FaHome, FaAngleRight, FaIndustry, FaWpexplorer } from "react-icons/fa";
 import { IoNewspaper } from "react-icons/io5";
 import { GiArchiveResearch } from "react-icons/gi";
-import { MdFestival, MdAdminPanelSettings } from "react-icons/md";
-import { BiSolidCategoryAlt } from "react-icons/bi";
-import { HiBars3BottomRight } from "react-icons/hi2";
-import { PiFlagBannerFoldFill } from "react-icons/pi";
+import { MdAdminPanelSettings } from "react-icons/md";
+import { BsCalendar2EventFill } from "react-icons/bs";
+import { MdOutlineEditNote } from "react-icons/md";
+import { PiFlagBannerFill } from "react-icons/pi";
 
 import "./sidebar.css";
 
@@ -42,7 +42,7 @@ const Sidebar = () => {
             className={`menu-btn ${activeTab === 1 && openSub ? "active" : ""}`}
             onClick={() => toggleSubmenu(1)}
           >
-            <PiFlagBannerFoldFill className="icon" />
+            <PiFlagBannerFill  className="icon" />
             <span>Quản Lý Banner</span>
             <FaAngleRight className={`arrow ${activeTab === 1 && openSub ? "rotate" : ""}`} />
           </div>
@@ -56,7 +56,7 @@ const Sidebar = () => {
         </li>
 
         {/* QUẢN LÝ DANH MỤC */}
-        <li>
+        {/* <li>
           <div
             className={`menu-btn ${activeTab === 2 && openSub ? "active" : ""}`}
             onClick={() => toggleSubmenu(2)}
@@ -75,9 +75,9 @@ const Sidebar = () => {
               <li><Link to="/categories/level-4">Danh mục Lv 4 (Test)</Link></li>
             </ul>
           )}
-        </li>
+        </li> */}
 
-        {/* QUẢN LÝ LĨNH VỰC (Đã sửa link) */}
+        {/* QUẢN LÝ LĨNH VỰC */}
         <li>
           <div
             className={`menu-btn ${activeTab === 3 && openSub ? "active" : ""}`}
@@ -93,13 +93,9 @@ const Sidebar = () => {
               {/* SỬA DÒNG NÀY: Từ to="/" thành to="/industries/list" */}
               <li><Link to="/industries/list">Danh sách lĩnh vực</Link></li> 
               <li><Link to="/industries/add">Thêm lĩnh vực</Link></li>
-              <li><Link to="/">Thêm chi tiết lĩnh vực</Link></li>
             </ul>
           )}
         </li>
-
-        {/* CÁC MỤC KHÁC GIỮ NGUYÊN */}
-        {/* ... (Các phần còn lại của bạn không thay đổi, tôi giữ nguyên để code gọn) */}
         
         {/* QUẢN LÝ NGHIÊN CỨU */}
         <li>
@@ -149,7 +145,7 @@ const Sidebar = () => {
         {/* SỰ KIỆN */}
         <li>
           <div className={`menu-btn ${activeTab === 8 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(8)}>
-            <MdFestival className="icon" />
+            <BsCalendar2EventFill className="icon" />
             <span>Quản Lý Sự Kiện</span>
             <FaAngleRight className={`arrow ${activeTab === 8 && openSub ? "rotate" : ""}`} />
           </div>
@@ -159,7 +155,7 @@ const Sidebar = () => {
         {/* FOOTER */}
         <li>
           <div className={`menu-btn ${activeTab === 9 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(9)}>
-            <HiBars3BottomRight className="icon" />
+            <MdOutlineEditNote  className="icon" />
             <span>Quản Lý Footer</span>
             <FaAngleRight className={`arrow ${activeTab === 9 && openSub ? "rotate" : ""}`} />
           </div>
