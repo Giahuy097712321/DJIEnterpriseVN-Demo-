@@ -184,7 +184,7 @@ const ListIndustries = () => {
                 <th>Tên Lĩnh Vực / Nhóm / Ứng Dụng</th>
                 <th>Đường dẫn (Slug)</th>
                 <th>Cấp độ</th>
-                <th style={{ textAlign: "center" }}>Hành động</th>
+                <th style={{ textAlign: "center" }}>Tùy chỉnh</th>
               </tr>
             </thead>
             <tbody>
@@ -368,7 +368,7 @@ const ListIndustries = () => {
             <div className="modal-actions">
               <button className="btn-remove" onClick={() => setShowEdit(false)}>Huỷ</button>
               <button className="btn-save" onClick={handleUpdate} >
-                Lưu thay đổi
+                Lưu các thay đổi
               </button>
             </div>
           </div>

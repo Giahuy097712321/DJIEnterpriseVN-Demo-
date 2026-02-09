@@ -89,6 +89,9 @@
   font-size: 14px;
   color: #3b99fc;
   transition: 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .industry-card:hover .industry-link {
