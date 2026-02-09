@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { MdArrowForwardIos } from "react-icons/md";
 import "./industries.css";
 import { useLanguage } from "../../context/LanguageContext";
 import { industriesText } from "../../locales/industries";
@@ -27,7 +28,7 @@ const Industries = () => {
 
       const result = await res.json();
 
-      // 🔥 FIX CHÍNH Ở ĐÂY
+      // 
       setIndustries(result.data || []);
     };
 
@@ -54,7 +55,7 @@ const Industries = () => {
             return (
               <Link key={item.id} to={linkPath} className="industry-card">
                 <img
-                  src={item.image || "https://via.placeholder.com/600x400"}
+                  src={item.image || "https://placehold.co/600x400?text=No+Image"}
                   alt={localizedItem.title}
                   className="industry-img"
                 />
@@ -68,7 +69,7 @@ const Industries = () => {
                   <p>{localizedItem.description}</p>
 
                   <span className="industry-link">
-                    {t.learnMore} →
+                    {t.learnMore}  <MdArrowForwardIos />
                   </span>
                 </div>
               </Link>
