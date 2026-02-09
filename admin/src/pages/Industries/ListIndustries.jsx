@@ -169,10 +169,10 @@ const ListIndustries = () => {
         return;
       }
 
-      // ✅ toast hiện được
+      //  toast hiện được
       toast.success("Cập nhật thành công");
 
-      // ✅ update UI ngay, KHÔNG reload
+      //  update UI ngay, KHÔNG reload
       setData((prev) =>
         prev.map((item) =>
           item.id === editingItem.id
