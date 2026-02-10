@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MdLanguage } from "react-icons/md";
-import { IoMdArrowDropdown } from "react-icons/io";
 import { useLanguage } from "../../../context/LanguageContext";
 import { navigationText } from "../../../locales/navigation";
-import Logo from "../../../assets/logo.png"
+import Logo from "../../../assets/logo.png";
 import "./navigation.css";
 
-// Định nghĩa API URL (Lấy từ biến môi trường hoặc mặc định localhost)
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Navigation = () => {
-  // --- STATE QUẢN LÝ MENU (HOÀN TOÀN ĐỘNG) ---
   const [menuData, setMenuData] = useState({});
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [hoveredMenu, setHoveredMenu] = useState(null);
@@ -22,57 +19,29 @@ const Navigation = () => {
 
   const { lang, setLang } = useLanguage();
   const t = navigationText[lang] || { menu: {}, common: {} };
-
   const navigate = useNavigate();
 
-  // --- GỌI API LẤY TOÀN BỘ DỮ LIỆU NAVIGATION ---
   useEffect(() => {
     const controller = new AbortController();
-
     const fetchNavigationData = async () => {
       try {
-        // Gọi đến endpoint mới để lấy toàn bộ cấu trúc menu
         const response = await fetch(`${API_URL}/api/navigation`, { signal: controller.signal });
-
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-
         const result = await response.json();
-
-        if (result.success && result.data) {
-          setMenuData(result.data);
-        } else {
-          console.error("API không trả về dữ liệu menu hợp lệ:", result);
-          setMenuData({});
-        }
+        if (result.success && result.data) setMenuData(result.data);
       } catch (error) {
-        if (error.name === 'AbortError') return;
+        if (error.name === "AbortError") return;
         console.error("Lỗi khi tải dữ liệu navigation:", error);
-        setMenuData({}); // Set về rỗng nếu có lỗi
       }
     };
-
     fetchNavigationData();
-
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    setActiveSubTab(0);
-  }, [hoveredMenu]);
+  useEffect(() => { setActiveSubTab(0); }, [hoveredMenu]);
 
   const handleLinkClick = () => {
     setHoveredMenu(null);
     setIsOpenMobile(false);
-  };
-
-  const handleProductClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    handleLinkClick();
-    console.log("Navigating to /product");
-    navigate("/product");
   };
 
   return (
@@ -88,117 +57,23 @@ const Navigation = () => {
               {Object.keys(menuData)
                 .concat(["Learning Center", "Events"])
                 .map((item) => {
-                  const isExternal = item === "Learning Center";
-                  const isProduct = item === "Products";
-
-                  const label =
-                    t.menu[item]?.label ||
-                    (item === "Learning Center"
-                      ? t.common.learningCenter
-                      : item === "Events"
-                        ? t.common.events
-                        : item);
-
+                  const label = t.menu[item]?.label || (item === "Learning Center" ? t.common.learningCenter : item === "Events" ? t.common.events : item);
                   return (
-                    <div
-                      key={item}
-                      className="nav-item"
-                      onMouseEnter={() =>
-                        menuData[item]
-                          ? setHoveredMenu(item)
-                          : setHoveredMenu(null)
-                      }
-                    >
-                      {isExternal ? (
-                        <a
-                          href="https://uavtrainningcenter.vn/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="nav-link"
-                        >
-                          {label}
-                        </a>
-                      ) : isProduct ? (
-                        <div
-                          className={`nav-link ${hoveredMenu === item ? "active" : ""
-                            }`}
-                          onClick={handleProductClick}
-                          role="button"
-                          tabIndex={0}
-                        >
-                          {label}
-                        </div>
+                    <div key={item} className="nav-item" onMouseEnter={() => menuData[item] ? setHoveredMenu(item) : setHoveredMenu(null)}>
+                      {item === "Learning Center" ? (
+                        <a href="https://uavtrainningcenter.vn/" target="_blank" rel="noopener noreferrer" className="nav-link">{label}</a>
                       ) : (
-                        <span
-                          className={`nav-link ${hoveredMenu === item ? "active" : ""
-                            }`}
-                        >
-                          {label}
-                        </span>
+                        <span className={`nav-link ${hoveredMenu === item ? "active" : ""}`}>{label}</span>
                       )}
                     </div>
                   );
                 })}
             </div>
 
-            <div className="nav-buttons">
-              <Link to="/contact" className="btn-contact">
-                {t.common.contact || "Contact"}
-              </Link>
-              <div className="lang-dropdown">
-                <button
-                  className="lang-btn"
-                  onClick={() => setLangOpen(!langOpen)}
-                >
-                  <MdLanguage size={18} />
-                  <span>{language}</span>
-                </button>
-                {langOpen && (
-                  <div className="lang-menu">
-                    <div
-                      className={`lang-item ${language === "VI" ? "active" : ""
-                        }`}
-                      onClick={() => {
-                        setLang("vi");
-                        setLanguage("VI");
-                        setLangOpen(false);
-                      }}
-                    >
-                      Tiếng Việt
-                    </div>
-                    <div
-                      className={`lang-item ${language === "EN" ? "active" : ""
-                        }`}
-                      onClick={() => {
-                        setLang("en");
-                        setLanguage("EN");
-                        setLangOpen(false);
-                      }}
-                    >
-                      English
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
             <div className="nav-mobile-toggle">
-              <button
-                className="toggle-btn"
-                onClick={() => setIsOpenMobile(!isOpenMobile)}
-              >
-                <svg
-                  className="icon-menu"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
+              <button className="toggle-btn" onClick={() => setIsOpenMobile(!isOpenMobile)}>
+                <svg className="icon-menu" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
             </div>
@@ -206,295 +81,64 @@ const Navigation = () => {
         </div>
 
         {/* --- MEGA MENU --- */}
-        {hoveredMenu && menuData[hoveredMenu] && (
-          <div
-            className="mega-menu-overlay"
-            onMouseEnter={() => setHoveredMenu(hoveredMenu)}
-            onMouseLeave={() => setHoveredMenu(null)}
-          >
+        {hoveredMenu && menuData[hoveredMenu]?.type === "sidebar" && (
+          <div className="mega-menu-overlay" onMouseEnter={() => setHoveredMenu(hoveredMenu)} onMouseLeave={() => setHoveredMenu(null)}>
             <div className="mega-menu-content">
-              {/* SIDEBAR LAYOUT (DÙNG CHO INDUSTRIES) */}
-              {menuData[hoveredMenu].type === "sidebar" && (
-                <div className="mm-sidebar-layout">
-                  {/* BẬC 2: SIDEBAR TRÁI */}
-                  <div className="mm-sidebar">
-                    {menuData[hoveredMenu].tabs.length > 0 ? (
-                      menuData[hoveredMenu].tabs.map((tab, idx) => (
-                        <div
-                          key={idx}
-                          onMouseEnter={() => setActiveSubTab(idx)}
-                          className={`mm-tab-item ${activeSubTab === idx ? "active" : ""
-                            }`}
-                        >
-                          {tab.name}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="mm-loading">
-                        Đang cập nhật...
-                      </div>
-                    )}
-                  </div>
-
-                  {/* BẬC 3 & 4: NỘI DUNG PHẢI */}
-                  <div className="mm-content-area">
-                    {menuData[hoveredMenu].tabs[activeSubTab] && (
-                      <>
-                        <div className="mm-grid-5">
-                          {menuData[hoveredMenu].tabs[activeSubTab].content?.map(
-                            (col, idx) => (
-                              <div key={idx}>
-                                {/* BẬC 3: TITLE */}
-                                <h4 className="mm-column-title">{col.title}</h4>
-                                <ul className="mm-list">
-                                  {/* BẬC 4: ITEMS */}
-                                  {col.items?.map((subItem, sIdx) => {
-                                    // Chuẩn hóa dữ liệu
-                                    const label = typeof subItem === "object" ? subItem.label : subItem;
-                                    const path = typeof subItem === "object" ? subItem.path : "#";
-
-                                    return (
-                                      <li key={sIdx}>
-                                        <Link
-                                          to={path}
-                                          className="mm-list-link"
-                                          onClick={handleLinkClick}
-                                        >
-                                          {label}
-                                        </Link>
-                                      </li>
-                                    );
-                                  })}
-                                </ul>
-                              </div>
-                            )
-                          )}
-                        </div>
-                        {/* FOOTER LINK CỦA BẬC 2 */}
-                        <div className="mm-footer-link-wrapper">
-                          {menuData[hoveredMenu].tabs[activeSubTab].footerLink && (
-                            typeof menuData[hoveredMenu].tabs[activeSubTab].footerLink === "object" ? (
-                              <Link
-                                to={
-                                  menuData[hoveredMenu].tabs[activeSubTab]
-                                    .footerLink.path || "#"
-                                }
-                                className="mm-footer-link"
-                                onClick={handleLinkClick}
-                              >
-                                {
-                                  menuData[hoveredMenu].tabs[activeSubTab]
-                                    .footerLink.label
-                                }
-                              </Link>
-                            ) : (
-                              <a href="#" className="mm-footer-link">
-                                {
-                                  menuData[hoveredMenu].tabs[activeSubTab]
-                                    .footerLink
-                                }
-                              </a>
-                            )
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* PRODUCT COMPLEX LAYOUT */}
-              {menuData[hoveredMenu].type === "product-complex" && (
-                <div className="mm-product-layout">
-                  <div className="mm-prod-row">
-                    {menuData[hoveredMenu].topRow.map((col, idx) => (
-                      <div key={idx} className="mm-prod-card">
-                        <div className="mm-prod-img-wrapper">
-                          <img
-                            src={col.image}
-                            alt={col.category}
-                            className="mm-prod-img"
-                          />
-                        </div>
-                        <div className="mm-prod-content">
-                          <h4 className="mm-prod-category">{col.category}</h4>
-                          <span className="mm-prod-desc">{col.desc}</span>
-                          <ul className="mm-prod-list">
-                            {col.items.map((it, i) => {
-                              const label = typeof it === 'object' ? it.label : it;
-                              const path = typeof it === 'object' ? it.path : '#';
-                              return (
-                                <li key={i} className="mm-prod-item">
-                                  <Link to={path} className="mm-prod-link" onClick={handleLinkClick}>
-                                    {label}
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mm-prod-divider"></div>
-                  <div className="mm-prod-row">
-                    {menuData[hoveredMenu].bottomRow.map((col, idx) => (
-                      <div key={idx} className="mm-prod-card">
-                        <div className="mm-prod-img-wrapper">
-                          <img
-                            src={col.image}
-                            alt={col.category}
-                            className="mm-prod-img"
-                          />
-                        </div>
-                        <div className="mm-prod-content">
-                          <h4 className="mm-prod-category">{col.category}</h4>
-                          <span className="mm-prod-desc">{col.desc}</span>
-                          <ul className="mm-prod-list">
-                            {col.items.map((it, i) => {
-                              const label = typeof it === 'object' ? it.label : it;
-                              const path = typeof it === 'object' ? it.path : '#';
-                              return (
-                                <li key={i} className="mm-prod-item">
-                                  <Link to={path} className="mm-prod-link" onClick={handleLinkClick}>
-                                    {label}
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* ECOSYSTEM */}
-              {menuData[hoveredMenu].type === "ecosystem-compact" && (
-                <div className="mm-ecosystem-layout">
-                  {menuData[hoveredMenu].columns.map((col, idx) => (
-                    <div key={idx} className="mm-ecosystem-col">
-                      <h4 className="mm-eco-title">{col.title}</h4>
-                      <p className="mm-eco-desc">{col.desc}</p>
+              <div className="mm-sidebar-layout">
+                <div className="mm-sidebar">
+                  {menuData[hoveredMenu].tabs.map((tab, idx) => (
+                    <div key={idx} onMouseEnter={() => setActiveSubTab(idx)} className={`mm-tab-item ${activeSubTab === idx ? "active" : ""}`}>
+                      {tab.name}
                     </div>
                   ))}
                 </div>
-              )}
 
-              {/* SIMPLE */}
-              {menuData[hoveredMenu].type === "simple" && (
-                <div className="mm-simple-container">
-                  <div className="mm-grid-4">
-                    {menuData[hoveredMenu].columns.map((col, idx) => (
-                      <div key={idx} className="mm-simple-col">
-                        <Link
-                          to={col.link || "#"}
-                          className="mm-simple-desc"
-                          onClick={handleLinkClick}
-                        >
-                          <h4 className="mm-column-title">{col.title}</h4>
-                          <span>{col.desc}</span>
-                        </Link>
+                <div className="mm-content-area">
+                  {menuData[hoveredMenu].tabs[activeSubTab] && (
+                    <>
+                      <div className="mm-grid-5">
+                        {menuData[hoveredMenu].tabs[activeSubTab].content?.map((col, idx) => (
+                          <div key={idx}>
+                            <h4 className="mm-column-title">{col.title}</h4>
+                            <ul className="mm-list">
+                              {col.items?.map((subItem, sIdx) => (
+                                <li key={sIdx}>
+                                  <Link to={subItem.path || "#"} className="mm-list-link" onClick={handleLinkClick}>
+                                    {subItem.label || subItem.name || subItem}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+
+                      {/* --- FIX NÚT XEM THÊM --- */}
+                      <div className="mm-footer-link-wrapper">
+                        {(() => {
+                          const tab = menuData[hoveredMenu].tabs[activeSubTab];
+                          
+                          // Ưu tiên 1: Tạo link từ slug (phải có slug mới chạy được Route /industries/:slug)
+                          // Ưu tiên 2: Dùng footerLink nếu slug trống
+                          const finalPath = 
+                            (tab.slug ? `/industries/${tab.slug.replace(/^\/+/, '')}` : null) ||
+                            (typeof tab.footerLink === 'string' ? tab.footerLink : tab.footerLink?.path) || 
+                            "#";
+
+                          return (
+                            <Link to={finalPath} className="mm-footer-link" onClick={handleLinkClick}>
+                              {lang === "vi" ? `Tìm hiểu thêm về các giải pháp ${tab.name} >` : `Learn more about ${tab.name} solutions >`}
+                            </Link>
+                          );
+                        })()}
+                      </div>
+                    </>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         )}
-
-        {isOpenMobile && (
-          <div className="mobile-menu-drawer">
-            <div className="mobile-menu">
-
-              {/* LOGO */}
-              <Link to="/" className="mobile-logo" onClick={handleLinkClick}>
-                <img src={Logo} alt="logo" />
-              </Link>
-
-              {/* ===== INDUSTRIES (CÓ LV1 CON) ===== */}
-              <div
-                className="mobile-simple-item"
-                onClick={() =>
-                  setMobileActiveMenu(
-                    mobileActiveMenu === "Industries" ? null : "Industries"
-                  )
-                }
-              >
-                Lĩnh vực
-              </div>
-
-              {mobileActiveMenu === "Industries" && menuData["Industries"] && (
-                <div className="mobile-accordion-content">
-                  {menuData["Industries"].tabs?.map((tab, i) => (
-                    <Link
-                      key={i}
-                      to={tab.path || tab.link || "/industries"}
-                      className="mobile-sub-item"
-                      onClick={handleLinkClick}
-                    >
-                      {tab.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              {/* ===== LEVEL 1 ONLY ===== */}
-              <Link to="/product" onClick={handleLinkClick} className="mobile-simple-item">
-                Sản phẩm
-              </Link>
-
-              <Link to="/solution" onClick={handleLinkClick} className="mobile-simple-item">
-                Giải pháp
-              </Link>
-
-              <a
-                href="https://uavtrainningcenter.vn/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mobile-simple-item"
-              >
-                Learning Center
-              </a>
-
-              <Link to="/events" onClick={handleLinkClick} className="mobile-simple-item">
-                Events
-              </Link>
-
-              <Link to="/contact" onClick={handleLinkClick} className="mobile-contact-btn">
-                Contact
-              </Link>
-
-              {/* ===== LANGUAGE ===== */}
-              <div className="mobile-lang-row">
-                <button
-                  onClick={() => {
-                    setLang("vi");
-                    setLanguage("VI");
-                  }}
-                >
-                  VI
-                </button>
-
-                <button
-                  onClick={() => {
-                    setLang("en");
-                    setLanguage("EN");
-                  }}
-                >
-                  EN
-                </button>
-              </div>
-
-            </div>
-          </div>
-        )}
-
-
-
-
       </nav>
     </>
   );

@@ -65,3 +65,36 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+/* Thêm vào cuối file addIndustries.css */
+
+.form-row {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.footer-section {
+  background: #fcfcfc;
+  padding: 15px;
+  border: 1px dashed #d0d0d0;
+  border-radius: 6px;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.form-label svg {
+  margin-right: 5px;
+  color: #1976d2;
+}
+
+/* Responsive cho màn hình nhỏ */
+@media (max-width: 768px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}

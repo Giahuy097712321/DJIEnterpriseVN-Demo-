@@ -19,22 +19,34 @@ const Industries = () => {
   const [industries, setIndustries] = useState([]);
 
   useEffect(() => {
+    let isMounted = true;
     const controller = new AbortController();
 
     const fetchData = async () => {
-      const res = await fetch(`${API_URL}/api/industries`, {
-        signal: controller.signal,
-      });
+      try {
+        const res = await fetch(`${API_URL}/api/industries`, {
+          signal: controller.signal,
+        });
 
-      const result = await res.json();
+        const result = await res.json();
 
-      // 
-      setIndustries(result.data || []);
+        // 
+        if (isMounted) {
+          setIndustries(result.data || []);
+        }
+      } catch (error) {
+        if (isMounted && error.name !== 'AbortError') {
+          console.error("Lỗi tải dữ liệu industries:", error);
+        }
+      }
     };
 
     fetchData();
 
-    return () => controller.abort();
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, []);
 
   return (
