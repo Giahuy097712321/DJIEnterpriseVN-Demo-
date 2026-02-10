@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import "./banner-edit-modal.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL
 
 const BannerEditModal = ({ open, onClose, banner, onUpdated }) => {
   const [formData, setFormData] = useState(null);
