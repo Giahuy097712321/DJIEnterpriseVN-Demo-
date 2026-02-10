@@ -98,3 +98,193 @@
     gap: 0;
   }
 }
+/* --- THÊM PHẦN STYLE CHO CUSTOM SELECT --- */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Kế thừa style của .form-input nhưng thêm flex để căn chỉnh icon */
+.custom-select-trigger {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  height: 42px; /* Đồng bộ chiều cao với các input khác */
+  padding: 0 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.custom-select-trigger:hover {
+  border-color: #1976d2;
+}
+
+/* Danh sách xổ xuống */
+.custom-select-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+  margin-top: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  animation: fadeIn 0.1s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ô tìm kiếm bên trong dropdown */
+.custom-select-search {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+  z-index: 10;
+}
+
+.custom-select-search input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #1976d2;
+  border-radius: 4px;
+  outline: none;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* Từng dòng option */
+.custom-option {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.1s;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #f9f9f9;
+}
+
+.custom-option:hover {
+  background-color: #e3f2fd; /* Màu xanh nhạt khi hover */
+  color: #1976d2;
+}
+
+.custom-option.selected {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.arrow-down {
+  font-size: 12px;
+  color: #666;
+}
+/* =====================================================
+   DARK MODE - ADD INDUSTRIES
+   ===================================================== */
+
+/* Container chính */
+body.dark .add-industries-container {
+  background-color: #111827;
+  border-color: #2d3748;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  color: #e5e7eb;
+}
+
+/* Tiêu đề & Label */
+body.dark .page-title {
+  color: #60a5fa;
+  border-bottom-color: #374151;
+}
+
+body.dark .form-label {
+  color: #cbd5e1;
+}
+
+body.dark .form-label svg {
+  color: #60a5fa;
+}
+
+/* Input Fields & Textarea */
+body.dark .form-input,
+body.dark .custom-select-trigger {
+  background-color: #1f2937;
+  border: 1px solid #374151;
+  color: #e5e7eb;
+}
+
+body.dark .form-input::placeholder {
+  color: #9ca3af;
+}
+
+body.dark .form-input:focus,
+body.dark .custom-select-trigger:hover {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96,165,250,0.25);
+}
+
+body.dark .form-input.slug {
+  background-color: #111827; /* Darker for readonly/slug feel */
+  color: #9ca3af;
+}
+
+/* Footer Section (Khu vực footer link) */
+body.dark .footer-section {
+  background-color: #1f2937;
+  border-color: #374151;
+}
+
+/* Custom Select Dropdown */
+body.dark .custom-select-options {
+  background-color: #1f2937;
+  border-color: #374151;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+body.dark .custom-select-search {
+  background-color: #1f2937;
+  border-bottom-color: #374151;
+}
+
+body.dark .custom-select-search input {
+  background-color: #111827;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark .custom-option {
+  color: #e5e7eb;
+  border-bottom-color: #374151;
+}
+
+body.dark .custom-option:hover,
+body.dark .custom-option.selected {
+  background-color: rgba(96, 165, 250, 0.15); /* Màu xanh nhạt trên nền tối */
+  color: #60a5fa;
+}
+
+body.dark .arrow-down {
+  color: #9ca3af;
+}
+
+/* Button */
+body.dark .btn-submit {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #fff;
+}
+
+body.dark .btn-submit:hover {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  box-shadow: 0 6px 16px rgba(59,130,246,0.4);
+}

@@ -15,29 +15,29 @@ const Navigation = () => {
   const [activeSubTab, setActiveSubTab] = useState(0);
   const [langOpen, setLangOpen] = useState(false);
   const [language, setLanguage] = useState("VI");
-  const [mobileActiveMenu, setMobileActiveMenu] = useState(null);
 
   const { lang, setLang } = useLanguage();
   const t = navigationText[lang] || { menu: {}, common: {} };
   const navigate = useNavigate();
 
   useEffect(() => {
-    const controller = new AbortController();
     const fetchNavigationData = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/navigation`, { signal: controller.signal });
+        const response = await fetch(`${API_URL}/api/navigation`);
         const result = await response.json();
-        if (result.success && result.data) setMenuData(result.data);
+        if (result.success && result.data) {
+          setMenuData(result.data);
+        }
       } catch (error) {
-        if (error.name === "AbortError") return;
         console.error("Lỗi khi tải dữ liệu navigation:", error);
       }
     };
     fetchNavigationData();
-    return () => controller.abort();
   }, []);
 
-  useEffect(() => { setActiveSubTab(0); }, [hoveredMenu]);
+  useEffect(() => {
+    setActiveSubTab(0);
+  }, [hoveredMenu]);
 
   const handleLinkClick = () => {
     setHoveredMenu(null);
@@ -87,7 +87,7 @@ const Navigation = () => {
               <div className="mm-sidebar-layout">
                 <div className="mm-sidebar">
                   {menuData[hoveredMenu].tabs.map((tab, idx) => (
-                    <div key={idx} onMouseEnter={() => setActiveSubTab(idx)} className={`mm-tab-item ${activeSubTab === idx ? "active" : ""}`}>
+                    <div key={tab.id || idx} onMouseEnter={() => setActiveSubTab(idx)} className={`mm-tab-item ${activeSubTab === idx ? "active" : ""}`}>
                       {tab.name}
                     </div>
                   ))}
@@ -103,8 +103,12 @@ const Navigation = () => {
                             <ul className="mm-list">
                               {col.items?.map((subItem, sIdx) => (
                                 <li key={sIdx}>
-                                  <Link to={subItem.path || "#"} className="mm-list-link" onClick={handleLinkClick}>
-                                    {subItem.label || subItem.name || subItem}
+                                  <Link 
+                                    to={subItem.slug ? `/industries/${subItem.slug.replace(/^\//, '')}` : (subItem.path || "#")} 
+                                    className="mm-list-link" 
+                                    onClick={handleLinkClick}
+                                  >
+                                    {subItem.label || subItem.name}
                                   </Link>
                                 </li>
                               ))}
@@ -113,20 +117,26 @@ const Navigation = () => {
                         ))}
                       </div>
 
-                      {/* --- FIX NÚT XEM THÊM --- */}
+                      {/* --- NÚT XEM THÊM (FOOTER LINK) --- */}
                       <div className="mm-footer-link-wrapper">
                         {(() => {
                           const tab = menuData[hoveredMenu].tabs[activeSubTab];
                           
-                          // Ưu tiên 1: Tạo link từ slug (phải có slug mới chạy được Route /industries/:slug)
-                          // Ưu tiên 2: Dùng footerLink nếu slug trống
-                          const finalPath = 
-                            (tab.slug ? `/industries/${tab.slug.replace(/^\/+/, '')}` : null) ||
-                            (typeof tab.footerLink === 'string' ? tab.footerLink : tab.footerLink?.path) || 
-                            "#";
+                          // LOGIC FIX: Ép buộc lấy slug giống trang chủ
+                          const finalPath = tab.slug 
+                            ? `/industries/${tab.slug.replace(/^\//, '')}` 
+                            : (typeof tab.footerLink === 'string' ? tab.footerLink : (tab.footerLink?.path || "#"));
 
                           return (
-                            <Link to={finalPath} className="mm-footer-link" onClick={handleLinkClick}>
+                            <Link 
+                              to={finalPath} 
+                              className="mm-footer-link" 
+                              onClick={(e) => {
+                                // Nếu link là #, ngăn chặn hành vi mặc định để không nhảy trang
+                                if (finalPath === "#") e.preventDefault();
+                                handleLinkClick();
+                              }}
+                            >
                               {lang === "vi" ? `Tìm hiểu thêm về các giải pháp ${tab.name} >` : `Learn more about ${tab.name} solutions >`}
                             </Link>
                           );

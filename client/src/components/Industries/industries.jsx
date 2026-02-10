@@ -62,7 +62,11 @@ const Industries = () => {
                 description: item.description || "",
               };
 
-            const linkPath = `/industries/${item.slug}`;
+            const linkPath = item.slug
+              ? `/industries/${item.slug.replace(/^\//, "")}`
+              : typeof item.footerLink === "string"
+              ? item.footerLink
+              : item.footerLink?.path || "#";
 
             return (
               <Link key={item.id} to={linkPath} className="industry-card">

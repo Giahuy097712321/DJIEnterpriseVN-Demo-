@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
-import { FaEdit, FaTrash, FaPlus, FaSyncAlt, FaSearch, FaChevronDown } from "react-icons/fa";
+import { FaEdit, FaTrash, FaSyncAlt, FaChevronDown, FaInfoCircle } from "react-icons/fa";
 import "./ListIndustries.css";
 
 const API_URL = "http://localhost:5000";
@@ -23,13 +23,12 @@ const toSlug = (str) => {
   return str;
 };
 
-// --- COMPONENT: SELECT CHA CÓ TÌM KIẾM (XỊN XÒ) ---
+// --- COMPONENT: SELECT CHA CÓ TÌM KIẾM ---
 const ParentSelector = ({ options, value, onChange, disabledId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const wrapperRef = useRef(null);
 
-  // Đóng dropdown khi click ra ngoài
   useEffect(() => {
     function handleClickOutside(event) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -40,28 +39,23 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [wrapperRef]);
 
-  // Lọc options theo từ khóa tìm kiếm
   const filteredOptions = options.filter(opt => 
     opt.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Tìm tên của item đang chọn để hiển thị
   const selectedLabel = options.find(opt => opt.id == value)?.name || "-- Là mục gốc (Level 1) --";
 
   return (
     <div className="custom-select-container" ref={wrapperRef}>
-      {/* Nút bấm mở dropdown */}
       <div className="custom-select-trigger" onClick={() => setIsOpen(!isOpen)}>
         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {selectedLabel.replace(/--/g, '')} {/* Xóa dấu gạch khi hiển thị ở ô chọn */}
+            {selectedLabel.replace(/--/g, '')}
         </span>
         <FaChevronDown className="arrow-down" />
       </div>
 
-      {/* Danh sách xổ xuống */}
       {isOpen && (
         <div className="custom-select-options">
-          {/* Ô tìm kiếm */}
           <div className="custom-select-search">
             <input 
                 autoFocus
@@ -71,16 +65,12 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
                 onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-
-          {/* Option Mặc định (Root) */}
           <div 
             className={`custom-option ${value === "" ? "selected" : ""}`}
             onClick={() => { onChange(""); setIsOpen(false); }}
           >
             -- Là mục gốc (Level 1) --
           </div>
-
-          {/* Các Option từ dữ liệu */}
           {filteredOptions.length > 0 ? filteredOptions.map(opt => {
              const isDisabled = opt.id === disabledId;
              return (
@@ -93,11 +83,10 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
                             setIsOpen(false);
                         }
                     }}
-                    style={{ paddingLeft: `${(opt.level * 20) + 12}px` }} // Thụt đầu dòng bằng padding
+                    style={{ paddingLeft: `${(opt.level * 20) + 12}px` }}
                 >
-                    {/* Hiển thị icon folder cho đẹp */}
                     {opt.level > 0 && <span style={{color: '#ccc', marginRight: 5}}>└─</span>}
-                    {opt.name.replace(/-- /g, '')} {/* Xóa dấu gạch trong data gốc */}
+                    {opt.name.replace(/-- /g, '')}
                 </div>
              );
           }) : (
@@ -109,7 +98,7 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
   );
 };
 
-// --- COMPONENT ĐỆ QUY: INDUSTRY NODE (Giữ nguyên) ---
+// --- COMPONENT ĐỆ QUY: INDUSTRY NODE ---
 const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   const [isOpen, setIsOpen] = useState(level === 0);
   const children = node.content || node.items || node.children || [];
@@ -179,15 +168,6 @@ export default function ListIndustries() {
 
   useEffect(() => { fetchData(); }, []);
 
-  const handleNameChange = (e) => {
-    const newName = e.target.value;
-    if (!isEditing || formData.slug === "") {
-        setFormData(prev => ({ ...prev, name: newName, slug: toSlug(newName) }));
-    } else {
-        setFormData(prev => ({ ...prev, name: newName }));
-    }
-  };
-
   const handleReset = () => {
     setIsEditing(false);
     setFormData({ id: "", name: "", slug: "", parentId: "", description: "", image: "", heroImage: "", footerLabel: "", footerLink: "" });
@@ -206,25 +186,23 @@ export default function ListIndustries() {
       footerLabel: item.footerLabel || "",
       footerLink: typeof item.footerLink === 'string' ? item.footerLink : item.footerLink?.path || ""
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' }); // Tự động cuộn lên Form sửa
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const finalSlug = formData.slug || toSlug(formData.name);
-    const payload = { ...formData, slug: finalSlug };
-    const url = isEditing 
-        ? `${API_URL}/api/industries/update/${formData.id}`
-        : `${API_URL}/api/industries/create`;
+    // Luôn sử dụng API Update
+    const url = `${API_URL}/api/industries/update/${formData.id}`;
     
     try {
         const res = await fetch(url, {
-            method: isEditing ? "PUT" : "POST",
+            method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(formData)
         });
         const result = await res.json();
         if (result.success) {
-            toast.success(isEditing ? "Cập nhật thành công!" : "Tạo mới thành công!");
+            toast.success("Cập nhật thành công!");
             handleReset(); 
             fetchData();   
         } else {
@@ -240,15 +218,17 @@ export default function ListIndustries() {
     try {
         const res = await fetch(`${API_URL}/api/industries/delete/${id}`, { method: "DELETE" });
         const result = await res.json();
-        if(result.success) { toast.success("Đã xóa!"); fetchData(); }
+        if(result.success) { 
+          toast.success("Đã xóa!"); 
+          if(formData.id === id) handleReset();
+          fetchData(); 
+        }
         else { toast.error(result.message || "Xóa thất bại"); }
     } catch (err) { toast.error("Lỗi xóa dữ liệu"); }
   };
 
-  // Helper Flatten Select (Cập nhật để lưu level)
   const flattenForSelect = (nodes, level = 0, result = []) => {
     nodes.forEach(node => {
-        // Lưu cả level vào đây để component Select dùng
         result.push({ id: node.id, name: node.name || node.title, level: level });
         const children = node.content || node.items || node.children || [];
         if (children.length > 0) flattenForSelect(children, level + 1, result);
@@ -259,72 +239,79 @@ export default function ListIndustries() {
 
   return (
     <div className="ind-container">
-      {/* FORM */}
-      <div className="ind-panel-form">
-        <div className="form-title">
-            {isEditing ? `Sửa #${formData.id}` : "Thêm Lĩnh Vực Mới"}
-            {isEditing && <button className="btn-secondary" onClick={handleReset}>Hủy</button>}
+      {/* FORM CHỈ HIỂN THỊ KHI ĐANG SỬA */}
+      {isEditing ? (
+        <div className="ind-panel-form">
+          <div className="form-title">
+              Chỉnh Sửa Lĩnh Vực: {formData.name}
+              <button className="btn-secondary" onClick={handleReset} style={{float: 'right'}}>Hủy</button>
+          </div>
+          
+          <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                  <label className="form-label">Tên lĩnh vực</label>
+                  <input 
+                      className="form-control" 
+                      required
+                      value={formData.name}
+                      onChange={e => setFormData({...formData, name: e.target.value})}
+                  />
+              </div>
+
+              <div className="form-group">
+                  <label className="form-label">
+                      Đường dẫn (Slug)
+                      <span 
+                          style={{fontSize:11, color:'#0050b8', marginLeft: 8, cursor:'pointer'}}
+                          onClick={() => setFormData({...formData, slug: toSlug(formData.name)})}
+                          title="Tạo lại slug từ tên"
+                      >
+                          <FaSyncAlt style={{verticalAlign:'middle'}}/> Làm mới
+                      </span>
+                  </label>
+                  <input 
+                      className="form-control" 
+                      value={formData.slug}
+                      onChange={e => setFormData({...formData, slug: e.target.value})}
+                  />
+              </div>
+
+              <div className="form-group">
+                  <label className="form-label">Thuộc mục cha</label>
+                  <ParentSelector 
+                      options={selectOptions}
+                      value={formData.parentId}
+                      onChange={(val) => setFormData({...formData, parentId: val})}
+                      disabledId={formData.id} 
+                  />
+              </div>
+
+              <div className="form-group">
+                  <label className="form-label">Mô tả</label>
+                  <textarea className="form-control" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+              </div>
+              <div className="form-group">
+                  <label className="form-label">Link Ảnh Thumbnail</label>
+                  <input className="form-control" value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} />
+              </div>
+              <div className="form-group">
+                  <label className="form-label">Link Ảnh Bìa (Hero)</label>
+                  <input className="form-control" value={formData.heroImage} onChange={e => setFormData({...formData, heroImage: e.target.value})} />
+              </div>
+
+              <button type="submit" className="btn-primary">
+                  Cập Nhật Thay Đổi
+              </button>
+          </form>
         </div>
-        
-        <form onSubmit={handleSubmit}>
-            <div className="form-group">
-                <label className="form-label">Tên lĩnh vực <span style={{color:'red'}}>*</span></label>
-                <input 
-                    className="form-control" 
-                    required
-                    value={formData.name}
-                    onChange={handleNameChange}
-                    placeholder="Ví dụ: Nông Nghiệp"
-                />
-            </div>
-
-            <div className="form-group">
-                <label className="form-label">
-                    Đường dẫn (Slug)
-                    <span 
-                        style={{fontSize:11, color:'#0050b8', marginLeft: 8, cursor:'pointer'}}
-                        onClick={() => setFormData({...formData, slug: toSlug(formData.name)})}
-                        title="Tạo lại slug từ tên"
-                    >
-                        <FaSyncAlt style={{verticalAlign:'middle'}}/> Auto
-                    </span>
-                </label>
-                <input 
-                    className="form-control" 
-                    value={formData.slug}
-                    onChange={e => setFormData({...formData, slug: e.target.value})}
-                />
-            </div>
-
-            {/* --- THAY THẾ SELECT CŨ BẰNG PARENT SELECTOR MỚI --- */}
-            <div className="form-group">
-                <label className="form-label">Thuộc mục cha</label>
-                <ParentSelector 
-                    options={selectOptions}
-                    value={formData.parentId}
-                    onChange={(val) => setFormData({...formData, parentId: val})}
-                    disabledId={isEditing ? formData.id : null} // Không cho chọn chính nó
-                />
-            </div>
-
-            <div className="form-group">
-                <label className="form-label">Mô tả</label>
-                <textarea className="form-control" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
-            </div>
-            <div className="form-group">
-                <label className="form-label">Link Ảnh Thumbnail</label>
-                <input className="form-control" value={formData.image} onChange={e => setFormData({...formData, image: e.target.value})} />
-            </div>
-            <div className="form-group">
-                <label className="form-label">Link Ảnh Bìa (Hero)</label>
-                <input className="form-control" value={formData.heroImage} onChange={e => setFormData({...formData, heroImage: e.target.value})} />
-            </div>
-
-            <button type="submit" className="btn-primary">
-                {isEditing ? "Lưu Thay Đổi" : <><FaPlus style={{ marginRight: "5px", marginBottom: "-2px" }} /> Tạo Mới</>}
-            </button>
-        </form>
-      </div>
+      ) : (
+        <div className="ind-panel-form" style={{ textAlign: 'center', background: 'transparent', boxShadow: 'none' }}>
+            <FaInfoCircle size={30} color="#adb5bd" style={{marginBottom: 10}} />
+            <p style={{ color: '#888', fontSize: '14px' }}>
+                Chọn biểu tượng <FaEdit size={12}/> bên cạnh lĩnh vực <br/> trong danh sách để bắt đầu chỉnh sửa.
+            </p>
+        </div>
+      )}
 
       {/* LIST */}
       <div className="ind-panel-list">
