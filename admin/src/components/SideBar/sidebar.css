@@ -98,5 +98,44 @@
 }
 
 
-/* =========================
-    DARK MODE SIDEBAR
+
+.sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+}
+
+.menu-btn {
+  color: #6d6b6b;
+}
+
+.menu-btn:hover {
+  background: #efefef;
+}
+
+/* ===== DARK MODE ===== */
+body.dark .sidebar {
+  background: #1f2937;
+  border-right: none;
+}
+
+body.dark .menu-btn {
+  color: #cbd5e1;
+}
+
+body.dark .menu-btn:hover {
+  background: #2d3748;
+  color: #fff;
+}
+
+body.dark .menu-btn.active {
+  background: #1976d2;
+  color: #fff;
+}
+
+body.dark .submenu li a {
+  color: #94a3b8;
+}
+
+body.dark .submenu li a:hover {
+  color: #fff;
+}

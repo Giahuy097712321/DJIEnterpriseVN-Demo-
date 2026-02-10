@@ -22,5 +22,18 @@ html, body {
 }
 
 
-/* =========================
-    DARK MODE - LAYOUT
+
+body.dark {
+  background: #0f172a; /* nền toàn app */
+}
+
+/* content phải */
+body.dark .content {
+  background: #0f172a;
+  color: #e5e7eb;
+}
+
+/* mượt khi toggle */
+.content {
+  transition: background 0.25s ease, color 0.25s ease;
+}
