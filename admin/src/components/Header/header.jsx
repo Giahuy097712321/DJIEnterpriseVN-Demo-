@@ -12,15 +12,36 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { RiAdminFill } from "react-icons/ri";
 import Logo from "../../assets/logo.png"
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { IoIosPartlySunny } from "react-icons/io";
+import { BsFillCloudMoonFill } from "react-icons/bs";
+
+
+
 import "./header.css";
 
 const Header = () => {
   const [anchorUser, setAnchorUser] = useState(null);
   const [anchorNotify, setAnchorNotify] = useState(null);
+  const [darkMode, setDarkMode] = useState(false);
+  const toggleTheme = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+
+    document.body.classList.toggle("dark", next);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token"); // hoặc clear auth
+    window.location.href = "/login";  // redirect
+  };
 
   return (
-    <AppBar position="fixed" className="admin-header" elevation={0}>
+    <AppBar
+      position="fixed"
+      className={`admin-header ${darkMode ? "dark" : ""}`}
+      elevation={0}
+    >
       <Toolbar className="admin-header__toolbar">
 
         {/* LEFT */}
@@ -34,6 +55,12 @@ const Header = () => {
 
         {/* RIGHT */}
         <div className="admin-header__right">
+          {/* THEME TOGGLE */}
+          <IconButton disableRipple onClick={toggleTheme}>
+            {darkMode ? <IoIosPartlySunny size="30" /> : <BsFillCloudMoonFill size="30"  />}
+          </IconButton>
+
+
           {/* NOTIFICATION */}
           <IconButton disableRipple onClick={(e) => setAnchorUser(e.currentTarget)}>
             <Avatar className="admin-header__avatar">
@@ -73,10 +100,11 @@ const Header = () => {
           anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
           transformOrigin={{ vertical: "top", horizontal: "left" }}
         >
-          <MenuItem>
+          <MenuItem onClick={handleLogout}>
             <LogoutIcon fontSize="small" style={{ marginRight: 8 }} />
             Đăng xuất
           </MenuItem>
+
         </Menu>
 
       </Toolbar>

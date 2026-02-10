@@ -124,7 +124,7 @@
 }
 
 .banner-list tbody tr:nth-child(odd) {
-  background-color: #e8e8e8;
+  background-color: #f1f0f0;
 }
 
 /* hover cho đã mắt hơn */
@@ -132,3 +132,100 @@
   background-color: #e6f4ff;
   transition: 0.15s;
 }
+
+
+/* -------------- */
+/* =============================================================================================================================================
+    DARK MODE - BANNER LIST
+========================= */
+
+/* container */
+body.dark .banner-list {
+  background: #111827;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color: #e5e7eb;
+}
+
+/* header */
+body.dark .banner-header {
+  border-bottom: 1px solid #2d3748;
+}
+
+body.dark .banner-list h3 {
+  color: #60a5fa;
+}
+
+/* table */
+body.dark .banner-list table {
+  color: #e5e7eb;
+}
+
+/* th */
+body.dark .banner-list th {
+  background: #1f2937;
+  color: #cbd5e1;
+}
+
+/* td */
+body.dark .banner-list td {
+  border-bottom: 1px solid #2d3748;
+}
+
+/* zebra rows */
+body.dark .banner-list tbody tr:nth-child(even) {
+  background: #111827;
+}
+
+body.dark .banner-list tbody tr:nth-child(odd) {
+  background: #1f2937;
+}
+
+/* hover */
+body.dark .banner-list tbody tr:hover {
+  background: #2d3748;
+}
+
+/* link */
+body.dark .link-cell {
+  color: #cbd5e1;
+}
+
+/* thumbnail border */
+body.dark .thumb {
+  border: 1px solid #374151;
+}
+
+/* status */
+body.dark .status.on {
+  background: #064e3b;
+  color: #34d399;
+}
+
+body.dark .status.off {
+  background: #450a0a;
+  color: #f87171;
+}
+
+/* action btn */
+body.dark .btn-edit {
+  color: #60a5fa;
+}
+
+body.dark .btn-delete {
+  color: #f87171;
+}
+
+/* alert */
+body.dark .alert.success {
+  background: #052e16;
+  color: #4ade80;
+  border: 1px solid #14532d;
+}
+
+body.dark .alert.error {
+  background: #3f0d12;
+  color: #f87171;
+  border: 1px solid #7f1d1d;
+}
+
+

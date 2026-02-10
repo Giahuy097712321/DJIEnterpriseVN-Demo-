@@ -181,3 +181,95 @@
   transform: none;
   box-shadow: none;
 }
+
+/* =========================
+   🌙 DARK MODE - BANNER FORM
+========================= */
+
+/* wrapper */
+body.dark .banner-form {
+  background: #111827;
+  border: 1px solid #2d3748;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  color: #e5e7eb;
+}
+
+/* title */
+body.dark .banner-form h3 {
+  color: #60a5fa;
+}
+
+/* label */
+body.dark .form-group label {
+  color: #cbd5e1;
+}
+
+/* input */
+body.dark .form-group input[type="text"],
+body.dark .form-group input[type="number"] {
+  background: #1f2937;
+  color: #e5e7eb;
+  border: 1px solid #374151;
+}
+
+/* placeholder */
+body.dark .form-group input::placeholder {
+  color: #9ca3af;
+}
+
+/* focus */
+body.dark .form-group input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96,165,250,0.25);
+}
+
+/* radio */
+body.dark .radio-group input[type="radio"] {
+  background: #1f2937;
+  border-color: #4b5563;
+}
+
+body.dark .radio-group input[type="radio"]:checked {
+  border-color: #60a5fa;
+}
+
+body.dark .radio-group input[type="radio"]:checked::after {
+  background: #60a5fa;
+}
+
+/* checkbox */
+body.dark .checkbox-inline {
+  color: #cbd5e1;
+}
+
+body.dark input[type="checkbox"] {
+  accent-color: #60a5fa;
+}
+
+/* upload box */
+body.dark .image-upload-box {
+  background: #1f2937;
+  border: 2px dashed #374151;
+  color: #9ca3af;
+}
+
+body.dark .image-upload-box:hover {
+  border-color: #60a5fa;
+  background: rgba(96,165,250,0.08);
+  color: #60a5fa;
+}
+
+/* preview */
+body.dark .preview-img {
+  border: 1px solid #374151;
+}
+
+/* button primary */
+body.dark .btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+}
+
+body.dark .btn-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  box-shadow: 0 6px 16px rgba(59,130,246,0.4);
+}
