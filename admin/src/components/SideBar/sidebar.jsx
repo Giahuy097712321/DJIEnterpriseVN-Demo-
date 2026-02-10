@@ -5,10 +5,14 @@ import { IoNewspaper } from "react-icons/io5";
 import { GiArchiveResearch } from "react-icons/gi";
 import { MdAdminPanelSettings } from "react-icons/md";
 import { BsCalendar2EventFill } from "react-icons/bs";
-import { MdOutlineEditNote } from "react-icons/md";
 import { PiFlagBannerFill } from "react-icons/pi";
 import { FiLogOut } from "react-icons/fi";
-
+import { FaUserShield } from "react-icons/fa";
+import { BsDatabaseFillLock } from "react-icons/bs";
+import { IoTextSharp } from "react-icons/io5";
+import { MdEco } from "react-icons/md";
+import { FaPhone } from "react-icons/fa6";
+import { GrServices } from "react-icons/gr";
 
 import "./sidebar.css";
 
@@ -161,15 +165,65 @@ const Sidebar = () => {
           {activeTab === 8 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách sự kiện</Link></li></ul>)}
         </li>
 
-        {/* FOOTER */}
+        {/* CHÍNH SÁCH */}
         <li>
           <div className={`menu-btn ${activeTab === 9 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(9)}>
-            <MdOutlineEditNote className="icon" />
-            <span>Quản Lý Footer</span>
+            <FaUserShield className="icon" />
+            <span>Quản Lý Chính Sách</span>
             <FaAngleRight className={`arrow ${activeTab === 9 && openSub ? "rotate" : ""}`} />
           </div>
-          {activeTab === 9 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách footer</Link></li></ul>)}
+          {activeTab === 9 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
         </li>
+
+        {/* BẢO MẬT DỮ LIỆU */}
+        <li>
+          <div className={`menu-btn ${activeTab === 10 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(10)}>
+            <BsDatabaseFillLock className="icon" />
+            <span>Quản Lý Bảo Mật DL</span>
+            <FaAngleRight className={`arrow ${activeTab === 10 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 10 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
+        </li>
+
+        {/* HỆ SINH THÁI */}
+        <li>
+          <div className={`menu-btn ${activeTab === 11 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(11)}>
+            <MdEco className="icon" />
+            <span>Quản Lý Hệ Sinh Thái</span>
+            <FaAngleRight className={`arrow ${activeTab === 1 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 11 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
+        </li>
+
+        {/* Liên Hệ */}
+        <li>
+          <div className={`menu-btn ${activeTab === 12 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(12)}>
+            <FaPhone className="icon" />
+            <span>Liên hệ</span>
+            <FaAngleRight className={`arrow ${activeTab === 12 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 12 && openSub && (<ul className="submenu"><li><Link to="/">Các liên hệ</Link></li></ul>)}
+        </li>
+
+        <li>
+          <div className={`menu-btn ${activeTab === 13 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(13)}>
+            <GrServices className="icon" />
+            <span>Yêu Cầu Dịch Vụ</span>
+            <FaAngleRight className={`arrow ${activeTab === 13 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 13 && openSub && (<ul className="submenu"><li><Link to="/">Các dịch vụ</Link></li></ul>)}
+        </li>
+        
+        {/* FOOTER */}
+        <li>
+          <div className={`menu-btn ${activeTab === 14 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(14)}>
+            <IoTextSharp className="icon" />
+            <span>Quản Lý Footer</span>
+            <FaAngleRight className={`arrow ${activeTab === 14 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 14 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách footer</Link></li></ul>)}
+        </li>
+
 
         <li className="logout-btn">
           <div className="menu-btn logout-btn" onClick={handleLogout}>
