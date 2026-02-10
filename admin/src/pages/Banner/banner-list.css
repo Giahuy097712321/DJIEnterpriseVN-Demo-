@@ -124,7 +124,7 @@
 }
 
 .banner-list tbody tr:nth-child(odd) {
-  background-color: #e8e8e8;
+  background-color: #f1f0f0;
 }
 
 /* hover cho đã mắt hơn */
@@ -132,3 +132,8 @@
   background-color: #e6f4ff;
   transition: 0.15s;
 }
+
+
+/* -------------- */
+/* =============================================================================================================================================
+    DARK MODE - BANNER LIST

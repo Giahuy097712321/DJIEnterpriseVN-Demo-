@@ -7,12 +7,21 @@ import { MdAdminPanelSettings } from "react-icons/md";
 import { BsCalendar2EventFill } from "react-icons/bs";
 import { MdOutlineEditNote } from "react-icons/md";
 import { PiFlagBannerFill } from "react-icons/pi";
+import { FiLogOut } from "react-icons/fi";
+
 
 import "./sidebar.css";
 
 const Sidebar = () => {
   const [activeTab, setActiveTab] = useState(null);
   const [openSub, setOpenSub] = useState(false);
+
+  //ĐĂNG XUẤT 
+  const handleLogout = () => {
+    localStorage.removeItem("token"); // hoặc clear auth
+    window.location.href = "/login";  // redirect
+  };
+
 
   const toggleSubmenu = (index) => {
     if (activeTab === index) {
@@ -42,7 +51,7 @@ const Sidebar = () => {
             className={`menu-btn ${activeTab === 1 && openSub ? "active" : ""}`}
             onClick={() => toggleSubmenu(1)}
           >
-            <PiFlagBannerFill  className="icon" />
+            <PiFlagBannerFill className="icon" />
             <span>Quản Lý Banner</span>
             <FaAngleRight className={`arrow ${activeTab === 1 && openSub ? "rotate" : ""}`} />
           </div>
@@ -91,12 +100,12 @@ const Sidebar = () => {
           {activeTab === 3 && openSub && (
             <ul className="submenu">
               {/* SỬA DÒNG NÀY: Từ to="/" thành to="/industries/list" */}
-              <li><Link to="/industries/list">Danh sách lĩnh vực</Link></li> 
+              <li><Link to="/industries/list">Danh sách lĩnh vực</Link></li>
               <li><Link to="/industries/add">Thêm lĩnh vực</Link></li>
             </ul>
           )}
         </li>
-        
+
         {/* QUẢN LÝ NGHIÊN CỨU */}
         <li>
           <div className={`menu-btn ${activeTab === 4 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(4)}>
@@ -124,7 +133,7 @@ const Sidebar = () => {
 
         {/* KHÁM PHÁ */}
         <li>
-           <div className={`menu-btn ${activeTab === 6 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(6)}>
+          <div className={`menu-btn ${activeTab === 6 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(6)}>
             <FaWpexplorer className="icon" />
             <span>Quản Lý Khám Phá</span>
             <FaAngleRight className={`arrow ${activeTab === 6 && openSub ? "rotate" : ""}`} />
@@ -155,14 +164,24 @@ const Sidebar = () => {
         {/* FOOTER */}
         <li>
           <div className={`menu-btn ${activeTab === 9 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(9)}>
-            <MdOutlineEditNote  className="icon" />
+            <MdOutlineEditNote className="icon" />
             <span>Quản Lý Footer</span>
             <FaAngleRight className={`arrow ${activeTab === 9 && openSub ? "rotate" : ""}`} />
           </div>
           {activeTab === 9 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách footer</Link></li></ul>)}
         </li>
 
+        <li className="logout-btn">
+          <div className="menu-btn logout-btn" onClick={handleLogout}>
+            <FiLogOut className="icon" />
+            <span>Đăng Xuất</span>
+          </div>
+        </li>
       </ul>
+
+      {/* LOGOUT */}
+
+
     </div>
   );
 };
