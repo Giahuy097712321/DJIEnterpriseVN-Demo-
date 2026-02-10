@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom"; 
 import { toast } from "react-toastify";
-import { FaEdit, FaTrash, FaSyncAlt, FaChevronDown, FaInfoCircle } from "react-icons/fa";
+import { FaEdit, FaTrash, FaSyncAlt, FaChevronDown, FaInfoCircle, FaFileAlt } from "react-icons/fa";
 import "./ListIndustries.css";
 
 const API_URL = "http://localhost:5000";
 
-// --- HÀM TẠO SLUG ---
 const toSlug = (str) => {
   if (!str) return "";
   str = str.toLowerCase();
@@ -23,7 +23,6 @@ const toSlug = (str) => {
   return str;
 };
 
-// --- COMPONENT: SELECT CHA CÓ TÌM KIẾM ---
 const ParentSelector = ({ options, value, onChange, disabledId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -98,17 +97,20 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
   );
 };
 
-// --- COMPONENT ĐỆ QUY: INDUSTRY NODE ---
+// --- COMPONENT ĐỆ QUY: INDUSTRY NODE (CÓ DEBUG) ---
 const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   const [isOpen, setIsOpen] = useState(level === 0);
   const children = node.content || node.items || node.children || [];
   const hasChildren = children.length > 0;
   const displayName = node.name || node.title || node.label || "Không tên";
   
-  let displayPath = node.slug || "";
-  if (!displayPath && node.footerLink) {
-    displayPath = typeof node.footerLink === "string" ? node.footerLink : node.footerLink.path;
-  }
+  // Kiểm tra Slug
+  const hasSlug = node.slug && node.slug.trim() !== "";
+
+  // [DEBUG]: In ra màn hình để kiểm tra
+  // Nếu level > 0 mà không thấy nút => Slug bị rỗng
+  const debugInfo = `(Lvl:${level} | Slug:${node.slug || "RỖNG"})`;
+
   const nodeClass = level === 0 ? "level-0" : "level-other";
   const expandedClass = isOpen ? "expanded" : "";
 
@@ -120,14 +122,40 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
       >
         <div className="node-left">
           <span className="drag-handle">{level === 0 ? "☰" : "⠿"}</span>
-          <span className="node-name">{displayName}</span>
+          <span className="node-name">
+            {displayName} 
+            {/* Hiển thị thông tin Debug màu đỏ */}
+            <span style={{fontSize: 10, color: 'red', marginLeft: 10}}>{debugInfo}</span>
+          </span>
           {hasChildren && <span className="node-count">({children.length})</span>}
         </div>
         <div className="node-right">
-          {displayPath && <span className="node-slug">{displayPath}</span>}
+          {hasSlug && <span className="node-slug">{node.slug}</span>}
           <div className="ind-actions" onClick={(e) => e.stopPropagation()}> 
-            <button className="btn-sm btn-edit" onClick={() => onEdit(node)} title="Sửa"><FaEdit size={14} /></button>
-            <button className="btn-sm btn-delete" onClick={() => onDelete(node.id)} title="Xóa"><FaTrash size={14} /></button>
+            
+            {/* ĐIỀU KIỆN HIỂN THỊ NÚT: Phải có Slug và Level > 0 */}
+            {level > 0 && hasSlug ? (
+                <Link 
+                    to={`/industries/details/${node.slug}`} 
+                    className="btn-sm" 
+                    style={{
+                        backgroundColor: '#17a2b8', 
+                        color: 'white', 
+                        marginRight: 5, 
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none'
+                    }}
+                    title="Biên tập chi tiết"
+                    onClick={(e) => e.stopPropagation()} 
+                >
+                    <FaFileAlt size={14} />
+                </Link>
+            ) : (
+                // Nếu không đủ điều kiện, hiện một dấu chấm than để biết
+                level > 0 && <span title="Thiếu Slug" style={{marginRight:5, fontSize:10, color:'orange'}}>⚠️ Thiếu Slug</span>
+            )}
+
+            <button className="btn-sm btn-edit" onClick={() => onEdit(node)}><FaEdit size={14} /></button>
+            <button className="btn-sm btn-delete" onClick={() => onDelete(node.id)}><FaTrash size={14} /></button>
           </div>
           <div className={`toggle-icon ${isOpen ? 'expanded' : ''} ${!hasChildren ? 'hidden' : ''}`}>▼</div>
         </div>
@@ -143,7 +171,6 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   );
 };
 
-// --- COMPONENT CHÍNH ---
 export default function ListIndustries() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -173,27 +200,37 @@ export default function ListIndustries() {
     setFormData({ id: "", name: "", slug: "", parentId: "", description: "", image: "", heroImage: "", footerLabel: "", footerLink: "" });
   };
 
-  const handleEditClick = (item) => {
+  const handleEditClick = async (item) => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsEditing(true);
-    setFormData({
-      id: item.id,
-      name: item.name || item.title || item.label,
-      slug: item.slug || "",
-      parentId: item.parentId || "", 
-      description: item.description || "",
-      image: item.image || "",
-      heroImage: item.heroImage || "",
-      footerLabel: item.footerLabel || "",
-      footerLink: typeof item.footerLink === 'string' ? item.footerLink : item.footerLink?.path || ""
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Tự động cuộn lên Form sửa
+    try {
+        const res = await fetch(`${API_URL}/api/industries/${item.id}`);
+        const result = await res.json();
+        if (result.success && result.data) {
+            const detail = result.data;
+            setFormData({
+                id: detail.id,
+                name: detail.name,
+                slug: detail.slug || "",
+                parentId: detail.parentId || "", 
+                description: detail.description || "",
+                image: detail.image || "",
+                heroImage: detail.heroImage || "",
+                footerLabel: detail.footerLabel || "",
+                footerLink: detail.footerLink || ""
+            });
+        } else {
+            toast.error("Không tải được chi tiết nội dung");
+        }
+    } catch (err) {
+        console.error(err);
+        toast.error("Lỗi khi tải thông tin chi tiết");
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Luôn sử dụng API Update
     const url = `${API_URL}/api/industries/update/${formData.id}`;
-    
     try {
         const res = await fetch(url, {
             method: "PUT",
@@ -239,53 +276,30 @@ export default function ListIndustries() {
 
   return (
     <div className="ind-container">
-      {/* FORM CHỈ HIỂN THỊ KHI ĐANG SỬA */}
       {isEditing ? (
         <div className="ind-panel-form">
           <div className="form-title">
               Chỉnh Sửa Lĩnh Vực: {formData.name}
               <button className="btn-secondary" onClick={handleReset} style={{float: 'right'}}>Hủy</button>
           </div>
-          
           <form onSubmit={handleSubmit}>
               <div className="form-group">
                   <label className="form-label">Tên lĩnh vực</label>
-                  <input 
-                      className="form-control" 
-                      required
-                      value={formData.name}
-                      onChange={e => setFormData({...formData, name: e.target.value})}
-                  />
+                  <input className="form-control" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </div>
-
               <div className="form-group">
                   <label className="form-label">
                       Đường dẫn (Slug)
-                      <span 
-                          style={{fontSize:11, color:'#0050b8', marginLeft: 8, cursor:'pointer'}}
-                          onClick={() => setFormData({...formData, slug: toSlug(formData.name)})}
-                          title="Tạo lại slug từ tên"
-                      >
+                      <span style={{fontSize:11, color:'#0050b8', marginLeft: 8, cursor:'pointer'}} onClick={() => setFormData({...formData, slug: toSlug(formData.name)})}>
                           <FaSyncAlt style={{verticalAlign:'middle'}}/> Làm mới
                       </span>
                   </label>
-                  <input 
-                      className="form-control" 
-                      value={formData.slug}
-                      onChange={e => setFormData({...formData, slug: e.target.value})}
-                  />
+                  <input className="form-control" value={formData.slug} onChange={e => setFormData({...formData, slug: e.target.value})} />
               </div>
-
               <div className="form-group">
                   <label className="form-label">Thuộc mục cha</label>
-                  <ParentSelector 
-                      options={selectOptions}
-                      value={formData.parentId}
-                      onChange={(val) => setFormData({...formData, parentId: val})}
-                      disabledId={formData.id} 
-                  />
+                  <ParentSelector options={selectOptions} value={formData.parentId} onChange={(val) => setFormData({...formData, parentId: val})} disabledId={formData.id} />
               </div>
-
               <div className="form-group">
                   <label className="form-label">Mô tả</label>
                   <textarea className="form-control" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
@@ -298,22 +312,15 @@ export default function ListIndustries() {
                   <label className="form-label">Link Ảnh Bìa (Hero)</label>
                   <input className="form-control" value={formData.heroImage} onChange={e => setFormData({...formData, heroImage: e.target.value})} />
               </div>
-
-              <button type="submit" className="btn-primary">
-                  Cập Nhật Thay Đổi
-              </button>
+              <button type="submit" className="btn-primary">Cập Nhật Thay Đổi</button>
           </form>
         </div>
       ) : (
         <div className="ind-panel-form" style={{ textAlign: 'center', background: 'transparent', boxShadow: 'none' }}>
             <FaInfoCircle size={30} color="#adb5bd" style={{marginBottom: 10}} />
-            <p style={{ color: '#888', fontSize: '14px' }}>
-                Chọn biểu tượng <FaEdit size={12}/> bên cạnh lĩnh vực <br/> trong danh sách để bắt đầu chỉnh sửa.
-            </p>
+            <p style={{ color: '#888', fontSize: '14px' }}>Chọn biểu tượng <FaEdit size={12}/> để sửa cơ bản.<br/>Chọn biểu tượng <FaFileAlt size={12}/> để sửa nội dung chi tiết.</p>
         </div>
       )}
-
-      {/* LIST */}
       <div className="ind-panel-list">
         {loading ? <div style={{textAlign:'center', marginTop:50, color:'#888'}}>Đang tải...</div> : 
            (data.length === 0 ? <div style={{textAlign:'center', padding:20}}>Chưa có dữ liệu</div> : 

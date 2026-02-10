@@ -9,7 +9,7 @@ import './banner.css';
 
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL ;
 
 const Banner = () => {
   const [slides, setSlides] = useState([]);

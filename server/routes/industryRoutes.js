@@ -4,7 +4,7 @@ const Industry = require('../models/Industry');
 const { Op } = require('sequelize');
 
 /**
- * API 1: LẤY MENU & DANH SÁCH (Sửa lỗi hiển thị Menu và lỗi Key React)
+ * API 1: LẤY MENU & DANH SÁCH (ĐÃ SỬA: Bổ sung SLUG cho mọi cấp)
  * GET /api/industries
  */
 router.get('/', async (req, res) => {
@@ -36,32 +36,41 @@ router.get('/', async (req, res) => {
     // Tìm node gốc (Level 1 - ID 1: Ngành nghề)
     const rootNode = treeData.find(node => node.level === 1);
     
+    // Nếu tìm thấy root thì lấy con của nó, nếu không thì lấy toàn bộ cây (fallback)
+    const sourceData = rootNode ? rootNode.children : treeData;
+
     // 4. Format dữ liệu chuẩn cho Frontend (QUAN TRỌNG NHẤT)
-    // Navbar cần cấu trúc: id, name, content (level 3), items (level 4)
-    const formattedData = rootNode ? rootNode.children.map(level2 => ({
+    const formattedData = sourceData.map(level2 => ({
       id: level2.id,             
       name: level2.name,
-      slug: level2.slug,
+      slug: level2.slug, // [QUAN TRỌNG]: Đảm bảo có Slug cấp 2
       image: level2.image,
       description: level2.description,
       footerLink: {
         label: level2.footerLabel,
         path: level2.footerLink || `/industries/${level2.slug}`
       },
-      // Cấp 3 (Nhóm con): Đổi tên 'children' thành 'content' cho đúng ý Frontend
+      
+      // Cấp 3 (Nhóm con): Đổi tên 'children' thành 'content'
       content: (level2.children || []).map(level3 => ({
-        id: level3.id,           // <--- Có ID để sửa lỗi Key React
-        title: level3.name,      // Frontend dùng title hoặc name
-        name: level3.name,       
+        id: level3.id,       
+        title: level3.name,   
+        name: level3.name,
+        slug: level3.slug, // [ĐÃ SỬA]: Thêm Slug cấp 3 (Trước đây bị thiếu)
+        
         // Cấp 4 (Ứng dụng): Đổi tên 'children' thành 'items'
         items: (level3.children || []).map(level4 => ({
-          id: level4.id,         // <--- Có ID
-          label: level4.name,    // Frontend dùng label
-          name: level4.name,     
+          id: level4.id,      
+          label: level4.name,   
+          name: level4.name,
+          slug: level4.slug, // [ĐÃ SỬA]: Thêm Slug cấp 4 (Trước đây bị thiếu)
           path: level4.footerLink || level4.slug
         }))
-      }))
-    })) : [];
+      })),
+
+      // [QUAN TRỌNG]: Giữ lại cấu trúc children gốc để Admin hiển thị đệ quy
+      children: level2.children 
+    }));
 
     // Trả về dữ liệu đã format kỹ càng
     res.json({ success: true, data: formattedData });
@@ -73,7 +82,7 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * API 2: LẤY CHI TIẾT LĨNH VỰC (Giữ nguyên logic của bạn nhưng thêm log)
+ * API 2: LẤY CHI TIẾT LĨNH VỰC
  * GET /api/industries/details/:slug
  */
 router.get('/details/:slug', async (req, res) => {
@@ -153,7 +162,7 @@ router.post('/create', async (req, res) => {
     let newLevel = 1;
     let actualParentId = parentId;
 
-    // Nếu không chọn cha -> Mặc định gán vào ID 1 (Ngành nghề) để hiện ra trang chủ
+    // Nếu không chọn cha -> Mặc định gán vào ID 1 (Ngành nghề)
     if (!actualParentId || actualParentId === "") {
         actualParentId = 1; 
     }
@@ -190,7 +199,7 @@ router.post('/create', async (req, res) => {
 });
 
 /**
- * API 4: LẤY CHI TIẾT 1 LĨNH VỰC (ADMIN)
+ * API 4: LẤY CHI TIẾT 1 LĨNH VỰC (ADMIN - Theo ID)
  * GET /api/industries/:id
  */
 router.get('/:id', async (req, res) => {
@@ -211,6 +220,7 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
+
 /**
  * API 5: CẬP NHẬT LĨNH VỰC
  * PUT /api/industries/update/:id
@@ -267,6 +277,7 @@ router.put('/update/:id', async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
+
 /**
  * API 6: XOÁ LĨNH VỰC
  * DELETE /api/industries/delete/:id
@@ -306,6 +317,7 @@ router.delete('/delete/:id', async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
+
 /**
  * API 7: LẤY DANH SÁCH PHẲNG (ADMIN)
  * GET /api/industries/admin/list
@@ -323,6 +335,5 @@ router.get('/admin/list', async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
-
 
 module.exports = router;

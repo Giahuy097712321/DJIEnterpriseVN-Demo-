@@ -2,6 +2,10 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 
+// --- 1. IMPORT TOASTIFY VÀ CSS (BẮT BUỘC ĐỂ HIỆN THÔNG BÁO) ---
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 // --- Import các Component chung (Header, Footer) ---
 import Navigation from './components/Header/Navigation/navigation';
 import Footer from './components/Footer/footer';
@@ -18,19 +22,15 @@ import NotFound from './pages/NotFound/notFound';
 
 // --- Import Trang Con (Pages) ---
 import PolicyPage from "./pages/Policy/policy";
-
-// [QUAN TRỌNG]: Component này giờ sẽ xử lý hiển thị cho MỌI Lĩnh Vực
-// Tôi đổi tên biến import thành IndustryMainPage cho đúng nghĩa (dù file vẫn tên cũ)
 import IndustryMainPage from './pages/industries_main_page/industries_main_page';
-
-import ApplicationDetail from './pages/Details/applicationDetail';
+import ApplicationDetail from './pages/Details/applicationDetail'; // Trang chi tiết bạn vừa làm
 import Contact from "./pages/Contact/contact";
 import Product from "./pages/Product/product";
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
-import NewsDetail from "./pages/Insights/News/newDetail"
+import NewsDetail from "./pages/Insights/News/newDetail";
 
 // Component Trang Chủ
 const HomePage = () => {
@@ -53,7 +53,23 @@ function App() {
   return (
     // Thêm prop future để tắt cảnh báo React Router v7
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      
       <ScrollToTop />
+      
+      {/* --- 2. CẤU HÌNH TOAST CONTAINER (ĐỂ HIỂN THỊ THÔNG BÁO POPUP) --- */}
+      <ToastContainer 
+        position="top-right" 
+        autoClose={3000} 
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
+
       <div className="min-h-screen bg-white flex flex-col">
 
         {/* Navigation luôn hiển thị ở trên cùng mọi trang */}
@@ -62,33 +78,34 @@ function App() {
         {/* Khu vực thay đổi nội dung dựa theo đường dẫn (URL) */}
         <Routes>
 
-          {/*Trang Chủ */}
+          {/* Trang Chủ */}
           <Route path="/" element={<HomePage />} />
 
-          {/* --- [SỬA ĐỔI QUAN TRỌNG 1] --- */}
-          {/* Thay vì hardcode "/industries/public-safety", dùng ":slug" để bắt mọi ngành */}
-          {/* Ví dụ: /industries/public-safety, /industries/geospatial đều vào đây */}
+          {/* --- ROUTE CHO NGÀNH NGHỀ (Vd: /industries/public-safety) --- */}
           <Route path="/industries/:slug" element={<IndustryMainPage />} />
 
-          {/* --- [SỬA ĐỔI QUAN TRỌNG 2] --- */}
-          {/* Route chi tiết ứng dụng con cũng cần động */}
-          {/* Ví dụ: /industries/public-safety/situational-awareness */}
+          {/* --- ROUTE CHO ỨNG DỤNG CHI TIẾT (Vd: /industries/public-safety/situational-awareness) --- */}
+          {/* :slug là ngành cha, :subSlug là ứng dụng con */}
           <Route
             path="/industries/:slug/:subSlug"
             element={<ApplicationDetail />}
           />
 
+          {/* Các trang tĩnh khác */}
           <Route path="/policy" element={<PolicyPage />} />
-
           <Route path="/contact" element={<Contact />} />
           <Route path="/product" element={<Product />} />
 
+          {/* Support Routes */}
           <Route path="/support/data-security" element={<DataSecurity />} />
           <Route path="/support/service-request" element={<ServiceRequest />} />
           <Route path="/support/care" element={<Care />} />
 
+          {/* Insights Routes */}
           <Route path="/insights/news" element={<News />} />
           <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
+          
+          {/* Trang 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
 

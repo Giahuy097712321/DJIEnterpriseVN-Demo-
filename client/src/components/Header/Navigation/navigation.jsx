@@ -6,7 +6,20 @@ import { navigationText } from "../../../locales/navigation";
 import Logo from "../../../assets/logo.png";
 import "./navigation.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL ;
+
+// --- HÀM HELPER: TỰ ĐỘNG TẠO SLUG NẾU API THIẾU ---
+// Giúp link luôn hoạt động kể cả khi dữ liệu DB bị thiếu slug
+const ensureSlug = (name) => {
+  if (!name) return "";
+  return name.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .replace(/([^0-9a-z-\s])/g, "")
+    .replace(/(\s+)/g, "-")
+    .replace(/^-+/g, "")
+    .replace(/-+$/g, "");
+};
 
 const Navigation = () => {
   const [menuData, setMenuData] = useState({});
@@ -101,38 +114,54 @@ const Navigation = () => {
                           <div key={idx}>
                             <h4 className="mm-column-title">{col.title}</h4>
                             <ul className="mm-list">
-                              {col.items?.map((subItem, sIdx) => (
-                                <li key={sIdx}>
-                                  <Link 
-                                    to={subItem.slug ? `/industries/${subItem.slug.replace(/^\//, '')}` : (subItem.path || "#")} 
-                                    className="mm-list-link" 
-                                    onClick={handleLinkClick}
-                                  >
-                                    {subItem.label || subItem.name}
-                                  </Link>
-                                </li>
-                              ))}
+                              {col.items?.map((subItem, sIdx) => {
+                                // Xử lý link cho items con
+                                const subSlug = subItem.slug || ensureSlug(subItem.name || subItem.label);
+                                const subPath = subItem.path || `/industries/${subSlug}`;
+                                return (
+                                  <li key={sIdx}>
+                                    <Link to={subPath} className="mm-list-link" onClick={handleLinkClick}>
+                                      {subItem.label || subItem.name}
+                                    </Link>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </div>
                         ))}
                       </div>
 
-                      {/* --- NÚT XEM THÊM (FOOTER LINK) --- */}
+                      {/* --- FIX LỖI NÚT "TÌM HIỂU THÊM" --- */}
                       <div className="mm-footer-link-wrapper">
                         {(() => {
                           const tab = menuData[hoveredMenu].tabs[activeSubTab];
                           
-                          // LOGIC FIX: Ép buộc lấy slug giống trang chủ
-                          const finalPath = tab.slug 
-                            ? `/industries/${tab.slug.replace(/^\//, '')}` 
-                            : (typeof tab.footerLink === 'string' ? tab.footerLink : (tab.footerLink?.path || "#"));
+                          // LOGIC MỚI: 
+                          // 1. Nếu có slug chuẩn từ API -> Dùng luôn.
+                          // 2. Nếu không có slug -> Tự tạo slug từ Tên (Name).
+                          // Điều này đảm bảo "test 1" sẽ thành "test-1" thay vì link chết.
+                          
+                          let rawSlug = tab.slug;
+                          if (!rawSlug && tab.name) {
+                             rawSlug = ensureSlug(tab.name);
+                          }
+
+                          // Ưu tiên FooterLink nếu nó là đường dẫn cứng
+                          let finalPath = "#";
+                          
+                          if (rawSlug) {
+                             finalPath = `/industries/${rawSlug.replace(/^\//, '')}`;
+                          } else if (typeof tab.footerLink === 'string') {
+                             finalPath = tab.footerLink;
+                          } else if (tab.footerLink?.path) {
+                             finalPath = tab.footerLink.path;
+                          }
 
                           return (
                             <Link 
                               to={finalPath} 
                               className="mm-footer-link" 
                               onClick={(e) => {
-                                // Nếu link là #, ngăn chặn hành vi mặc định để không nhảy trang
                                 if (finalPath === "#") e.preventDefault();
                                 handleLinkClick();
                               }}

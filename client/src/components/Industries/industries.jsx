@@ -5,7 +5,7 @@ import "./industries.css";
 import { useLanguage } from "../../context/LanguageContext";
 import { industriesText } from "../../locales/industries";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL ;
 
 const Industries = () => {
   const { lang } = useLanguage();
