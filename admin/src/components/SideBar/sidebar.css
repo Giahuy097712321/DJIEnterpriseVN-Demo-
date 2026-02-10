@@ -90,6 +90,7 @@
 /* hover */
 .logout-btn .menu-btn:hover {
   transform: translateY(-1px);
+  background: #ff4d4f; 
 }
 
 /* click */
