@@ -205,27 +205,20 @@
 }
 
 /* Nút Sửa: Màu xám nhẹ, hover xanh */
-.btn-edit {
-  background-color: #f0f2f5;
-  color: #4b5563;
-  border-color: #d1d5db;
-}
-.btn-edit:hover {
-  background-color: #e5e7eb;
-  color: #0050b8;
-  border-color: #0050b8;
+.btn-edit { 
+  color: #1677ff !important; 
 }
 
-/* Nút Xóa: Màu đỏ nhạt, hover đỏ đậm */
-.btn-delete {
-  background-color: #fff1f0;
-  color: #ff4d4f;
-  border-color: #ffccc7;
+.btn-edit:hover { 
+  color: #0958d9 !important ; 
+ }
+
+.btn-delete { 
+  color: #ff4d4f !important; 
 }
-.btn-delete:hover {
-  background-color: #ff4d4f;
-  color: #fff;
-  border-color: #ff4d4f;
+
+.btn-delete:hover { 
+  color: #cf1322 !important; 
 }
 
 /* Icon Toggle */
