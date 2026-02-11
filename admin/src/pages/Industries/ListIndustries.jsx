@@ -4,8 +4,9 @@ import { toast } from "react-toastify";
 import { FaEdit, FaTrash, FaSyncAlt, FaChevronDown, FaInfoCircle, FaFileAlt } from "react-icons/fa";
 import "./ListIndustries.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL;
 
+// --- HÀM TẠO SLUG ---
 const toSlug = (str) => {
   if (!str) return "";
   str = str.toLowerCase();
@@ -23,6 +24,7 @@ const toSlug = (str) => {
   return str;
 };
 
+// --- COMPONENT SELECT CHA ---
 const ParentSelector = ({ options, value, onChange, disabledId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -97,7 +99,7 @@ const ParentSelector = ({ options, value, onChange, disabledId }) => {
   );
 };
 
-// --- COMPONENT ĐỆ QUY: INDUSTRY NODE (CÓ DEBUG) ---
+// --- COMPONENT ĐỆ QUY: INDUSTRY NODE ---
 const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   const [isOpen, setIsOpen] = useState(level === 0);
   const children = node.content || node.items || node.children || [];
@@ -106,10 +108,6 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   
   // Kiểm tra Slug
   const hasSlug = node.slug && node.slug.trim() !== "";
-
-  // [DEBUG]: In ra màn hình để kiểm tra
-  // Nếu level > 0 mà không thấy nút => Slug bị rỗng
-  const debugInfo = `(Lvl:${level} | Slug:${node.slug || "RỖNG"})`;
 
   const nodeClass = level === 0 ? "level-0" : "level-other";
   const expandedClass = isOpen ? "expanded" : "";
@@ -124,8 +122,7 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
           <span className="drag-handle">{level === 0 ? "☰" : "⠿"}</span>
           <span className="node-name">
             {displayName} 
-            {/* Hiển thị thông tin Debug màu đỏ */}
-            <span style={{fontSize: 10, color: 'red', marginLeft: 10}}>{debugInfo}</span>
+            {/* Đã ẩn thông tin Debug để giao diện sạch sẽ */}
           </span>
           {hasChildren && <span className="node-count">({children.length})</span>}
         </div>
@@ -133,8 +130,8 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
           {hasSlug && <span className="node-slug">{node.slug}</span>}
           <div className="ind-actions" onClick={(e) => e.stopPropagation()}> 
             
-            {/* ĐIỀU KIỆN HIỂN THỊ NÚT: Phải có Slug và Level > 0 */}
-            {level > 0 && hasSlug ? (
+            {/* [QUAN TRỌNG]: Chỉ hiện nút khi Level > 1 (Tức là Level 2 trở lên) */}
+            {level > 1 && hasSlug ? (
                 <Link 
                     to={`/industries/details/${node.slug}`} 
                     className="btn-sm" 
@@ -150,12 +147,12 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
                     <FaFileAlt size={14} />
                 </Link>
             ) : (
-                // Nếu không đủ điều kiện, hiện một dấu chấm than để biết
-                level > 0 && <span title="Thiếu Slug" style={{marginRight:5, fontSize:10, color:'orange'}}>⚠️ Thiếu Slug</span>
+                // Nếu Level 2 mà thiếu slug thì báo lỗi, còn Level 0, 1 thì không hiện gì
+                level > 1 && <span title="Thiếu Slug" style={{marginRight:5, fontSize:10, color:'orange'}}>⚠️ Thiếu Slug</span>
             )}
 
-            <button className="btn-sm btn-edit" onClick={() => onEdit(node)}><FaEdit size={14} /></button>
-            <button className="btn-sm btn-delete" onClick={() => onDelete(node.id)}><FaTrash size={14} /></button>
+            <button className="btn-sm btn-edit" onClick={() => onEdit(node)} title="Sửa cơ bản"><FaEdit size={14} /></button>
+            <button className="btn-sm btn-delete" onClick={() => onDelete(node.id)} title="Xóa"><FaTrash size={14} /></button>
           </div>
           <div className={`toggle-icon ${isOpen ? 'expanded' : ''} ${!hasChildren ? 'hidden' : ''}`}>▼</div>
         </div>
@@ -171,6 +168,7 @@ const IndustryNode = ({ node, level, onEdit, onDelete }) => {
   );
 };
 
+// --- MAIN COMPONENT ---
 export default function ListIndustries() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
