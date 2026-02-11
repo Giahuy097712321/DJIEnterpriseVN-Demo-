@@ -129,8 +129,8 @@ const Sidebar = () => {
           </div>
           {activeTab === 5 && openSub && (
             <ul className="submenu">
-              <li><Link to="/">Danh sách tin tức</Link></li>
-              <li><Link to="/news/add-news">Thêm tin tức</Link></li>
+              <li><Link to="/news">Danh sách tin tức</Link></li>
+              <li><Link to="/news-categories">Danh mục tin tức</Link></li>
             </ul>
           )}
         </li>
