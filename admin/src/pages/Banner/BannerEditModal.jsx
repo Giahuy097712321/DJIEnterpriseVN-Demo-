@@ -42,7 +42,7 @@ const BannerEditModal = ({ open, onClose, banner, onUpdated }) => {
       onUpdated(data.data);
       onClose();
     } catch (err) {
-      alert("❌ " + err.message);
+      alert("Xảy ra lỗi " + err.message);
     } finally {
       setLoading(false);
     }
