@@ -128,21 +128,25 @@ const Navigation = () => {
                     }
                 }}
               >
-                {item === 'Trung tâm đào tạo' ? (
-                   <a href="https://uavtrainningcenter.vn/" target="_blank" rel="noreferrer" className="nav-link">{item}</a>
-                ) : item === 'Sự kiện' ? (
-                   <Link to="/events" className="nav-link">{item}</Link>
-                ) : (
-                   <Link 
-                      to={menuData[item]?.type === 'sidebar' ? '/industries' : '#'} 
-                      className={`nav-link ${hoveredMenu === item ? 'active' : ''}`}
-                      onClick={(e) => {
-                         if(menuData[item]) handleLinkClick();
-                      }}
-                   >
-                     {item}
-                   </Link>
-                )}
+               {item === 'Trung tâm đào tạo' ? (
+                 <a href="https://uavtrainningcenter.vn/" target="_blank" rel="noreferrer" className="nav-link">{item}</a>
+               ) : item === 'Sự kiện' ? (
+                 <Link to="/events" className="nav-link">{item}</Link>
+               ) : item === 'Lĩnh vực' ? (
+                 <span className={`nav-link ${hoveredMenu === item ? 'active' : ''}`}>{item}</span>
+               ) : item === 'Sản phẩm' ? (
+                 <Link to="/product" className={`nav-link ${hoveredMenu === item ? 'active' : ''}`} onClick={() => handleLinkClick()}>{item}</Link>
+               ) : (
+                 <Link 
+                   to={menuData[item]?.type === 'sidebar' ? '/industries' : '#'} 
+                   className={`nav-link ${hoveredMenu === item ? 'active' : ''}`}
+                   onClick={(e) => {
+                     if(menuData[item]) handleLinkClick();
+                   }}
+                 >
+                  {item}
+                 </Link>
+               )}
               </div>
             ))}
           </div>
