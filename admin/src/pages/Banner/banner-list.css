@@ -90,34 +90,56 @@
   color: #cf1322;
 }
 
-.action-btns {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
+/* ===== ACTION BUTTONS ===== */
 .action-btns button {
+   border: none; 
+   background: transparent; 
+   cursor: pointer; 
+   font-size: 16px; 
+  }
+
+.btn-edit { 
+  color: #1677ff !important; 
+}
+
+.btn-edit:hover { 
+  color: #0958d9 !important ; 
+ }
+
+.btn-delete { 
+  color: #ff4d4f !important; 
+}
+
+.btn-delete:hover { 
+  color: #cf1322 !important; 
+}
+
+/* ===== ADD BUTTON (simple) ===== */
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 14px;
+
+  background: #22c55e; /* xanh lá */
+  color: #fff;
+
   border: none;
-  background: transparent;
+  border-radius: 6px;
+
+  font-size: 14px;
+  font-weight: 500;
+
   cursor: pointer;
-  font-size: 16px;
 }
 
-.btn-edit {
-  color: #1677ff;
+/* bỏ underline link */
+.btn-add-link {
+  text-decoration: none;
 }
 
-.btn-edit:hover {
-  color: #0958d9;
-}
 
-.btn-delete {
-  color: #ff4d4f;
-}
-
-.btn-delete:hover {
-  color: #cf1322;
-}
 /* ===== Zebra rows (màu xen kẽ) ===== */
 .banner-list tbody tr:nth-child(even) {
   background-color: #fafafa;
@@ -207,10 +229,12 @@ body.dark .status.off {
 
 /* action btn */
 body.dark .btn-edit {
+  background: #1e3a5f;
   color: #60a5fa;
 }
 
 body.dark .btn-delete {
+  background: #3b1b1b;
   color: #f87171;
 }
 
