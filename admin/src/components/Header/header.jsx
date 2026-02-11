@@ -8,6 +8,7 @@ import {
   Typography,
   Badge,
 } from "@mui/material";
+
 import LogoutIcon from "@mui/icons-material/Logout";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { RiAdminFill } from "react-icons/ri";
@@ -15,10 +16,9 @@ import Logo from "../../assets/logo.png"
 import { useEffect, useState } from "react";
 import { IoIosPartlySunny } from "react-icons/io";
 import { BsFillCloudMoonFill } from "react-icons/bs";
-
-
-
+import { Tooltip } from "@mui/material";
 import "./header.css";
+
 
 const Header = () => {
   const [anchorUser, setAnchorUser] = useState(null);
@@ -32,8 +32,8 @@ const Header = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token"); // hoặc clear auth
-    window.location.href = "/login";  // redirect
+    localStorage.removeItem("token");
+    window.location.href = "/login";
   };
 
   return (
@@ -56,9 +56,16 @@ const Header = () => {
         {/* RIGHT */}
         <div className="admin-header__right">
           {/* THEME TOGGLE */}
-          <IconButton disableRipple onClick={toggleTheme}>
-            {darkMode ? <IoIosPartlySunny size="30" /> : <BsFillCloudMoonFill size="30"  />}
-          </IconButton>
+          <Tooltip title={darkMode ? "Light mode" : "Dark mode"} arrow>
+            <IconButton disableRipple onClick={toggleTheme}>
+              {darkMode ? (
+                <IoIosPartlySunny size={30} />
+              ) : (
+                <BsFillCloudMoonFill size={30} />
+              )}
+            </IconButton>
+          </Tooltip>
+
 
 
           {/* NOTIFICATION */}

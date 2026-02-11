@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import "./banner-list.css";
 import BannerEditModal from "./BannerEditModal";
-import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
+import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
 
 
 const API_URL = import.meta.env.VITE_API_URL;

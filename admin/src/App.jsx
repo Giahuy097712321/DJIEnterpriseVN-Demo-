@@ -53,10 +53,12 @@ function Layout() {
 function App() {
   return (
     <>
-      <ToastContainer position="bottom-right" autoClose={1500} />
+    {/* Thông báo trên đầu trang */}
+    
+      <ToastContainer position="top-right" autoClose={1500} />
 
       <Routes>
-        {/* 👉 mở web lần đầu sẽ tự vào login */}
+        {/* mở web lần đầu */}
         <Route path="/" element={<Navigate to="/login" replace />} />
 
         <Route path="/login" element={<Login />} />
