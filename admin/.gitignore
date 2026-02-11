@@ -9,8 +9,7 @@ lerna-debug.log*
 vite.config.js
 # Dependencies
 node_modules/
-package-lock.json
-pacekage.json
+
 yarn.lock
 pnpm-lock.yaml
 
