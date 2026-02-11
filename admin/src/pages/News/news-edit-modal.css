@@ -259,3 +259,90 @@ textarea.form-control {
   }
 }
 
+/* =====================================================
+   DARK MODE - NEWS EDIT MODAL
+   ===================================================== */
+
+body.dark .modal-overlay {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+body.dark .modal-content {
+  background: #111827;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  color: #e5e7eb;
+}
+
+body.dark .modal-header {
+  border-bottom-color: #374151;
+}
+
+body.dark .modal-title {
+  color: #60a5fa;
+}
+
+body.dark .btn-close {
+  color: #9ca3af;
+}
+
+body.dark .btn-close:hover {
+  color: #e5e7eb;
+}
+
+body.dark .modal-body {
+  color: #e5e7eb;
+}
+
+body.dark .form-label {
+  color: #cbd5e1;
+}
+
+body.dark .form-control {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark .form-control:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.25);
+}
+
+body.dark .form-control::placeholder {
+  color: #9ca3af;
+}
+
+body.dark .form-select {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark .form-select:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.25);
+}
+
+body.dark .modal-footer {
+  border-top-color: #374151;
+}
+
+body.dark .btn-secondary {
+  background: #374151;
+  border-color: #4b5563;
+  color: #e5e7eb;
+}
+
+body.dark .btn-secondary:hover {
+  background: #4b5563;
+}
+
+body.dark .btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+}
+
+body.dark .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+}
+
