@@ -480,3 +480,206 @@
     font-weight: 600;
   }
 }
+
+/* =====================================================
+   DARK MODE - NEWS LIST
+   ===================================================== */
+
+body.dark .news-list {
+  background: #0f1115;
+}
+
+body.dark .news-header {
+  background: #111827;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  color: #e5e7eb;
+}
+
+body.dark .news-title {
+  color: #60a5fa;
+}
+
+body.dark .news-subtitle {
+  color: #9ca3af;
+}
+
+body.dark .btn-add-new {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+}
+
+body.dark .btn-add-new:hover {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+}
+
+/* Filter Section */
+body.dark .filter-section {
+  background: #111827;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color: #e5e7eb;
+}
+
+body.dark .filter-input,
+body.dark .filter-select {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark .filter-input:focus,
+body.dark .filter-select:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.1);
+}
+
+body.dark .filter-input::placeholder {
+  color: #9ca3af;
+}
+
+body.dark .btn-apply {
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #e5e7eb;
+}
+
+body.dark .btn-apply:hover {
+  background-color: #4b5563;
+  border-color: #6b7280;
+}
+
+/* Table Wrapper */
+body.dark .news-table-wrapper {
+  background: #111827;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+body.dark .news-table thead {
+  background: #1f2937;
+  border-bottom-color: #374151;
+}
+
+body.dark .news-table thead tr th {
+  color: #cbd5e1;
+  border-bottom-color: #374151;
+}
+
+body.dark .news-table tbody tr {
+  border-bottom-color: #2d3748;
+}
+
+body.dark .news-table tbody tr:hover {
+  background-color: #1f2937;
+}
+
+body.dark .news-table tbody td {
+  color: #e5e7eb;
+}
+
+/* Images */
+body.dark .news-image {
+  border-color: #374151;
+}
+
+/* Title Column */
+body.dark .col-title {
+  color: #e5e7eb;
+}
+
+/* Category Badge */
+body.dark .category-badge {
+  background: #374151;
+  color: #cbd5e1;
+}
+
+/* Status Badges */
+body.dark .status-badge.featured {
+  background: #064e3b;
+  color: #d1fae5;
+}
+
+body.dark .status-badge.not-featured {
+  background: #374151;
+  color: #9ca3af;
+}
+
+body.dark .status-badge.active {
+  background: #064e3b;
+  color: #d1fae5;
+}
+
+body.dark .status-badge.inactive {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+/* Date Column */
+body.dark .col-date {
+  color: #9ca3af;
+}
+
+/* Action Buttons */
+body.dark .btn-action {
+  border-radius: 4px;
+}
+
+body.dark .btn-edit {
+  background: #1e3a5f;
+  color: #60a5fa;
+}
+
+body.dark .btn-edit:hover {
+  background: #2d5a8c;
+  color: #93c5fd;
+}
+
+body.dark .btn-delete {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+body.dark .btn-delete:hover {
+  background: #991b1b;
+  color: #fef2f2;
+}
+
+/* Empty Row */
+body.dark .tr-empty td {
+  color: #9ca3af;
+}
+
+/* Pagination */
+body.dark .pagination-wrapper {
+  color: #e5e7eb;
+}
+
+body.dark .btn-paging {
+  background-color: #1f2937;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark .btn-paging:hover:not(:disabled) {
+  background-color: #374151;
+  border-color: #4b5563;
+}
+
+body.dark .btn-paging:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+body.dark .pagination-info {
+  color: #cbd5e1;
+}
+
+/* Mobile responsive dark mode */
+@media (max-width: 768px) {
+  body.dark .news-table tbody tr {
+    border-color: #374151;
+    background-color: #111827;
+  }
+
+  body.dark .news-table tbody td:before {
+    color: #cbd5e1;
+  }
+}
