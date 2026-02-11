@@ -5,12 +5,12 @@ import {
   FaArrowLeft,
   FaSave,
   FaTrash,
-  FaPlus,
   FaDesktop,
-  FaMobileAlt,
+  FaLock,
+  FaExclamationTriangle
 } from "react-icons/fa";
 
-// Import CSS mới
+// Import CSS
 import "./applicationEditor.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -22,19 +22,20 @@ const AdminApplicationDetail = () => {
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState(""); // ID của giải pháp đang chọn để sửa
+  const [activeTab, setActiveTab] = useState("");
 
   // --- 1. LOAD DỮ LIỆU ---
   useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await fetch(
-          `${API_URL}/api/applications/details/${subSlug}`,
+          `${API_URL}/api/applications/details/${subSlug}`
         );
         const result = await res.json();
         if (result.success) {
           const data = result.data;
-          // Đảm bảo dữ liệu không bị null
+          
+          // Chuẩn hóa dữ liệu
           if (!data.painpoints) data.painpoints = [];
           if (!data.advantages) data.advantages = [];
           if (!data.solutions) data.solutions = [];
@@ -53,62 +54,63 @@ const AdminApplicationDetail = () => {
     if (subSlug) fetchData();
   }, [subSlug]);
 
-  // --- 2. HANDLERS (XỬ LÝ DỮ LIỆU) ---
+  // --- KIỂM TRA QUYỀN CHỈNH SỬA ---
+  // Level 0 và Level 1 bị khóa, chỉ cho sửa Level 2 trở lên
+  const isLocked = formData ? (formData.level === 0 || formData.level === 1) : false;
 
-  // Update Hero
+  // --- 2. HANDLERS ---
   const handleHeroChange = (field, value) => {
+    if (isLocked) return;
     setFormData((prev) => ({
       ...prev,
       hero: { ...prev.hero, [field]: value },
     }));
   };
 
-  // Update Array (Painpoints/Advantages)
   const handleArrayChange = (type, index, value) => {
+    if (isLocked) return;
     const newList = [...formData[type]];
     newList[index] = value;
     setFormData((prev) => ({ ...prev, [type]: newList }));
   };
+
   const addArrayItem = (type) => {
+    if (isLocked) return;
     setFormData((prev) => ({
       ...prev,
       [type]: [...prev[type], "Nội dung mới..."],
     }));
   };
+
   const removeArrayItem = (type, index) => {
+    if (isLocked) return;
     setFormData((prev) => ({
       ...prev,
       [type]: formData[type].filter((_, i) => i !== index),
     }));
   };
 
-  // --- XỬ LÝ SOLUTIONS (PHỨC TẠP NHẤT) ---
+  // --- SOLUTIONS HANDLERS ---
   const currentSolIndex = formData?.solutions?.findIndex(
-    (s) => s.id === activeTab,
+    (s) => s.id === activeTab
   );
   const currentSol =
     currentSolIndex !== -1 ? formData?.solutions[currentSolIndex] : null;
 
   const handleSolChange = (field, value) => {
-    if (!currentSol) return;
+    if (isLocked || !currentSol) return;
     const newSols = [...formData.solutions];
     newSols[currentSolIndex] = { ...newSols[currentSolIndex], [field]: value };
     setFormData((prev) => ({ ...prev, solutions: newSols }));
   };
 
-  // Xử lý các mảng con trong Solution (Features, Workflow...)
   const handleSolNestedArrayChange = (arrayName, index, field, value) => {
-    // Nếu field null nghĩa là mảng string đơn giản (Features)
-    // Nếu field có giá trị nghĩa là mảng object (Workflow, Payload)
+    if (isLocked || !currentSol) return;
     const newSols = [...formData.solutions];
-    const targetArray = [...newSols[currentSolIndex][arrayName]]; // features hoặc details.workflow...
 
-    // Logic cho Features (mảng string)
     if (arrayName === "features") {
       newSols[currentSolIndex].features[index] = value;
     } else {
-      // Logic cho Workflow/Payload (mảng object nằm trong details)
-      // Lưu ý: Cấu trúc data cũ của bạn: details: { payload: [], workflow: [] }
       if (!newSols[currentSolIndex].details)
         newSols[currentSolIndex].details = { payload: [], workflow: [] };
       if (!newSols[currentSolIndex].details[arrayName])
@@ -123,6 +125,7 @@ const AdminApplicationDetail = () => {
   };
 
   const addSol = () => {
+    if (isLocked) return;
     const newId = `new-${Date.now()}`;
     const newSol = {
       id: newId,
@@ -141,6 +144,7 @@ const AdminApplicationDetail = () => {
   };
 
   const removeSol = (id) => {
+    if (isLocked) return;
     if (!window.confirm("Xóa giải pháp này?")) return;
     const newSols = formData.solutions.filter((s) => s.id !== id);
     setFormData((prev) => ({ ...prev, solutions: newSols }));
@@ -150,6 +154,7 @@ const AdminApplicationDetail = () => {
 
   // --- SAVE ---
   const handleSave = async () => {
+    if (isLocked) return;
     setSaving(true);
     try {
       const res = await fetch(
@@ -158,7 +163,7 @@ const AdminApplicationDetail = () => {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
-        },
+        }
       );
       const result = await res.json();
       if (result.success) toast.success("Đã lưu thành công!");
@@ -171,8 +176,7 @@ const AdminApplicationDetail = () => {
   };
 
   if (loading) return <div className="app-editor-wrapper">Đang tải...</div>;
-  if (!formData)
-    return <div className="app-editor-wrapper">Không tìm thấy dữ liệu</div>;
+  if (!formData) return <div className="app-editor-wrapper">Không tìm thấy dữ liệu</div>;
 
   return (
     <div className="app-editor-wrapper">
@@ -186,12 +190,37 @@ const AdminApplicationDetail = () => {
           >
             <FaArrowLeft /> Quay lại
           </button>
-          <h2>Biên tập: {formData.hero.title}</h2>
+          <h2>
+            Biên tập: {formData.hero.title}
+            {isLocked && <span style={{fontSize: 14, color: '#ff4d4f', marginLeft: 10}}>(Chế độ xem)</span>}
+          </h2>
         </div>
-        <button className="btn-save" onClick={handleSave} disabled={saving}>
-          <FaSave /> {saving ? "Đang lưu..." : "Lưu Thay Đổi"}
-        </button>
+        
+        {/* Nút lưu hoặc thông báo khóa */}
+        {!isLocked ? (
+          <button className="btn-save" onClick={handleSave} disabled={saving}>
+            <FaSave /> {saving ? "Đang lưu..." : "Lưu Thay Đổi"}
+          </button>
+        ) : (
+          <button className="btn-save" disabled style={{backgroundColor: '#ccc', cursor: 'not-allowed'}}>
+            <FaLock /> Bị khóa (Level {formData.level})
+          </button>
+        )}
       </div>
+
+      {/* CẢNH BÁO NẾU BỊ KHÓA */}
+      {isLocked && (
+        <div style={{
+          background: '#fff2f0', border: '1px solid #ffccc7', padding: '10px 15px', 
+          borderRadius: 8, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, color: '#cf1322'
+        }}>
+          <FaExclamationTriangle />
+          <span>
+            <strong>Lưu ý:</strong> Bạn đang xem danh mục cấp cao (Level {formData.level}). 
+            Chỉ có thể chỉnh sửa nội dung chi tiết cho các Ứng dụng cụ thể (Level 2 trở lên).
+          </span>
+        </div>
+      )}
 
       <div className="editor-layout">
         {/* === CỘT TRÁI: FORM NHẬP LIỆU === */}
@@ -205,6 +234,7 @@ const AdminApplicationDetail = () => {
                 className="form-control"
                 value={formData.hero.title}
                 onChange={(e) => handleHeroChange("title", e.target.value)}
+                disabled={isLocked} // KHÓA INPUT
               />
             </div>
             <div className="form-group">
@@ -213,6 +243,7 @@ const AdminApplicationDetail = () => {
                 className="form-control"
                 value={formData.hero.subtitle}
                 onChange={(e) => handleHeroChange("subtitle", e.target.value)}
+                disabled={isLocked} // KHÓA INPUT
               />
             </div>
             <div className="form-group">
@@ -222,6 +253,7 @@ const AdminApplicationDetail = () => {
                 value={formData.hero.image}
                 onChange={(e) => handleHeroChange("image", e.target.value)}
                 placeholder="https://..."
+                disabled={isLocked} // KHÓA INPUT
               />
             </div>
           </div>
@@ -229,22 +261,9 @@ const AdminApplicationDetail = () => {
           {/* CARD 2: PAIN POINTS & ADVANTAGES */}
           <div className="editor-card">
             <h3 className="card-title">So sánh (Điểm yếu & Điểm mạnh)</h3>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: 20,
-              }}
-            >
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
               <div>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: 10,
-                    fontWeight: "bold",
-                    color: "#ff4d4f",
-                  }}
-                >
+                <label style={{ display: "block", marginBottom: 10, fontWeight: "bold", color: "#ff4d4f" }}>
                   Điểm Yếu (Pain Points)
                 </label>
                 {formData.painpoints.map((item, i) => (
@@ -253,34 +272,24 @@ const AdminApplicationDetail = () => {
                       className="form-control"
                       rows={2}
                       value={item}
-                      onChange={(e) =>
-                        handleArrayChange("painpoints", i, e.target.value)
-                      }
+                      onChange={(e) => handleArrayChange("painpoints", i, e.target.value)}
+                      disabled={isLocked} // KHÓA INPUT
                     />
-                    <button
-                      className="btn-icon"
-                      onClick={() => removeArrayItem("painpoints", i)}
-                    >
-                      <FaTrash />
-                    </button>
+                    {!isLocked && (
+                      <button className="btn-icon" onClick={() => removeArrayItem("painpoints", i)}>
+                        <FaTrash />
+                      </button>
+                    )}
                   </div>
                 ))}
-                <button
-                  className="btn-add-mini"
-                  onClick={() => addArrayItem("painpoints")}
-                >
-                  + Thêm dòng
-                </button>
+                {!isLocked && (
+                  <button className="btn-add-mini" onClick={() => addArrayItem("painpoints")}>
+                    + Thêm dòng
+                  </button>
+                )}
               </div>
               <div>
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: 10,
-                    fontWeight: "bold",
-                    color: "#52c41a",
-                  }}
-                >
+                <label style={{ display: "block", marginBottom: 10, fontWeight: "bold", color: "#52c41a" }}>
                   Điểm Mạnh (Advantages)
                 </label>
                 {formData.advantages.map((item, i) => (
@@ -289,39 +298,34 @@ const AdminApplicationDetail = () => {
                       className="form-control"
                       rows={2}
                       value={item}
-                      onChange={(e) =>
-                        handleArrayChange("advantages", i, e.target.value)
-                      }
+                      onChange={(e) => handleArrayChange("advantages", i, e.target.value)}
+                      disabled={isLocked} // KHÓA INPUT
                     />
-                    <button
-                      className="btn-icon"
-                      onClick={() => removeArrayItem("advantages", i)}
-                    >
-                      <FaTrash />
-                    </button>
+                    {!isLocked && (
+                      <button className="btn-icon" onClick={() => removeArrayItem("advantages", i)}>
+                        <FaTrash />
+                      </button>
+                    )}
                   </div>
                 ))}
-                <button
-                  className="btn-add-mini"
-                  onClick={() => addArrayItem("advantages")}
-                >
-                  + Thêm dòng
-                </button>
+                {!isLocked && (
+                  <button className="btn-add-mini" onClick={() => addArrayItem("advantages")}>
+                    + Thêm dòng
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
-          {/* CARD 3: SOLUTIONS (TAB QUẢN LÝ) */}
+          {/* CARD 3: SOLUTIONS */}
           <div className="editor-card">
             <div className="card-title">
               <span>Chi tiết Giải Pháp</span>
-              <button
-                className="btn-add-mini"
-                style={{ width: "auto" }}
-                onClick={addSol}
-              >
-                + Thêm Giải Pháp Mới
-              </button>
+              {!isLocked && (
+                <button className="btn-add-mini" style={{ width: "auto" }} onClick={addSol}>
+                  + Thêm Giải Pháp Mới
+                </button>
+              )}
             </div>
 
             {/* Tab Selector */}
@@ -337,38 +341,27 @@ const AdminApplicationDetail = () => {
               ))}
             </div>
 
-            {/* Form chi tiết cho giải pháp đang chọn */}
+            {/* Form chi tiết */}
             {currentSol ? (
               <div className="current-sol-form animate-fade-in">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginBottom: 10,
-                  }}
-                >
-                  <button
-                    onClick={() => removeSol(currentSol.id)}
-                    style={{
-                      color: "red",
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      fontSize: 12,
-                    }}
-                  >
-                    Xóa giải pháp này
-                  </button>
-                </div>
+                {!isLocked && (
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+                    <button
+                      onClick={() => removeSol(currentSol.id)}
+                      style={{ color: "red", background: "none", border: "none", cursor: "pointer", fontSize: 12 }}
+                    >
+                      Xóa giải pháp này
+                    </button>
+                  </div>
+                )}
 
                 <div className="form-group">
-                  <label>Tên Tab (Hiển thị trên thanh điều hướng)</label>
+                  <label>Tên Tab</label>
                   <input
                     className="form-control"
                     value={currentSol.tabLabel}
-                    onChange={(e) =>
-                      handleSolChange("tabLabel", e.target.value)
-                    }
+                    onChange={(e) => handleSolChange("tabLabel", e.target.value)}
+                    disabled={isLocked}
                   />
                 </div>
                 <div className="form-group">
@@ -377,6 +370,7 @@ const AdminApplicationDetail = () => {
                     className="form-control"
                     value={currentSol.title}
                     onChange={(e) => handleSolChange("title", e.target.value)}
+                    disabled={isLocked}
                   />
                 </div>
                 <div className="form-group">
@@ -385,55 +379,56 @@ const AdminApplicationDetail = () => {
                     className="form-control"
                     value={currentSol.desc}
                     onChange={(e) => handleSolChange("desc", e.target.value)}
+                    disabled={isLocked}
                   />
                 </div>
                 <div className="form-group">
-                  <label>Ảnh minh họa giải pháp</label>
+                  <label>Ảnh minh họa</label>
                   <input
                     className="form-control"
                     value={currentSol.bgImage}
                     onChange={(e) => handleSolChange("bgImage", e.target.value)}
+                    disabled={isLocked}
                   />
                 </div>
 
-                {/* List Features */}
+                {/* Features */}
                 <div className="form-group">
-                  <label>Danh sách tính năng nổi bật</label>
+                  <label>Danh sách tính năng</label>
                   {currentSol.features?.map((f, i) => (
                     <div key={i} className="dynamic-list-item">
                       <input
                         className="form-control"
                         value={f}
                         onChange={(e) => {
+                          if(isLocked) return;
                           const newFeatures = [...currentSol.features];
                           newFeatures[i] = e.target.value;
                           handleSolChange("features", newFeatures);
                         }}
+                        disabled={isLocked}
                       />
-                      <button
-                        className="btn-icon"
-                        onClick={() => {
-                          const newFeatures = currentSol.features.filter(
-                            (_, idx) => idx !== i,
-                          );
-                          handleSolChange("features", newFeatures);
-                        }}
-                      >
-                        <FaTrash />
-                      </button>
+                      {!isLocked && (
+                        <button
+                          className="btn-icon"
+                          onClick={() => {
+                            const newFeatures = currentSol.features.filter((_, idx) => idx !== i);
+                            handleSolChange("features", newFeatures);
+                          }}
+                        >
+                          <FaTrash />
+                        </button>
+                      )}
                     </div>
                   ))}
-                  <button
-                    className="btn-add-mini"
-                    onClick={() =>
-                      handleSolChange("features", [
-                        ...(currentSol.features || []),
-                        "Tính năng mới",
-                      ])
-                    }
-                  >
-                    + Thêm tính năng
-                  </button>
+                  {!isLocked && (
+                    <button
+                      className="btn-add-mini"
+                      onClick={() => handleSolChange("features", [...(currentSol.features || []), "Tính năng mới"])}
+                    >
+                      + Thêm tính năng
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -444,7 +439,7 @@ const AdminApplicationDetail = () => {
           </div>
         </div>
 
-        {/* === CỘT PHẢI: LIVE PREVIEW === */}
+        {/* === CỘT PHẢI: LIVE PREVIEW (Luôn hiển thị kể cả khi khóa) === */}
         <div className="editor-right-column">
           <div className="preview-sticky">
             <div className="preview-header">
@@ -452,11 +447,7 @@ const AdminApplicationDetail = () => {
               <FaDesktop />
             </div>
 
-            {/* 1. Preview Hero */}
-            <div
-              className="prev-hero"
-              style={{ backgroundImage: `url(${formData.hero.image})` }}
-            >
+            <div className="prev-hero" style={{ backgroundImage: `url(${formData.hero.image})` }}>
               <div className="prev-hero-overlay"></div>
               <div className="prev-hero-content">
                 <h1>{formData.hero.title || "Tiêu đề Hero"}</h1>
@@ -464,62 +455,37 @@ const AdminApplicationDetail = () => {
               </div>
             </div>
 
-            {/* 2. Preview Lists */}
             <div className="prev-lists">
               <div className="prev-col pain">
                 <h4>Thách thức</h4>
                 <ul>
-                  {formData.painpoints.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
+                  {formData.painpoints.map((p, i) => <li key={i}>{p}</li>)}
                 </ul>
               </div>
               <div className="prev-col adv">
                 <h4>Lợi ích</h4>
                 <ul>
-                  {formData.advantages.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
+                  {formData.advantages.map((p, i) => <li key={i}>{p}</li>)}
                 </ul>
               </div>
             </div>
 
-            {/* 3. Preview Solution */}
             {currentSol && (
               <div className="prev-sol">
                 <div className="prev-sol-label">{currentSol.tabLabel}</div>
-
-                <div
-                  className="prev-sol-card"
-                  style={{ backgroundImage: `url(${currentSol.bgImage})` }}
-                >
+                <div className="prev-sol-card" style={{ backgroundImage: `url(${currentSol.bgImage})` }}>
                   <div className="prev-sol-gradient">
                     <div className="prev-sol-content">
-                      <h3>{currentSol.title || "Tiêu đề giải pháp"}</h3>
-                      <p>{currentSol.desc || "Mô tả giải pháp..."}</p>
+                      <h3>{currentSol.title || "Tiêu đề"}</h3>
+                      <p>{currentSol.desc || "Mô tả..."}</p>
                       <ul className="prev-features">
-                        {currentSol.features?.map((f, i) => (
-                          <li key={i}>{f}</li>
-                        ))}
+                        {currentSol.features?.map((f, i) => <li key={i}>{f}</li>)}
                       </ul>
                     </div>
                   </div>
                 </div>
               </div>
             )}
-
-            <div
-              style={{
-                padding: 15,
-                textAlign: "center",
-                color: "#ccc",
-                fontSize: 10,
-                fontStyle: "italic",
-                borderTop: "1px solid #eee",
-              }}
-            >
-              Mô phỏng giao diện người dùng cuối
-            </div>
           </div>
         </div>
       </div>
