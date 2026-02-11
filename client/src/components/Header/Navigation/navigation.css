@@ -288,16 +288,24 @@
 }
 
 .mm-footer-link-wrapper {
-  margin-top: 60px;
-  padding-top: 24px;
-  border-top: 1px solid #f0f0f0;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e0e0e0; /* Đường gạch ngang phân cách */
+  width: 100%;
 }
 
 .mm-footer-link {
-  color: #0070d5;
-  font-size: 15px;
-  font-weight: 600;
+  display: inline-block;
+  color: #0070d5; /* Màu xanh DJI */
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+  transition: color 0.2s;
+}
+
+.mm-footer-link:hover {
+  color: #0050b8;
+  text-decoration: underline;
 }
 
 /* =========================================

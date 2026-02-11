@@ -1,0 +1,344 @@
+/* adminDetail.css - BẢN FIX LỖI ĐÈ SIDEBAR */
+
+/* --- 1. SỬA LỖI BỐ CỤC CHÍNH (QUAN TRỌNG NHẤT) --- */
+.app-detail-container {
+  /* Đẩy toàn bộ nội dung sang phải 250px để tránh Sidebar */
+  margin-left: 250px !important;
+
+  /* Chiều rộng là phần còn lại của màn hình */
+  width: calc(100% - 250px) !important;
+
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+}
+
+/* --- 2. THANH TOOLBAR LƯU (SỬA LẠI VỊ TRÍ) --- */
+.admin-toolbar {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+
+  /* Bắt đầu từ 250px (mép phải sidebar) */
+  left: 250px;
+
+  /* Chiều rộng tự động lấp đầy phần còn lại */
+  width: auto;
+
+  background: #fff;
+  border-top: 1px solid #ccc;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+
+  /* Z-index cao để nổi trên content, nhưng thấp hơn Modal/Popup */
+  z-index: 900;
+  box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.toolbar-info {
+  font-size: 14px;
+  color: #666;
+  margin-right: auto;
+}
+
+.save-btn {
+  background: #0070d5;
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 112, 213, 0.3);
+  transition: transform 0.2s;
+}
+.save-btn:hover {
+  background: #005bb5;
+  transform: translateY(-2px);
+}
+.save-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --- 3. INPUT VÀ FORM (GIỮ NGUYÊN STYLE ĐẸP) --- */
+.admin-input {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px dashed #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  background: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+  display: block;
+}
+.admin-input:focus {
+  border: 1px solid #0070d5;
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 8px rgba(0, 112, 213, 0.2);
+  color: #000;
+}
+textarea.admin-input {
+  min-height: 80px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* --- 4. HERO SECTION --- */
+.app-hero {
+  /* Đặt relative để nó nằm trong luồng container đã margin-left */
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+.app-hero .hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 800px;
+  z-index: 5;
+  position: relative;
+}
+
+.hero-title-input {
+  font-size: 32px !important;
+  font-weight: 700;
+  text-align: center;
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  margin-bottom: 15px;
+  padding: 10px;
+}
+.hero-subtitle-input {
+  font-size: 16px !important;
+  text-align: center;
+  color: #eee !important;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  width: 80%;
+}
+
+.admin-edit-badge {
+  position: absolute;
+  background: #fff;
+  padding: 10px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+  width: 300px;
+}
+.top-right {
+  top: 20px;
+  right: 20px;
+}
+.admin-edit-badge label {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #555;
+}
+
+/* --- 5. CÁC PHẦN KHÁC (GIỮ NGUYÊN) --- */
+.comp-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-btn-icon {
+  background: #fff0f0;
+  border: 1px solid #ffccc7;
+  color: #ff4d4f;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.admin-btn-icon:hover {
+  background: #ff4d4f;
+  color: white;
+}
+
+.admin-btn-dashed {
+  width: 100%;
+  padding: 10px;
+  background: #f0f5ff;
+  border: 1px dashed #1890ff;
+  color: #1890ff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.admin-btn-dashed:hover {
+  background: #e6f7ff;
+}
+
+/* Solution Tabs & Box */
+.solution-nav-wrapper {
+  background: #f5f5f5;
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+}
+.solution-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+.admin-tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+.admin-input-sm {
+  font-size: 11px;
+  text-align: center;
+  padding: 2px;
+  border: 1px solid #ddd;
+  margin-top: 4px;
+  width: 100%;
+}
+.tab-btn {
+  padding: 8px 20px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: #111;
+  color: white;
+  border-color: #111;
+}
+.tab-btn.add-new {
+  background: #f6ffed;
+  border: 1px dashed #52c41a;
+  color: #52c41a;
+}
+
+.admin-solution-box {
+  border: 2px solid #1890ff;
+  border-radius: 8px;
+  margin-top: 20px;
+  overflow: hidden;
+  position: relative;
+  background: white;
+}
+.admin-sol-actions {
+  background: #1890ff;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-del-sol {
+  background: white;
+  color: #ff4d4f;
+  border: none;
+  padding: 5px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Banner Styles */
+.sol-title-input {
+  font-size: 28px !important;
+  font-weight: bold;
+  color: white !important;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+}
+.sol-desc-input {
+  color: #fff !important;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+}
+.feature-input {
+  color: white !important;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  width: 100%;
+}
+.del-white {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.admin-btn-dashed-white {
+  width: 100%;
+  padding: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.6);
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+/* Specs */
+.admin-spec-box {
+  background: #fafafa;
+  border: 1px solid #eee;
+  padding: 15px;
+  border-radius: 8px;
+  height: 100%;
+}
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+}
+.admin-btn-mini {
+  background: #1890ff;
+  color: white;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 11px;
+}
+.admin-item-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+.admin-item-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bold {
+  font-weight: 700;
+  color: #333;
+}

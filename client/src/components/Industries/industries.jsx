@@ -5,7 +5,7 @@ import "./industries.css";
 import { useLanguage } from "../../context/LanguageContext";
 import { industriesText } from "../../locales/industries";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL ;
 
 const Industries = () => {
   const { lang } = useLanguage();
@@ -19,22 +19,34 @@ const Industries = () => {
   const [industries, setIndustries] = useState([]);
 
   useEffect(() => {
+    let isMounted = true;
     const controller = new AbortController();
 
     const fetchData = async () => {
-      const res = await fetch(`${API_URL}/api/industries`, {
-        signal: controller.signal,
-      });
+      try {
+        const res = await fetch(`${API_URL}/api/industries`, {
+          signal: controller.signal,
+        });
 
-      const result = await res.json();
+        const result = await res.json();
 
-      // 
-      setIndustries(result.data || []);
+        // 
+        if (isMounted) {
+          setIndustries(result.data || []);
+        }
+      } catch (error) {
+        if (isMounted && error.name !== 'AbortError') {
+          console.error("Lỗi tải dữ liệu industries:", error);
+        }
+      }
     };
 
     fetchData();
 
-    return () => controller.abort();
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, []);
 
   return (
@@ -50,7 +62,11 @@ const Industries = () => {
                 description: item.description || "",
               };
 
-            const linkPath = `/industries/${item.slug}`;
+            const linkPath = item.slug
+              ? `/industries/${item.slug.replace(/^\//, "")}`
+              : typeof item.footerLink === "string"
+              ? item.footerLink
+              : item.footerLink?.path || "#";
 
             return (
               <Link key={item.id} to={linkPath} className="industry-card">

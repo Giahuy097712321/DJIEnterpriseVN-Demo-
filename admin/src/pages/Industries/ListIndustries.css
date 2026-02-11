@@ -1,228 +1,657 @@
-.list-industries-container {
-  position: absolute;
-  top: 80px;
-  left: 260px;
-  right: 20px;
-  min-height: 80vh;
-  background-color: #ffffff;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-  z-index: 999;
-  border: 1px solid #e0e0e0;
+/* =========================================
+   1. LAYOUT CHÍNH (2 CỘT)
+   ========================================= */
+.ind-container {
+  display: flex;
+  gap: 24px;
+  /* Căn lề trái để tránh Sidebar */
+  margin-left: 260px;
+  padding: 20px;
+  margin-top: 20px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+  min-height: 100vh;
+  background-color: #f4f6f8;
 }
 
-.list-header {
+/* --- CỘT TRÁI: FORM (STICKY & ĐẸP HƠN) --- */
+.ind-panel-form {
+  flex: 0 0 340px; /* Tăng độ rộng chút cho thoáng */
+  position: sticky;
+  top: 80px;
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Shadow mềm mại hơn */
+  height: fit-content;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+/* Header Form: Căn đều tiêu đề và nút Hủy */
+.form-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 15px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2c3e50;
 }
 
-.list-title {
-  color: #1976d2;
-  margin: 0;
-}
-
-.btn-add-link {
-  text-decoration: none;
-}
-
-.btn-add {
+/* --- CỘT PHẢI: DANH SÁCH --- */
+.ind-panel-list {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: #28a745;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.table-responsive {
-  overflow-x: auto;
-}
+/* =========================================
+   2. TREE NODE (CẤU TRÚC CÂY)
+   ========================================= */
 
-.data-table {
+.tree-node {
+  transition: all 0.2s ease;
+  position: relative;
+  padding-left: 0 !important;
+  margin-top: 0 !important;
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
+  box-sizing: border-box;
 }
 
-.data-table th {
-  text-align: left;
-  padding: 12px;
-  background: #f4f6f8;
-  border-bottom: 2px solid #ddd;
-  font-weight: bold;
-  color: #555;
+/* Xóa các đường kẻ mặc định */
+.tree-node::before,
+.tree-node::after,
+.node-children::before,
+.node-children::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
 }
 
-.data-table td {
-  padding: 12px;
-  border-bottom: 1px solid #eee;
-  color: #333;
-  vertical-align: middle;
+/* LEVEL 0 (CARD CHA) */
+.tree-node.level-0 {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  margin-bottom: 10px !important;
 }
 
-/* .row-level-0 {
-  background-color: #eef6fc;
+.tree-node.level-0:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.row-level-other {
-  background-color: white;
-} */
-/* =========================
-   Zebra rows (xen kẽ màu)
-========================= */
-
-
-/* level 0 nổi nhẹ hơn */
-.data-table tbody tr.row-level-0 {
-  background-color: #eaf4ff !important;
-  font-weight: 600;
+/* LEVEL > 0 (CÁC DÒNG CON) */
+.tree-node.level-other {
+  border-top: 1px solid #f0f0f0;
 }
 
-/* hover highlight */
-/* hover */
-.data-table tbody tr:hover {
-  background-color: #efefef !important;
+/* =========================================
+   3. NỘI DUNG DÒNG (HEADER NODE)
+   ========================================= */
+.node-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 10px 12px 0px;
   cursor: pointer;
-  transition: 0.15s;
+  user-select: none;
+  transition: background 0.2s;
 }
 
-/* click giữ màu */
-.row-selected {
-  background-color: #efefef !important;
-  box-shadow: inset 4px 0 0 #1677ff;
-  font-weight: 600;
+.node-content:hover {
+  background-color: #f8f9fa;
 }
 
-.name-cell-content {
+/* Style riêng cho Level 0 */
+.level-0 > .node-content {
+  background: #f8f9fa;
+  font-weight: 700;
+  color: #2c3e50;
+  padding-left: 10px;
+}
+.level-0 > .node-content:hover {
+  background: #f1f3f5;
+}
+.level-0.expanded > .node-content {
+  border-bottom: 1px solid #eee;
+}
+
+/* --- CÁC THÀNH PHẦN BÊN TRONG --- */
+.node-left {
   display: flex;
   align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding-left: 10px;
 }
 
-.tree-prefix {
-  color: #ccc;
-  margin-right: 5px;
-
-
-}
-
-.font-bold {
-  font-weight: bold;
-}
-
-.font-normal {
-  font-weight: normal;
-}
-
-.slug-text {
-  color: #666;
-  font-size: 13px;
-  font-style: italic;
-}
-
-.level-badge {
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: bold;
-  color: white;
-}
-
-.action-cell {
+.drag-handle {
+  font-size: 16px;
+  color: #adb5bd;
+  cursor: grab;
+  width: 20px;
   text-align: center;
 }
+.level-0 .drag-handle {
+  color: #0050b8;
+  font-size: 18px;
+}
 
-.btn-icon {
-  border: none;
-  background: transparent;
+.node-name {
+  font-size: 14px;
+  color: #333;
+}
+.level-0 .node-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.node-count {
+  font-size: 12px;
+  color: #888;
+  font-weight: normal;
+  margin-left: 5px;
+}
+
+.node-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.node-slug {
+  font-size: 12px;
+  color: #999;
+  font-style: italic;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   4. NÚT BẤM TRONG DANH SÁCH (ĐỀU VÀ ĐẸP)
+   ========================================= */
+.ind-actions {
+  display: flex;
+  gap: 8px; /* Tăng khoảng cách nút */
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.node-content:hover .ind-actions {
+  opacity: 1;
+}
+
+/* Nút vuông bo góc hiện đại */
+.btn-sm {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px; /* Bo góc mềm mại */
+  border: 1px solid transparent;
   cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
+/* Nút Sửa: Màu xám nhẹ, hover xanh */
 .btn-edit {
-  color: #1677ff;
+  background-color: #f0f2f5;
+  color: #4b5563;
+  border-color: #d1d5db;
 }
-
 .btn-edit:hover {
-  color: #0958d9;
+  background-color: #e5e7eb;
+  color: #0050b8;
+  border-color: #0050b8;
 }
 
-
+/* Nút Xóa: Màu đỏ nhạt, hover đỏ đậm */
 .btn-delete {
-  color: #dc3545;
+  background-color: #fff1f0;
+  color: #ff4d4f;
+  border-color: #ffccc7;
+}
+.btn-delete:hover {
+  background-color: #ff4d4f;
+  color: #fff;
+  border-color: #ff4d4f;
 }
 
+/* Icon Toggle */
+.toggle-icon {
+  font-size: 12px;
+  color: #666;
+  transition: transform 0.2s;
+  width: 20px;
+  text-align: center;
+}
+.toggle-icon.expanded {
+  transform: rotate(180deg);
+}
+.toggle-icon.hidden {
+  visibility: hidden;
+}
+
+/* =========================================
+   5. DROPDOWN CON
+   ========================================= */
+.node-children {
+  background-color: #fff;
+  padding-left: 30px !important;
+  margin-left: 0 !important;
+  border: none !important;
+  animation: slideDown 0.2s ease-out;
+}
+.level-0 > .node-children {
+  padding-left: 0 !important;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   6. FORM STYLES (ĐỒNG BỘ KÍCH THƯỚC)
+   ========================================= */
+.form-group {
+  margin-bottom: 18px; /* Tăng khoảng cách cho thoáng */
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+}
+
+/* Input & Select đồng bộ chiều cao 40px */
+.form-control,
+.custom-select-trigger {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  background-color: #fff;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+/* Fix riêng cho textarea (không cố định height) */
+textarea.form-control {
+  height: auto;
+  min-height: 80px;
+  padding: 10px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-control:focus {
+  border-color: #0050b8;
+  box-shadow: 0 0 0 3px rgba(0, 80, 184, 0.1);
+  outline: none;
+}
+
+/* Nút Submit Chính */
+.btn-primary {
+  background: #0050b8;
+  width: 100%;
+  height: 42px; /* Chiều cao chuẩn */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+.btn-primary:hover {
+  background: #003d8f;
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Nút Hủy (Secondary) */
+.btn-secondary {
+  background: #f8f9fa;
+  color: #666;
+  border: 1px solid #ddd;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 0;
+}
+.btn-secondary:hover {
+  background: #eee;
+  color: #333;
+}
+
+/* Trạng thái trống (Empty State) */
 .empty-state {
   text-align: center;
-  padding: 30px;
+  padding: 40px 20px;
+  color: #adb5bd;
+}
+.empty-state p {
+  font-size: 14px;
+  margin-top: 15px;
+  line-height: 1.5;
   color: #888;
 }
 
-.modal-box.big {
+/* =========================================
+   7. CUSTOM SELECT (DROPDOWN CHỌN CHA)
+   ========================================= */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select-trigger {
+  justify-content: space-between;
+  cursor: pointer;
+  color: #333;
+}
+.custom-select-trigger:hover {
+  border-color: #b0b0b0;
+}
+
+.custom-select-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  margin-top: 4px;
+  max-height: 300px;
   overflow-y: auto;
-  width : 70% ;
+  animation: fadeIn 0.1s ease-out;
 }
 
-.modal-box select,
-.modal-box input
- {
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.custom-select-search {
+  position: sticky;
+  top: 0;
+  background: #fff;
   padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
-}
-.modal-box textarea{
-  height : 150px ; 
+  border-bottom: 1px solid #eee;
+  z-index: 10;
 }
 
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
+.custom-select-search input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #0050b8;
+  border-radius: 4px;
+  outline: none;
+  font-size: 13px;
+}
+
+.custom-option {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background 0.1s;
   display: flex;
-  justify-content: center;
   align-items: center;
-  z-index: 999;
+  border-bottom: 1px solid #f9f9f9;
 }
 
-.modal-box {
-  background: white;
-  padding: 25px;
-  border-radius: 10px;
-  width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.custom-option:last-child {
+  border-bottom: none;
 }
 
-.modal-box input,
-.modal-box textarea {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+.custom-option:hover {
+  background-color: #f0f7ff;
+  color: #0050b8;
 }
 
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+.custom-option.selected {
+  background-color: #e6f7ff;
+  color: #0050b8;
+  font-weight: 600;
 }
 
-.btn-save {
-  background: #007bff;
-  border-radius: 50px;
-  padding: 10px 10px ;
+.custom-option.disabled {
+  color: #ccc;
+  cursor: not-allowed;
+  background: #f9f9f9;
+}
+
+.arrow-down {
+  font-size: 10px;
+  color: #666;
+}
+
+.truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-guide {
+  color: #ccc;
+  margin-right: 8px;
+  font-family: monospace;
+}
+/* =====================================================
+   DARK MODE - LIST INDUSTRIES
+   ===================================================== */
+
+/* Layout nền chính */
+body.dark .ind-container {
+  background-color: #0f1115; /* Rất tối để nổi bật các panel */
+}
+
+/* Panel Form (Cột trái) & Header */
+body.dark .ind-panel-form {
+  background-color: #111827;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  color: #e5e7eb;
+}
+
+body.dark .form-title {
+  color: #60a5fa;
+  border-bottom-color: #374151;
+}
+
+body.dark .form-title span strong {
+  color: #e5e7eb;
+}
+
+/* Input Fields trong Form */
+body.dark .form-control,
+body.dark .custom-select-trigger {
+  background-color: #1f2937;
+  border: 1px solid #374151;
+  color: #e5e7eb;
+}
+
+body.dark .form-control:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.25);
+}
+
+body.dark .form-label {
+  color: #cbd5e1;
+}
+
+/* Nút Hủy & Action Buttons */
+body.dark .btn-secondary {
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #e5e7eb;
+}
+body.dark .btn-secondary:hover {
+  background-color: #4b5563;
+}
+
+body.dark .btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+}
+body.dark .btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+}
+
+/* --- DANH SÁCH (TREE NODES) --- */
+
+/* Node Level 0 (Card cha) */
+body.dark .tree-node.level-0 {
+  background-color: #111827;
+  border-color: #2d3748;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Header của Level 0 */
+body.dark .level-0 > .node-content {
+  background-color: #1f2937;
+  color: #e5e7eb;
+}
+body.dark .level-0 > .node-content:hover {
+  background-color: #374151;
+}
+body.dark .level-0.expanded > .node-content {
+  border-bottom-color: #374151;
+}
+
+/* Các Node con & Đường kẻ */
+body.dark .tree-node.level-other {
+  border-top-color: #2d3748;
+}
+
+body.dark .node-content:hover {
+  background-color: #1f2937;
+}
+
+body.dark .node-children {
+  background-color: #111827;
+}
+
+/* Text trong Node */
+body.dark .node-name {
+  color: #e5e7eb;
+}
+body.dark .level-0 .node-name {
+  color: #60a5fa; /* Làm nổi bật tiêu đề cha */
+}
+
+body.dark .node-count {
+  color: #9ca3af;
+}
+
+body.dark .node-slug {
+  color: #6b7280;
+}
+
+/* Icons & Buttons nhỏ */
+body.dark .drag-handle {
+  color: #4b5563;
+}
+body.dark .level-0 .drag-handle {
+  color: #60a5fa;
+}
+
+body.dark .btn-edit {
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #e5e7eb;
+}
+body.dark .btn-edit:hover {
+  background-color: #4b5563;
+  color: #60a5fa;
+  border-color: #60a5fa;
+}
+
+body.dark .btn-delete {
+  background-color: rgba(220, 38, 38, 0.15); /* Đỏ tối */
+  border-color: rgba(220, 38, 38, 0.3);
+}
+body.dark .btn-delete:hover {
+  background-color: #ef4444;
   color: white;
 }
-.btn-remove {
-  background: #ddd8d8;
-  border-radius: 50px;
-  padding: 10px 10px ;
-  color: #333;
+
+body.dark .toggle-icon {
+  color: #9ca3af;
+}
+
+/* Empty State */
+body.dark .empty-state {
+  color: #6b7280;
+}
+body.dark .empty-state p {
+  color: #9ca3af;
+}
+
+/* Dropdown chọn cha trong Form Sửa */
+body.dark .custom-select-options {
+  background-color: #1f2937;
+  border-color: #374151;
+}
+body.dark .custom-select-search {
+  background-color: #1f2937;
+  border-bottom-color: #374151;
+}
+body.dark .custom-select-search input {
+  background-color: #111827;
+  border-color: #374151;
+  color: #e5e7eb;
+}
+body.dark .custom-option {
+  color: #e5e7eb;
+  border-bottom-color: #374151;
+}
+body.dark .custom-option:hover,
+body.dark .custom-option.selected {
+  background-color: rgba(96, 165, 250, 0.15);
+  color: #60a5fa;
 }

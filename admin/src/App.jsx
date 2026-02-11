@@ -18,6 +18,9 @@ import AddNews from "./pages/News/addNews";
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
 
+// --- [MỚI] 1. Import trang chỉnh sửa chi tiết ---
+import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
+
 import "./App.css";
 
 function Layout() {
@@ -43,6 +46,11 @@ function Layout() {
 
             <Route path="/industries/add" element={<AddIndustries />} />
             <Route path="/industries/list" element={<ListIndustries />} />
+
+            {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
+            {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}
+            <Route path="/industries/details/:subSlug" element={<AdminApplicationDetail />} />
+            
           </Routes>
         </div>
       </div>
