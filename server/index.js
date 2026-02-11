@@ -6,9 +6,10 @@ const sequelize = require('./config/database');
 const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
 const navigationRoutes = require('./routes/navigationRoutes');
-
-// --- [MỚI] 1. Import route applications vừa tạo ---
-const applicationRoutes = require('./routes/applications'); 
+const applicationRoutes = require('./routes/applications');
+const newsRoutes = require('./routes/newsRoutes');
+const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
+const NewsCategory = require('./models/NewsCategory');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -20,12 +21,12 @@ app.use(express.json());
 app.use('/api/navigation', navigationRoutes);
 app.use('/api/industries', industryRoutes);
 app.use('/api/banners', bannerRoutes);
-
-// --- [MỚI] 2. Đăng ký route này với server ---
 app.use('/api/applications', applicationRoutes);
+app.use('/api/news', newsRoutes);
+app.use('/api/news-categories', newsCategoryRoutes);
 
 // Kết nối Database và chạy Server
-sequelize.sync().then(() => {
+sequelize.sync({ alter: true }).then(() => {
   console.log('✅ MySQL Database connected & synced');
   app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
