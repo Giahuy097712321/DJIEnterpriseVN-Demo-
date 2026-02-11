@@ -23,12 +23,9 @@ const INITIAL_MENU_DATA = {
   "Hỗ trợ": {
     type: 'simple',
     columns: [
-      { title: 'Bảo mật dữ liệu', desc: 'Đặt dữ liệu của bạn lên hàng đầu', link: '/data-security' },
-      { title: 'Yêu cầu dịch vụ', desc: 'Bắt đầu hành trình dịch vụ', link: '/service-request' },
-      { title: 'DJI Care Enterprise', desc: 'Bảo vệ đội bay toàn diện', link: '/care' },
-      { title: 'Đào tạo UTC', desc: 'Trung tâm đào tạo UAS' },
-      { title: 'An toàn bay', desc: 'Mẹo, Quy định và Mở khóa vùng bay' },
-      { title: 'Chương trình bảo trì', desc: 'Giữ cho đội bay luôn hoạt động' }
+      { title: 'Bảo mật dữ liệu', desc: 'Đặt dữ liệu của bạn lên hàng đầu', link: '/support/data-security' },
+      { title: 'Yêu cầu dịch vụ', desc: 'Bắt đầu hành trình dịch vụ', link: '/support/service-request' },
+      { title: 'DJI Care Enterprise', desc: 'Bảo vệ đội bay toàn diện', link: '/support/care' }
     ]
   },
   "Tin tức": {
@@ -36,7 +33,7 @@ const INITIAL_MENU_DATA = {
     columns: [
       { title: 'Blog', desc: 'Thông tin mới nhất về drone doanh nghiệp' },
       { title: 'Câu chuyện người dùng', desc: 'Các nhà lãnh đạo ngành ứng dụng drone như thế nào' },
-      { title: 'Tin tức', desc: 'Cập nhật xu hướng drone mới nhất' },
+      { title: 'Tin tức', desc: 'Cập nhật xu hướng drone mới nhất', link: '/insights/news' },
       { title: 'Bản đồ cứu hộ', desc: 'Drone đã giúp cứu người trên khắp thế giới' }
     ]
   }
