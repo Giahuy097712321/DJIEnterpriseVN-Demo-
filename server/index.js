@@ -6,6 +6,7 @@ const sequelize = require('./config/database');
 const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
 const navigationRoutes = require('./routes/navigationRoutes');
+const loginRoutes = require('./routes/login'); // Import route login
 
 // --- [MỚI] 1. Import route applications vừa tạo ---
 const applicationRoutes = require('./routes/applications'); 
@@ -20,6 +21,7 @@ app.use(express.json());
 app.use('/api/navigation', navigationRoutes);
 app.use('/api/industries', industryRoutes);
 app.use('/api/banners', bannerRoutes);
+app.use('/api/login', loginRoutes); // Đăng ký route login
 
 // --- [MỚI] 2. Đăng ký route này với server ---
 app.use('/api/applications', applicationRoutes);
