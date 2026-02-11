@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaHome, FaAngleRight, FaIndustry, FaWpexplorer } from "react-icons/fa";
+// Đã thêm FaBoxOpen vào dòng import bên dưới
+import { FaHome, FaAngleRight, FaIndustry, FaWpexplorer, FaBoxOpen } from "react-icons/fa";
 import { IoNewspaper } from "react-icons/io5";
 import { GiArchiveResearch } from "react-icons/gi";
 import { MdAdminPanelSettings } from "react-icons/md";
@@ -25,7 +26,6 @@ const Sidebar = () => {
     localStorage.removeItem("token"); // hoặc clear auth
     window.location.href = "/login";  // redirect
   };
-
 
   const toggleSubmenu = (index) => {
     if (activeTab === index) {
@@ -68,7 +68,28 @@ const Sidebar = () => {
           )}
         </li>
 
-        {/* QUẢN LÝ DANH MỤC */}
+        {/* --- PHẦN MỚI THÊM: QUẢN LÝ SẢN PHẨM (Index 15) --- */}
+        <li>
+          <div
+            className={`menu-btn ${activeTab === 15 && openSub ? "active" : ""}`}
+            onClick={() => toggleSubmenu(15)}
+          >
+            <FaBoxOpen className="icon" />
+            <span>Quản Lý Sản Phẩm</span>
+            <FaAngleRight className={`arrow ${activeTab === 15 && openSub ? "rotate" : ""}`} />
+          </div>
+
+          {activeTab === 15 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/products/list">Danh sách sản phẩm</Link></li>
+              {/* Bạn có thể thêm link thêm sản phẩm nếu cần */}
+              {/* <li><Link to="/products/add">Thêm sản phẩm</Link></li> */}
+            </ul>
+          )}
+        </li>
+        {/* -------------------------------------------------- */}
+
+        {/* QUẢN LÝ DANH MỤC (Đang ẩn) */}
         {/* <li>
           <div
             className={`menu-btn ${activeTab === 2 && openSub ? "active" : ""}`}
@@ -78,16 +99,7 @@ const Sidebar = () => {
             <span>Quản Lý Danh Mục</span>
             <FaAngleRight className={`arrow ${activeTab === 2 && openSub ? "rotate" : ""}`} />
           </div>
-
-          {activeTab === 2 && openSub && (
-            <ul className="submenu">
-              <li><Link to="/categories">Danh sách danh mục (Test)</Link></li>
-              <li><Link to="/categories/level-1">Danh mục Lv 1 (Test)</Link></li>
-              <li><Link to="/categories/level-2">Danh mục Lv 2 (Test)</Link></li>
-              <li><Link to="/categories/level-3">Danh mục Lv 3 (Test)</Link></li>
-              <li><Link to="/categories/level-4">Danh mục Lv 4 (Test)</Link></li>
-            </ul>
-          )}
+          ...
         </li> */}
 
         {/* QUẢN LÝ LĨNH VỰC */}
@@ -103,7 +115,6 @@ const Sidebar = () => {
 
           {activeTab === 3 && openSub && (
             <ul className="submenu">
-              {/* SỬA DÒNG NÀY: Từ to="/" thành to="/industries/list" */}
               <li><Link to="/industries/list">Danh sách lĩnh vực</Link></li>
               <li><Link to="/industries/add">Thêm lĩnh vực</Link></li>
             </ul>
@@ -190,7 +201,7 @@ const Sidebar = () => {
           <div className={`menu-btn ${activeTab === 11 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(11)}>
             <MdEco className="icon" />
             <span>Quản Lý Hệ Sinh Thái</span>
-            <FaAngleRight className={`arrow ${activeTab === 1 && openSub ? "rotate" : ""}`} />
+            <FaAngleRight className={`arrow ${activeTab === 11 && openSub ? "rotate" : ""}`} />
           </div>
           {activeTab === 11 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
         </li>
@@ -205,6 +216,7 @@ const Sidebar = () => {
           {activeTab === 12 && openSub && (<ul className="submenu"><li><Link to="/">Các liên hệ</Link></li></ul>)}
         </li>
 
+        {/* Yêu Cầu Dịch Vụ */}
         <li>
           <div className={`menu-btn ${activeTab === 13 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(13)}>
             <GrServices className="icon" />
@@ -224,7 +236,6 @@ const Sidebar = () => {
           {activeTab === 14 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách footer</Link></li></ul>)}
         </li>
 
-
         <li className="logout-btn">
           <div className="menu-btn logout-btn" onClick={handleLogout}>
             <FiLogOut className="icon" />
@@ -232,10 +243,6 @@ const Sidebar = () => {
           </div>
         </li>
       </ul>
-
-      {/* LOGOUT */}
-
-
     </div>
   );
 };

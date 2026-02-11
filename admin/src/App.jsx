@@ -17,6 +17,7 @@ import Login from "./pages/Login/login";
 import AddNews from "./pages/News/addNews";
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
+import ListProducts from "./pages/productsManager/ListProducts";
 
 // --- [MỚI] 1. Import trang chỉnh sửa chi tiết ---
 import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
@@ -46,6 +47,9 @@ function Layout() {
 
             <Route path="/industries/add" element={<AddIndustries />} />
             <Route path="/industries/list" element={<ListIndustries />} />
+
+            {/* --- [BỔ SUNG] 2. Thêm Route cho danh sách sản phẩm --- */}
+            <Route path="/products/list" element={<ListProducts />} />
 
             {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
             {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}

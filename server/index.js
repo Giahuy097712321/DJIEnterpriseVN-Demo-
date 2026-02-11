@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const sequelize = require('./config/database');
-
+const productManagerRoutes = require('./routes/productManager');
 const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
 const navigationRoutes = require('./routes/navigationRoutes');
@@ -20,8 +20,7 @@ app.use(express.json());
 app.use('/api/navigation', navigationRoutes);
 app.use('/api/industries', industryRoutes);
 app.use('/api/banners', bannerRoutes);
-
-// --- [MỚI] 2. Đăng ký route này với server ---
+app.use('/api/product-manager', productManagerRoutes);
 app.use('/api/applications', applicationRoutes);
 
 // Kết nối Database và chạy Server
