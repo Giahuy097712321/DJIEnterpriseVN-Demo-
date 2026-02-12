@@ -1,111 +1,121 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./product.css";
 
-// Định nghĩa danh mục
-const CATEGORIES = [
-  { id: "drones", label: "Thiết bị bay", isNew: true },
-  { id: "payloads", label: "Thiết bị tải" },
-  { id: "remote", label: "Giải pháp vận hành từ xa" },
-  { id: "software", label: "Phần mềm" },
-  { id: "accessories", label: "Phụ kiện" },
-];
-
-// Dữ liệu sản phẩm (đã thêm category để lọc)
-const PRODUCTS_DATA = [
-  {
-    id: 1,
-    category: "drones",
-    name: "DJI Matrice 400",
-    desc: "Thời gian bay mở rộng, Hiệu suất tốc độ cao | Tải trọng 6kg với khả năng tương thích đa dạng | Chuyến bay an toàn và tin cậy | Nâng cao trí tuệ và hiệu quả | Tự động hóa vận hành dễ dàng hơn | Nâng cấp phụ kiện toàn diện",
-    image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-  },
-  {
-    id: 2,
-    category: "drones",
-    name: "DJI Matrice 4 Series",
-    desc: "Chức năng vận hành thông minh | Xuất sắc trong môi trường ánh sáng yếu | Tầm nhìn rõ nét và hình ảnh ổn định | Lập bản đồ chính xác hiệu quả cao | Tăng cường an toàn bay | Nâng cấp phụ kiện toàn diện",
-    image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-  },
-  {
-    id: 3,
-    category: "drones",
-    name: "Matrice 350 RTK",
-    desc: "Thời gian bay tối đa 55 phút | Chuẩn bảo vệ IP55 | Truyền dẫn DJI O3 Enterprise | Tay cầm DJI RC Plus | 400 chu kỳ pin | Cảm biến & Định vị 6 hướng | Camera FPV nhìn đêm | Hỗ trợ đa tải trọng",
-    image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-  },
-  {
-    id: 4,
-    category: "drones",
-    name: "DJI Mavic 3 Enterprise Series",
-    desc: "Nhỏ gọn và linh hoạt | Camera góc rộng CMOS 4/3 | Zoom lai 56× | Camera nhiệt 640×512 px | Thời gian bay tối đa 45 phút | Truyền dẫn DJI O3 Enterprise | Định vị RTK cấp độ centimet | Loa công suất lớn",
-    image: "https://www-cdn.djiits.com/cms/uploads/f23c00b928367ef9c322a62f6016e8c7.png",
-  },
-  // Thêm dữ liệu mẫu cho các tab khác hoạt động
-  {
-    id: 5,
-    category: "payloads",
-    name: "Zenmuse L2",
-    desc: "Cảm biến LiDAR tích hợp cao | Độ chính xác cao | Hiệu quả vượt trội",
-    image: "https://www-cdn.djiits.com/cms/uploads/9f8b9350413009653063544521487532.png",
-  },
-  {
-    id: 6,
-    category: "software",
-    name: "DJI FlightHub 2",
-    desc: "Quản lý hoạt động drone trên nền tảng đám mây toàn diện.",
-    image: "https://www-cdn.djiits.com/cms/uploads/2f2329618165b4528198539276532483.png",
-  },
-];
-
 export default function Product() {
-  const [activeCategory, setActiveCategory] = useState("drones");
+  const [categories, setCategories] = useState([]);
+  const [activeCategory, setActiveCategory] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const filteredProducts = PRODUCTS_DATA.filter(
-    (item) => item.category === activeCategory
-  );
+  // Đường dẫn API (Sửa lại port 5000 nếu server bạn chạy port khác)
+  const API_URL = "http://localhost:5000/api/products";
+
+  // 1. Lấy danh sách Danh mục khi component được mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(`${API_URL}/categories`);
+        const data = await response.json();
+        
+        setCategories(data);
+        
+        // Mặc định chọn category đầu tiên nếu danh sách không rỗng
+        if (data.length > 0) {
+          setActiveCategory(data[0].id);
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải danh mục:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // 2. Lấy danh sách Sản phẩm mỗi khi activeCategory thay đổi
+  useEffect(() => {
+    if (!activeCategory) return;
+
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/items?categoryId=${activeCategory}`);
+        const data = await response.json();
+        setProducts(data);
+      } catch (error) {
+        console.error("Lỗi khi tải sản phẩm:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [activeCategory]);
 
   return (
     <div className="product-page">
       <div className="product-container">
-        {/* Sidebar */}
+        {/* --- SIDEBAR --- */}
         <aside className="sidebar">
           <ul>
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <li
                 key={cat.id}
                 className={activeCategory === cat.id ? "active" : ""}
                 onClick={() => setActiveCategory(cat.id)}
               >
-                {cat.label} {cat.isNew && <span className="badge-new">Mới</span>}
+                {/* Trong DB bảng ProductCategories dùng cột 'name' */}
+                {cat.name} 
               </li>
             ))}
           </ul>
         </aside>
 
-        {/* Content */}
+        {/* --- CONTENT --- */}
         <main className="product-content">
-          <div className="product-grid">
-            {filteredProducts.length > 0 ? (
-              filteredProducts.map((item) => (
-                <div className="product-card" key={item.id}>
-                <div className="card-image-wrapper">
-                  <img src={item.image} alt={item.name} />
-                </div>
-                <h3>{item.name}</h3>
-                <p>{item.desc}</p>
+          {loading ? (
+            <div style={{ textAlign: "center", padding: "40px", color: "#666" }}>
+              Đang tải dữ liệu...
+            </div>
+          ) : (
+            <div className="product-grid">
+              {products.length > 0 ? (
+                products.map((item) => (
+                  <div className="product-card" key={item.id}>
+                    <div className="card-image-wrapper">
+                      {/* Xử lý hiển thị ảnh, nếu DB không có ảnh thì hiện ảnh placeholder */}
+                      <img 
+                        src={item.image && item.image !== "" ? item.image : "https://via.placeholder.com/300?text=No+Image"} 
+                        alt={item.name} 
+                        onError={(e) => {e.target.src = "https://via.placeholder.com/300?text=Error"}}
+                      />
+                    </div>
+                    
+                    <h3>{item.name}</h3>
+                    
+                    {/* Trong DB bảng ProductItems dùng cột 'series' làm mô tả ngắn */}
+                    <p>{item.series || "Thông tin đang cập nhật..."}</p>
 
-                <div className="actions">
-                  <button className="btn btn-primary">Mua ngay</button>
-                  <button className="btn btn-secondary">Tìm hiểu thêm</button>
+                    <div className="actions">
+                      {/* Nút 'Mua ngay' chuyển thành thẻ 'a' để link tới trang chi tiết */}
+                      {item.link ? (
+                        <a href={item.link} className="btn btn-primary" style={{textDecoration: 'none', display:'flex', alignItems:'center'}}>
+                          Xem chi tiết
+                        </a>
+                      ) : (
+                        <button className="btn btn-primary">Mua ngay</button>
+                      )}
+                      
+                      <button className="btn btn-secondary">Liên hệ</button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "#666" }}>
+                  <p>Chưa có sản phẩm nào trong danh mục này.</p>
                 </div>
-              </div>
-              ))
-            ) : (
-              <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "#666" }}>
-                <p>Đang cập nhật sản phẩm...</p>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </main>
       </div>
     </div>
