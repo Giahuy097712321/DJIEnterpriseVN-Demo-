@@ -20,7 +20,7 @@ html, body {
       rgba(0, 0, 0, 0.35),
       rgba(0, 0, 0, 0.35)
     ),
-    url("../../assets/login.png");
+    url("../../assets/pattern.webp");
 
   background-size: cover;
   background-position: center;
@@ -33,7 +33,7 @@ html, body {
 
 /* ================= BOX (GLASS) ================= */
 .login-box {
-  width: 360px;
+  width: 450px;
   padding: 32px;
   border-radius: 18px;
   text-align: center;
@@ -166,7 +166,7 @@ html, body {
 
 /* link style */
 .login-help a{
-  color: #cfcfcf;
+  color: #0008ff !important;
   font-weight: 600;
   text-decoration: none;
   margin-left: 4px;
