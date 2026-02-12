@@ -122,7 +122,7 @@
 
   padding: 8px 14px;
 
-  background: #22c55e; /* xanh lá */
+  background: #22c55e !important; /* xanh lá */
   color: #fff;
 
   border: none;
