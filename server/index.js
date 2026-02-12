@@ -26,7 +26,7 @@ app.use('/api/product-manager', productManagerRoutes);
 app.use('/api/applications', applicationRoutes);
 
 // Kết nối Database và chạy Server
-sequelize.sync().then(() => {
+sequelize.sync({ alter: true }).then(() => {
   console.log('✅ MySQL Database connected & synced');
   app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);

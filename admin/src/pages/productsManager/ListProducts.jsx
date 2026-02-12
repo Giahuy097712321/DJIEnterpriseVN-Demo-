@@ -5,6 +5,7 @@ import {
   FaTrash,
   FaPlus,
   FaBoxOpen,
+  FaTags,
   FaTimes,
   FaSave,
   FaChevronDown,
@@ -12,7 +13,6 @@ import {
   FaLayerGroup,
   FaCompressAlt,
   FaExpandAlt,
-  FaImage,
 } from "react-icons/fa";
 import "./ListProducts.css";
 
@@ -22,28 +22,19 @@ export default function ListProducts() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // State quản lý đóng/mở Series: { "catID-seriesName": true/false }
+  // State quản lý UI
   const [collapsedSeries, setCollapsedSeries] = useState({});
+  const [showSeriesSuggestions, setShowSeriesSuggestions] = useState(false);
 
   // State Danh mục (Cột trái)
   const [isEditingCat, setIsEditingCat] = useState(false);
-  const [catFormData, setCatFormData] = useState({
-    id: "",
-    name: "",
-    row: "top",
-    order: 0,
-  });
+  const [catFormData, setCatFormData] = useState({ id: "", name: "", row: "top", order: 0 });
 
-  // State Sản phẩm (Inline bên phải)
+  // State Sản phẩm (Inline)
   const [activeAddFormCategoryId, setActiveAddFormCategoryId] = useState(null);
   const [activeEditItemId, setActiveEditItemId] = useState(null);
   const [itemFormData, setItemFormData] = useState({
-    id: "",
-    name: "",
-    link: "",
-    series: "",
-    image: "", // Bổ sung trường ảnh
-    order: 0,
+    id: "", name: "", link: "", series: "", image: "", order: 0,
   });
 
   const fetchData = async () => {
@@ -59,19 +50,22 @@ export default function ListProducts() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
-  // --- LOGIC CATEGORY ---
+  // Lọc danh sách Series để gợi ý
+  const existingSeries = [
+    ...new Set(
+      data.flatMap((cat) => (cat.items || []).map((item) => item.series?.trim()))
+          .filter((s) => s && s !== "")
+    ),
+  ].sort();
+
+  // --- QUẢN LÝ DANH MỤC ---
   const handleEditCatClick = (cat) => {
     setIsEditingCat(true);
-    setCatFormData({
-      id: cat.id,
-      name: cat.name,
-      row: cat.row || "top",
-      order: cat.order || 0,
-    });
+    setCatFormData({ id: cat.id, name: cat.name, row: cat.row || "top", order: cat.order || 0 });
+    // Cuộn lên đầu trang hoặc đến form để người dùng biết đang sửa
+    document.querySelector(".ind-panel-form")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSaveCategory = async (e) => {
@@ -86,21 +80,27 @@ export default function ListProducts() {
       const result = await res.json();
       if (result.success) {
         toast.success(result.message);
-        setIsEditingCat(false);
         setCatFormData({ id: "", name: "", row: "top", order: 0 });
+        setIsEditingCat(false);
         fetchData();
       }
-    } catch (err) {
-      toast.error("Lỗi lưu danh mục");
-    }
+    } catch (err) { toast.error("Lỗi lưu danh mục"); }
   };
 
-  // --- LOGIC PRODUCT ITEM ---
+  const handleDeleteCategory = async (id) => {
+    if (!window.confirm("Xóa danh mục này sẽ xóa toàn bộ sản phẩm bên trong?")) return;
+    try {
+      const res = await fetch(`${API_URL}/api/product-manager/category/${id}`, { method: "DELETE" });
+      const result = await res.json();
+      if (result.success) { toast.success(result.message); fetchData(); }
+    } catch (err) { toast.error("Lỗi khi xóa"); }
+  };
+
+  // --- QUẢN LÝ SẢN PHẨM ---
   const handleToggleAddForm = (catId) => {
     setActiveEditItemId(null);
-    if (activeAddFormCategoryId === catId) {
-      setActiveAddFormCategoryId(null);
-    } else {
+    if (activeAddFormCategoryId === catId) setActiveAddFormCategoryId(null);
+    else {
       setActiveAddFormCategoryId(catId);
       setItemFormData({ id: "", name: "", link: "", series: "", image: "", order: 0 });
     }
@@ -110,12 +110,8 @@ export default function ListProducts() {
     setActiveAddFormCategoryId(catId);
     setActiveEditItemId(item.id);
     setItemFormData({
-      id: item.id,
-      name: item.name,
-      link: item.link || "",
-      series: item.series || "",
-      image: item.image || "",
-      order: item.order || 0,
+      id: item.id, name: item.name, link: item.link || "",
+      series: item.series || "", image: item.image || "", order: item.order || 0,
     });
   };
 
@@ -134,29 +130,69 @@ export default function ListProducts() {
         setActiveEditItemId(null);
         fetchData();
       }
-    } catch (err) {
-      toast.error("Lỗi lưu sản phẩm");
-    }
+    } catch (err) { toast.error("Lỗi lưu sản phẩm"); }
   };
 
-  const handleDelete = async (type, id) => {
-    if (!window.confirm(`Xóa ${type === "category" ? "danh mục" : "sản phẩm"} này?`)) return;
-    const endpoint = type === "category" ? `/category/${id}` : `/item/${id}`;
+  const handleDeleteItem = async (id) => {
+    if (!window.confirm("Xóa sản phẩm này?")) return;
     try {
-      const res = await fetch(`${API_URL}/api/product-manager${endpoint}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(`${API_URL}/api/product-manager/item/${id}`, { method: "DELETE" });
       const result = await res.json();
-      if (result.success) {
-        toast.success(result.message);
-        fetchData();
-      }
-    } catch (err) {
-      toast.error("Lỗi khi xóa");
-    }
+      if (result.success) { toast.success(result.message); fetchData(); }
+    } catch (err) { toast.error("Lỗi khi xóa"); }
   };
 
-  // --- LOGIC UI ---
+  // --- QUẢN LÝ SERIES (Logic Client-side giả lập bulk update) ---
+  const handleEditSeries = async (catId, oldSeriesName) => {
+    if (oldSeriesName === "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)") return toast.info("Không thể sửa nhóm mặc định này");
+    
+    const newName = window.prompt("Nhập tên mới cho Series:", oldSeriesName);
+    if (newName === null || newName.trim() === "" || newName === oldSeriesName) return;
+
+    const category = data.find((c) => c.id === catId);
+    if (!category) return;
+
+    // Lọc ra các item thuộc series cũ
+    const itemsToUpdate = category.items.filter((i) => (i.series?.trim().toUpperCase() || "") === oldSeriesName);
+    if (itemsToUpdate.length === 0) return;
+
+    setLoading(true);
+    try {
+      // Gọi API update cho từng item (Do chưa có API bulk update series)
+      await Promise.all(itemsToUpdate.map((item) => 
+        fetch(`${API_URL}/api/product-manager/item/save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...item, series: newName, categoryId: catId }),
+        })
+      ));
+      toast.success("Đã đổi tên Series thành công!");
+      fetchData();
+    } catch (err) { toast.error("Lỗi khi cập nhật Series"); setLoading(false); }
+  };
+
+  const handleDeleteSeries = async (catId, seriesName) => {
+    if (seriesName === "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)") return toast.info("Không thể xóa nhóm mặc định này");
+    if (!window.confirm(`Xóa Series "${seriesName}"? Các sản phẩm sẽ trở thành sản phẩm lẻ.`)) return;
+
+    const category = data.find((c) => c.id === catId);
+    const itemsToUpdate = category.items.filter((i) => (i.series?.trim().toUpperCase() || "") === seriesName);
+
+    setLoading(true);
+    try {
+      await Promise.all(itemsToUpdate.map((item) => 
+        fetch(`${API_URL}/api/product-manager/item/save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...item, series: "", categoryId: catId }),
+        })
+      ));
+      toast.success("Đã xóa Series thành công!");
+      fetchData();
+    } catch (err) { toast.error("Lỗi khi xóa Series"); setLoading(false); }
+  };
+
+  // --- UI LOGIC ---
   const toggleSeries = (catId, seriesName) => {
     const key = `${catId}-${seriesName}`;
     setCollapsedSeries((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -165,12 +201,8 @@ export default function ListProducts() {
   const toggleAll = (shouldCollapse) => {
     const newState = {};
     data.forEach((cat) => {
-      const seriesNames = [
-        ...new Set((cat.items || []).map((i) => i.series?.toUpperCase() || "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)")),
-      ];
-      seriesNames.forEach((s) => {
-        newState[`${cat.id}-${s}`] = shouldCollapse;
-      });
+      const seriesNames = [...new Set((cat.items || []).map(i => i.series?.toUpperCase() || "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)"))];
+      seriesNames.forEach((s) => (newState[`${cat.id}-${s}`] = shouldCollapse));
     });
     setCollapsedSeries(newState);
   };
@@ -189,211 +221,150 @@ export default function ListProducts() {
       {/* CỘT TRÁI: PANEL ĐIỀU KHIỂN */}
       <div className="ind-panel-form">
         <div className="form-title">
-          <span>{isEditingCat ? "SỬA" : "THÊM"} DANH MỤC</span>
+          <span>{isEditingCat ? "SỬA DANH MỤC" : "THÊM DANH MỤC"}</span>
           {isEditingCat && (
-            <button className="btn-cancel-mini" onClick={() => setIsEditingCat(false)}>
-              <FaTimes />
-            </button>
+            <button className="btn-cancel" onClick={() => { setIsEditingCat(false); setCatFormData({ id: "", name: "", row: "top", order: 0 }); }}>Hủy</button>
           )}
         </div>
         <form onSubmit={handleSaveCategory}>
           <div className="form-group">
             <label className="form-label">Tên danh mục</label>
-            <input
-              className="form-control"
-              value={catFormData.name}
-              onChange={(e) => setCatFormData({ ...catFormData, name: e.target.value })}
-              placeholder="VD: Drones, Phụ kiện..."
-            />
+            <input className="form-control" value={catFormData.name} onChange={(e) => setCatFormData({ ...catFormData, name: e.target.value })} placeholder="VD: Flycam, Phụ kiện..." />
           </div>
           <div className="form-group">
-            <label className="form-label">Vị trí hiển thị</label>
-            <select
-              className="form-control"
-              value={catFormData.row}
-              onChange={(e) => setCatFormData({ ...catFormData, row: e.target.value })}
-            >
-              <option value="top">Hàng Trên (TOP)</option>
-              <option value="bottom">Hàng Dưới (BOTTOM)</option>
+            <label className="form-label">Hàng hiển thị</label>
+            <select className="form-control" value={catFormData.row} onChange={(e) => setCatFormData({ ...catFormData, row: e.target.value })}>
+              <option value="top">TOP (Hàng trên)</option>
+              <option value="bottom">BOTTOM (Hàng dưới)</option>
             </select>
           </div>
           <button type="submit" className="btn-primary" style={{ width: "100%" }}>
-            <FaSave /> {isEditingCat ? "Cập Nhật" : "Lưu Danh Mục"}
+            <FaSave /> {isEditingCat ? "Cập Nhật Danh Mục" : "Lưu Danh Mục"}
           </button>
         </form>
-
         <div className="global-controls">
           <p className="control-label">Tiện ích quản lý:</p>
           <div className="control-buttons">
-            <button className="btn-utility" onClick={() => toggleAll(false)}>
-              <FaExpandAlt /> Mở hết
-            </button>
-            <button className="btn-utility" onClick={() => toggleAll(true)}>
-              <FaCompressAlt /> Đóng hết
-            </button>
+            <button className="btn-utility" onClick={() => toggleAll(false)}><FaExpandAlt /> Mở hết</button>
+            <button className="btn-utility" onClick={() => toggleAll(true)}><FaCompressAlt /> Đóng hết</button>
           </div>
         </div>
       </div>
 
-      {/* CỘT PHẢI: DANH SÁCH TREE */}
+      {/* CỘT PHẢI: DANH SÁCH */}
       <div className="ind-panel-list">
-        {loading ? (
-          <div className="empty-state">Đang tải dữ liệu...</div>
-        ) : (
-          data.map((cat) => {
-            const grouped = groupItemsBySeries(cat.items || []);
-            const isFormOpen = activeAddFormCategoryId === cat.id;
+        {data.map((cat) => {
+          const grouped = groupItemsBySeries(cat.items || []);
+          const isFormOpen = activeAddFormCategoryId === cat.id;
 
-            return (
-              <div key={cat.id} className={`cat-card-wrapper level-0 ${cat.row}`}>
-                <div className="cat-card-header">
-                  <div className="cat-header-left">
-                    <FaLayerGroup className="cat-icon" />
-                    <span className="cat-title">{cat.name}</span>
-                    <span className={`badge-status ${cat.row}`}>{cat.row.toUpperCase()}</span>
-                  </div>
-                  <div className="cat-header-right">
-                    <button
-                      className="btn-icon-s"
-                      style={{ marginRight: 8 }}
-                      onClick={() => handleEditCatClick(cat)}
-                      title="Sửa danh mục"
-                    >
+          return (
+            <div key={cat.id} className={`cat-card-wrapper level-0 ${cat.row}`}>
+              <div className="cat-card-header">
+                <div className="cat-header-left">
+                  <FaLayerGroup className="cat-icon" />
+                  <span className="cat-title">{cat.name}</span>
+                  <span className={`badge-status ${cat.row}`}>{cat.row.toUpperCase()}</span>
+                </div>
+
+                <div className="cat-header-right">
+                  {/* Action group chứa Sửa/Xóa để nằm ngang hàng */}
+                  <div className="cat-action-group">
+                    <button className="btn-sm" onClick={() => handleEditCatClick(cat)} title="Sửa danh mục">
                       <FaEdit />
                     </button>
-                    <button
-                      className="btn-icon-s btn-del"
-                      style={{ marginRight: 15 }}
-                      onClick={() => handleDelete("category", cat.id)}
-                      title="Xóa danh mục"
-                    >
+                    <button className="btn-sm btn-del" onClick={() => handleDeleteCategory(cat.id)} title="Xóa danh mục">
                       <FaTrash />
                     </button>
-                    <button
-                      className={`btn-toggle-add ${isFormOpen ? "is-open" : ""}`}
-                      onClick={() => handleToggleAddForm(cat.id)}
-                    >
-                      {isFormOpen ? <FaTimes /> : <FaPlus />}
-                    </button>
                   </div>
-                </div>
-
-                <div className="cat-card-body">
-                  {isFormOpen && (
-                    <div className="modern-inline-form">
-                      <div className="form-inner-header">
-                        {activeEditItemId ? <FaEdit /> : <FaPlus />}
-                        {activeEditItemId ? ` SỬA: ${itemFormData.name}` : ` THÊM SẢN PHẨM VÀO: ${cat.name}`}
-                      </div>
-                      <div className="form-grid-layout">
-                        <div className="input-field">
-                          <label>Tên sản phẩm</label>
-                          <input
-                            value={itemFormData.name}
-                            onChange={(e) => setItemFormData({ ...itemFormData, name: e.target.value })}
-                            placeholder="Tên..."
-                          />
-                        </div>
-                        <div className="input-field">
-                          <label>Series</label>
-                          <input
-                            value={itemFormData.series}
-                            onChange={(e) => setItemFormData({ ...itemFormData, series: e.target.value })}
-                            placeholder="VD: MAVIC 3 SERIES"
-                          />
-                        </div>
-                        <div className="input-field">
-                          <label>Đường dẫn</label>
-                          <input
-                            value={itemFormData.link}
-                            onChange={(e) => setItemFormData({ ...itemFormData, link: e.target.value })}
-                            placeholder="/products/abc"
-                          />
-                        </div>
-                        <div className="input-field">
-                          <label>Link ảnh</label>
-                          <input
-                            value={itemFormData.image}
-                            onChange={(e) => setItemFormData({ ...itemFormData, image: e.target.value })}
-                            placeholder="https://..."
-                          />
-                        </div>
-                      </div>
-                      <div className="form-footer-action">
-                        {activeEditItemId && (
-                          <button
-                            className="btn-utility"
-                            style={{ width: "auto", marginRight: 10 }}
-                            onClick={() => {
-                              setActiveEditItemId(null);
-                              setActiveAddFormCategoryId(null);
-                            }}
-                          >
-                            Hủy
-                          </button>
-                        )}
-                        <button className="btn-save-item" onClick={() => handleSaveItem(cat.id)}>
-                          <FaSave /> {activeEditItemId ? "Cập Nhật" : "Lưu Sản Phẩm"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {Object.keys(grouped).map((seriesName) => {
-                    const key = `${cat.id}-${seriesName}`;
-                    const isCollapsed = collapsedSeries[key];
-                    const isIndividual = seriesName.includes("KHÔNG CÓ SERIES");
-
-                    return (
-                      <div key={seriesName} className={`series-block ${isIndividual ? "is-misc" : ""}`}>
-                        <div
-                          className={`series-row-header ${isCollapsed ? "collapsed" : ""}`}
-                          onClick={() => toggleSeries(cat.id, seriesName)}
-                        >
-                          <div className="series-info">
-                            {isCollapsed ? <FaChevronRight /> : <FaChevronDown />}
-                            <span className="series-text">{seriesName}</span>
-                          </div>
-                          <span className="count-label">{grouped[seriesName].length} SP</span>
-                        </div>
-
-                        {!isCollapsed && (
-                          <div className="items-container">
-                            {grouped[seriesName].map((item) => (
-                              <div key={item.id} className="item-row">
-                                <div className="item-info">
-                                  {item.image ? (
-                                    <img src={item.image} alt="" className="item-product-img" />
-                                  ) : (
-                                    <div className="item-product-img-placeholder">
-                                      <FaBoxOpen />
-                                    </div>
-                                  )}
-                                  <div className="item-text-group">
-                                    <span className="item-name">{item.name}</span>
-                                    <span className="item-link-hint">{item.link}</span>
-                                  </div>
-                                </div>
-                                <div className="item-actions">
-                                  <button className="btn-icon-s" onClick={() => handleEditItemClick(cat.id, item)}>
-                                    <FaEdit />
-                                  </button>
-                                  <button className="btn-icon-s btn-del" onClick={() => handleDelete("item", item.id)}>
-                                    <FaTrash />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {/* Nút cộng tách biệt một khoảng nhỏ */}
+                  <button className={`btn-toggle-add ${isFormOpen ? "is-open" : ""}`} onClick={() => handleToggleAddForm(cat.id)}>
+                    {isFormOpen ? <FaTimes /> : <FaPlus />}
+                  </button>
                 </div>
               </div>
-            );
-          })
-        )}
+
+              <div className="cat-card-body">
+                {isFormOpen && (
+                  <div className="modern-inline-form">
+                    <div className="form-inner-header">
+                      {activeEditItemId ? <FaEdit /> : <FaPlus />} {activeEditItemId ? "SỬA SẢN PHẨM" : "THÊM SẢN PHẨM"}
+                    </div>
+                    <div className="form-grid-layout">
+                      <div className="input-field"><label>Tên sản phẩm</label><input value={itemFormData.name} onChange={(e) => setItemFormData({ ...itemFormData, name: e.target.value })} /></div>
+                      <div className="input-field series-input-container">
+                        <label>Series</label>
+                        <div className="combobox-wrapper">
+                          <input value={itemFormData.series} onChange={(e) => setItemFormData({ ...itemFormData, series: e.target.value })} onFocus={() => setShowSeriesSuggestions(true)} onBlur={() => setTimeout(() => setShowSeriesSuggestions(false), 200)} placeholder="Chọn hoặc nhập..." />
+                          <FaChevronDown className={`combobox-icon ${showSeriesSuggestions ? "open" : ""}`} />
+                          {showSeriesSuggestions && (
+                            <div className="series-dropdown">
+                              {existingSeries.filter((s) => s.toLowerCase().includes(itemFormData.series.toLowerCase())).map((s) => (
+                                <div key={s} className="dropdown-item" onClick={() => setItemFormData({ ...itemFormData, series: s })}>
+                                  {s}
+                                </div>
+                              ))}
+                              <div className="dropdown-create-hint">Nhập tên mới để tạo Series</div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="input-field"><label>Đường dẫn</label><input value={itemFormData.link} onChange={(e) => setItemFormData({ ...itemFormData, link: e.target.value })} /></div>
+                      <div className="input-field"><label>Link ảnh</label><input value={itemFormData.image} onChange={(e) => setItemFormData({ ...itemFormData, image: e.target.value })} placeholder="https://..." /></div>
+                    </div>
+                    <div className="form-footer-action">
+                      <button className="btn-save-item" onClick={() => handleSaveItem(cat.id)}><FaSave /> {activeEditItemId ? "Cập Nhật Sản Phẩm" : "Lưu Sản Phẩm"}</button>
+                    </div>
+                  </div>
+                )}
+
+                {Object.keys(grouped).map((seriesName) => {
+                  const key = `${cat.id}-${seriesName}`;
+                  const isCollapsed = collapsedSeries[key];
+                  return (
+                    <div key={seriesName} className="series-block">
+                      <div className={`series-row-header ${isCollapsed ? "collapsed" : ""}`} onClick={() => toggleSeries(cat.id, seriesName)}>
+                        <div className="series-info">
+                          {isCollapsed ? <FaChevronRight /> : <FaChevronDown />}
+                          <FaTags className="series-tag" />
+                          <span className="series-text">{seriesName}</span>
+                        </div>
+                        
+                        <div className="series-actions-right">
+                          <span className="count-label">{grouped[seriesName].length} SP</span>
+                          {/* Nhóm nút Sửa/Xóa Series */}
+                          <div className="series-button-group" onClick={(e) => e.stopPropagation()}>
+                            <button className="btn-series-action" onClick={() => handleEditSeries(cat.id, seriesName)} title="Sửa Series">
+                              <FaEdit />
+                            </button>
+                            <button className="btn-series-action btn-series-del" onClick={() => handleDeleteSeries(cat.id, seriesName)} title="Xóa Series">
+                              <FaTrash />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      {!isCollapsed && (
+                        <div className="items-container">
+                          {grouped[seriesName].map((item) => (
+                            <div key={item.id} className="item-row">
+                              <div className="item-info">
+                                {item.image ? <img src={item.image} alt={item.name} className="item-prod-img" /> : <div className="item-prod-img placeholder"><FaBoxOpen /></div>}
+                                <div className="item-details"><span className="item-name">{item.name}</span><span className="item-link">{item.link}</span></div>
+                              </div>
+                              <div className="item-actions">
+                                <button className="btn-icon-s" onClick={() => handleEditItemClick(cat.id, item)}><FaEdit /></button>
+                                <button className="btn-icon-s btn-del" onClick={() => handleDeleteItem(item.id)}><FaTrash /></button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
