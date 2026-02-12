@@ -118,6 +118,8 @@ function App() {
           <Route path="/insights/news" element={<News />} />
           <Route path="/insights/news/:id" element={<NewsDetail />} />
 
+          <Route path="/ecosystem" element={<Ecosystem />} />
+
           {/* Hệ sinh thái */}
           <Route path="/ecosystem" element={<Ecosystem />} />
 

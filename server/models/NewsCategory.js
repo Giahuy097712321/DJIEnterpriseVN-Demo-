@@ -7,9 +7,15 @@ const NewsCategory = sequelize.define('NewsCategory', {
     primaryKey: true, 
     autoIncrement: true 
   },
-  name: { 
+  nameEn: { 
     type: DataTypes.STRING(100), 
-    allowNull: false
+    allowNull: false,
+    field: 'name_en'
+  },
+  nameVi: { 
+    type: DataTypes.STRING(100), 
+    allowNull: false,
+    field: 'name_vi'
   },
   order: { 
     type: DataTypes.INTEGER, 

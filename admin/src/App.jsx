@@ -69,7 +69,8 @@ function Layout() {
 
             {/* --- NEWS --- */}
             <Route path="/news" element={<NewsList />} />
-            <Route path="/news/add" element={<AddNews />} />
+            <Route path="/news/add" element={<AddEditNews />} />
+            <Route path="/news/edit/:id" element={<AddEditNews isEdit={true} />} />
 
             {/* <Route path="/news-categories" element={<NewsCategoriesList />} />
             <Route path="/news-categories/add" element={<NewsCategory />} />
