@@ -8,6 +8,12 @@ const productManagerRoutes = require('./routes/productManager'); // Route quản
 const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
 const navigationRoutes = require('./routes/navigationRoutes');
+const ecosystemRoutes = require('./routes/ecosystemRoutes');
+
+
+// --- [MỚI] 1. Import route applications vừa tạo ---
+const applicationRoutes = require('./routes/applications'); 
+const loginRoutes = require('./routes/login'); // Import route login
 const loginRoutes = require('./routes/login');
 const applicationRoutes = require('./routes/applications');
 const newsRoutes = require('./routes/newsRoutes');
@@ -27,6 +33,11 @@ app.use(express.json());
 app.use('/api/navigation', navigationRoutes);
 app.use('/api/industries', industryRoutes);
 app.use('/api/banners', bannerRoutes);
+app.use("/api/ecosystem", ecosystemRoutes);
+
+// --- [MỚI] 2. Đăng ký route này với server ---
+app.use('/api/login', loginRoutes); // Đăng ký route login
+app.use('/api/product-manager', productManagerRoutes);
 app.use('/api/login', loginRoutes);
 app.use('/api/product-manager', productManagerRoutes); // Quản lý thêm/sửa/xóa
 app.use('/api/applications', applicationRoutes);

@@ -22,6 +22,9 @@ import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
 import ListProducts from "./pages/productsManager/ListProducts";
 
+import EcosystemList from "./pages/Ecosystem/ecosystemList"
+import AddEcosystem from "./pages/Ecosystem/addEcosystem"
+
 // --- [MỚI] 1. Import trang chỉnh sửa chi tiết ---
 import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
 
@@ -55,6 +58,9 @@ function Layout() {
 
             <Route path="/industries/add" element={<AddIndustries />} />
             <Route path="/industries/list" element={<ListIndustries />} />
+            
+            <Route path="/ecosystem" element={<EcosystemList />} />
+            <Route path="/ecosystem/add" element={<AddEcosystem />} />
 
             {/* --- [BỔ SUNG] 2. Thêm Route cho danh sách sản phẩm --- */}
             <Route path="/products/list" element={<ListProducts />} />
@@ -62,7 +68,7 @@ function Layout() {
             {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
             {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}
             <Route path="/industries/details/:subSlug" element={<AdminApplicationDetail />} />
-            
+
           </Routes>
         </div>
       </div>
@@ -73,8 +79,8 @@ function Layout() {
 function App() {
   return (
     <>
-    {/* Thông báo trên đầu trang */}
-    
+      {/* Thông báo trên đầu trang */}
+
       <ToastContainer position="top-right" autoClose={1500} />
 
       <Routes>

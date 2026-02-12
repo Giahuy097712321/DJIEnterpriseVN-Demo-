@@ -32,6 +32,8 @@ import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
 
+import Ecosystem from "./pages/Ecosystem/ecosystem"
+
 // Component Trang Chủ
 const HomePage = () => {
   return (
@@ -103,6 +105,10 @@ function App() {
 
           {/* Insights Routes */}
           <Route path="/insights/news" element={<News />} />
+          <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
+
+          <Route path="/ecosystem" element={<Ecosystem />} />
+
           <Route path="/insights/news/:id" element={<NewsDetail />} />
           
           {/* Trang 404 */}
