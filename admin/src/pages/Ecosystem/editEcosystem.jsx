@@ -134,8 +134,14 @@ export default function EditEcosystemModal({ open, card, onClose, onUpdated }) {
         </div>
 
         <div className="eco-modal-actions">
-          <button onClick={onClose}>Hủy</button>
-          <button onClick={handleSave}>Lưu</button>
+          <button className="eco-cancel" onClick={onClose}>
+            Hủy
+          </button>
+
+          <button className="eco-save" onClick={handleSave}>
+            Lưu
+          </button>
+
         </div>
       </div>
     </div>

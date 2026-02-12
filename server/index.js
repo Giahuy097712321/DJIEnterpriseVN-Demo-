@@ -12,7 +12,6 @@ const ecosystemRoutes = require('./routes/ecosystemRoutes');
 // --- [MỚI] 1. Import route applications vừa tạo ---
 const applicationRoutes = require('./routes/applications'); 
 const loginRoutes = require('./routes/login'); // Import route login
-const applicationRoutes = require('./routes/applications');
 const newsRoutes = require('./routes/newsRoutes');
 const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
 const NewsCategory = require('./models/NewsCategory');
