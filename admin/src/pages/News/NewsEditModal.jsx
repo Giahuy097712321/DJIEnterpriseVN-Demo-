@@ -1,10 +1,25 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, IconButton } from "@mui/material";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import "./news-edit-modal.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
+
+// Cấu hình Toolbar cho ReactQuill
+const modules = {
+  toolbar: [
+    [{ 'header': [1, 2, 3, false] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+    ['link', 'image'],
+    ['clean']
+  ],
+};
+
+const formats = ['header', 'bold', 'italic', 'underline', 'strike', 'list', 'bullet', 'link', 'image'];
 
 const NewsEditModal = ({ news, onClose, onSuccess }) => {
   const [categories, setCategories] = useState([]);
@@ -23,6 +38,14 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [contentDialogOpen, setContentDialogOpen] = useState(false);
 
+  // Image upload state
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [showImageLibrary, setShowImageLibrary] = useState(false);
+  const [libraryImages, setLibraryImages] = useState([]);
+  const [loadingLibrary, setLoadingLibrary] = useState(false);
+
+  const fileRef = useRef(null);
+
   // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
@@ -33,6 +56,7 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
           setCategories(data.data || []);
         }
       } catch (err) {
+        console.error("Không tải được danh mục:", err);
         toast.error("Không tải được danh mục");
       } finally {
         setCategoriesLoading(false);
@@ -49,15 +73,98 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
     }));
   };
 
-  const handleContentChange = (value) => {
+  const handleContentChange = useCallback((value) => {
     setFormData((prev) => ({
       ...prev,
       content: value
     }));
-  };
+  }, []);
+
+  const handleImageChange = useCallback((e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      const previewUrl = URL.createObjectURL(file);
+      setFormData(prev => ({
+        ...prev,
+        image: previewUrl,
+        // Note: In edit mode, we might need to handle file upload differently
+      }));
+      toast.success("Ảnh được chọn thành công");
+    } catch (error) {
+      toast.error("Lỗi khi tải ảnh: " + error.message);
+    } finally {
+      setUploadingImage(false);
+    }
+  }, []);
+
+  const handleImageUrlChange = useCallback((url) => {
+    setFormData(prev => ({
+      ...prev,
+      image: url
+    }));
+  }, []);
+
+  const handleShowImageLibrary = useCallback(async () => {
+    try {
+      setLoadingLibrary(true);
+      // Mock library images - replace with actual API call
+      const mockImages = [
+        { url: "https://via.placeholder.com/160x160?text=News1", name: "News 1" },
+        { url: "https://via.placeholder.com/160x160?text=News2", name: "News 2" },
+        { url: "https://via.placeholder.com/160x160?text=News3", name: "News 3" },
+      ];
+      setLibraryImages(mockImages);
+    } catch (error) {
+      setLibraryImages([]);
+      console.error("Lỗi tải thư viện ảnh:", error);
+      toast.error("Lỗi tải thư viện ảnh");
+    } finally {
+      setLoadingLibrary(false);
+    }
+    setShowImageLibrary(true);
+  }, []);
+
+  const handleSelectFromImageLibrary = useCallback((imageUrl) => {
+    handleImageUrlChange(imageUrl);
+    setShowImageLibrary(false);
+    toast.success("Ảnh được chọn từ thư viện");
+  }, [handleImageUrlChange]);
+
+  const handleRemoveImage = useCallback(() => {
+    setFormData(prev => ({
+      ...prev,
+      image: ""
+    }));
+    toast.info("Ảnh đã được xóa");
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate
+    if (!formData.title.trim()) {
+      toast.error("Tiêu đề không được để trống");
+      return;
+    }
+
+    if (!formData.category) {
+      toast.error("Vui lòng chọn danh mục");
+      return;
+    }
+
+    if (!formData.content.trim()) {
+      toast.error("Nội dung không được để trống");
+      return;
+    }
+
+    if (!formData.image) {
+      toast.error("Vui lòng chọn ảnh cho tin tức");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -123,55 +230,115 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
 
             {/* CONTENT */}
             <div className="mb-3">
-              <label className="form-label">Nội Dung (Hỗ trợ HTML)</label>
-              <div className="helper-text">
-                <small>Sử dụng HTML tags: &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;strong&gt;, &lt;img&gt;, &lt;ul&gt;, &lt;li&gt;, v.v...</small>
-              </div>
-              <div className="content-input-wrapper">
-                <textarea
-                  className="form-control"
-                  name="content"
+              <label className="form-label">Nội Dung Chi Tiết *</label>
+              <div className="quill-wrapper">
+                <ReactQuill
+                  theme="snow"
                   value={formData.content}
-                  onChange={handleChange}
-                  placeholder={'Ví dụ:\n<h2>Tiêu đề chính</h2>\n<p>Nội dung đoạn...</p>\n<img src="..." />\n<h3>Tiêu đề phụ</h3>\n<p>Nội dung tiếp theo...</p>'}
-                  rows="6"
-                  style={{ fontFamily: "monospace", fontSize: "13px" }}
+                  onChange={handleContentChange}
+                  modules={modules}
+                  formats={formats}
+                  className="quill-editor-custom"
+                  placeholder="Nhập nội dung tin tức chi tiết..."
                 />
-                <IconButton
-                  onClick={() => setContentDialogOpen(true)}
-                  size="small"
-                  style={{
-                    position: 'absolute',
-                    top: '35px',
-                    right: '10px',
-                    background: '#f5f5f5',
-                    border: '1px solid #ddd'
-                  }}
-                  title="Phóng to để nhập"
-                >
-                  <ZoomInIcon fontSize="small" />
-                </IconButton>
               </div>
             </div>
 
-            {/* IMAGE */}
+            {/* IMAGE SECTION */}
+            <h3 className="section-title">Hình Ảnh Tin Tức</h3>
+
             <div className="mb-3">
-              <label className="form-label">URL Hình Ảnh</label>
-              <input
-                type="text"
-                className="form-control"
-                name="image"
-                value={formData.image}
-                onChange={handleChange}
-                placeholder="https://..."
-              />
-              {formData.image && (
-                <img
-                  src={formData.image}
-                  alt="preview"
-                  style={{ maxWidth: "100%", maxHeight: 150, marginTop: 10 }}
-                />
+              <label className="form-label">Chọn/Upload Hình Ảnh *</label>
+
+              {/* Upload Status */}
+              {uploadingImage && (
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' }}>
+                  <span style={{ color: '#17a2b8' }}>Đang xử lý...</span>
+                </div>
               )}
+
+              {formData.image && (
+                <div style={{ color: '#28a745', fontSize: '12px', marginBottom: '8px' }}>
+                  ✓ Ảnh đã được chọn
+                </div>
+              )}
+
+              {/* Upload Buttons */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="btn btn-primary btn-sm"
+                  disabled={uploadingImage || loading}
+                  style={{ width: '100%' }}
+                >
+                  Upload từ máy tính
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShowImageLibrary}
+                  className="btn btn-secondary btn-sm"
+                  disabled={loading}
+                  style={{ width: '100%' }}
+                >
+                  Chọn từ thư viện
+                </button>
+              </div>
+
+              {/* URL Input */}
+              <div style={{ marginBottom: '12px' }}>
+                <input
+                  type="text"
+                  placeholder="Hoặc nhập URL ảnh"
+                  value={formData.image}
+                  onChange={(e) => handleImageUrlChange(e.target.value)}
+                  className="form-control"
+                  style={{ fontSize: '12px' }}
+                />
+              </div>
+
+              {/* Image Preview */}
+              {formData.image && (
+                <div style={{ position: 'relative', display: 'inline-block' }}>
+                  <img
+                    src={formData.image}
+                    alt="Preview"
+                    style={{
+                      width: '90px',
+                      height: '60px',
+                      objectFit: 'cover',
+                      borderRadius: '4px',
+                      border: '2px solid #ddd'
+                    }}
+                    onError={(e) => {
+                      e.target.src = "https://via.placeholder.com/150x100?text=Invalid";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="btn btn-danger btn-sm"
+                    style={{
+                      position: 'absolute',
+                      top: '-8px',
+                      right: '-8px',
+                      padding: '2px 6px',
+                      fontSize: '10px'
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
+              {/* Hidden File Input */}
+              <input
+                type="file"
+                ref={fileRef}
+                onChange={handleImageChange}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
             </div>
 
             {/* CATEGORY */}
@@ -255,6 +422,109 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
         </form>
       </div>
 
+      {/* IMAGE LIBRARY MODAL */}
+      {showImageLibrary && (
+        <div
+          className="modal-overlay"
+          onClick={() => setShowImageLibrary(false)}
+        >
+          <div
+            className="modal-content"
+            style={{ width: '450px', maxHeight: '80vh' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3>Chọn từ thư viện ảnh</h3>
+              <button
+                className="modal-close"
+                onClick={() => setShowImageLibrary(false)}
+                type="button"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body" style={{ padding: '20px' }}>
+              {loadingLibrary ? (
+                <div style={{ textAlign: 'center', padding: '40px' }}>
+                  Đang tải thư viện...
+                </div>
+              ) : libraryImages.length === 0 ? (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '40px',
+                    color: '#666'
+                  }}
+                >
+                  Chưa có ảnh nào trong thư viện
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))',
+                    gap: '12px',
+                    maxHeight: '400px',
+                    overflowY: 'auto'
+                  }}
+                >
+                  {libraryImages.map((image, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        position: 'relative',
+                        cursor: 'pointer',
+                        border: '2px solid #ddd',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        aspectRatio: '1',
+                        transition: 'border-color 0.2s'
+                      }}
+                      onClick={() => handleSelectFromImageLibrary(image.url)}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.borderColor = '#0050b8')
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.borderColor = '#ddd')
+                      }
+                    >
+                      <img
+                        src={image.url}
+                        alt={`Library image ${index + 1}`}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover'
+                        }}
+                      />
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '8px',
+                          right: '8px',
+                          width: '24px',
+                          height: '24px',
+                          borderRadius: '50%',
+                          background: 'rgba(0, 80, 184, 0.8)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontSize: '16px',
+                          fontWeight: 'bold'
+                        }}
+                      >
+                        ✓
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* CONTENT EXPAND DIALOG */}
       <Dialog
         open={contentDialogOpen}
@@ -275,21 +545,16 @@ const NewsEditModal = ({ news, onClose, onSuccess }) => {
           </div>
         </DialogTitle>
         <DialogContent>
-          <textarea
+          <ReactQuill
             value={formData.content}
-            onChange={(e) => handleContentChange(e.target.value)}
-            placeholder={'Ví dụ:\n<h2>Tiêu đề chính</h2>\n<p>Nội dung đoạn...</p>\n<img src="..." />\n<h3>Tiêu đề phụ</h3>\n<p>Nội dung tiếp theo...</p>'}
+            onChange={handleContentChange}
+            modules={modules}
+            formats={formats}
             style={{
-              width: '100%',
               height: '400px',
-              padding: '15px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontFamily: 'monospace',
-              fontSize: '14px',
-              resize: 'vertical',
-              outline: 'none'
+              marginBottom: '50px'
             }}
+            placeholder="Nhập nội dung tin tức chi tiết..."
           />
         </DialogContent>
         <DialogActions>
