@@ -9,8 +9,7 @@ const NewsCategory = sequelize.define('NewsCategory', {
   },
   name: { 
     type: DataTypes.STRING(100), 
-    allowNull: false,
-    unique: true 
+    allowNull: false
   },
   order: { 
     type: DataTypes.INTEGER, 

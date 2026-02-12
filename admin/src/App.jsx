@@ -28,6 +28,10 @@ import AddEcosystem from "./pages/Ecosystem/addEcosystem"
 // --- [MỚI] 1. Import trang chỉnh sửa chi tiết ---
 import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
 
+// Events Management
+import EventsList from "./pages/Events/listEvents";
+import AddEditEvents from "./pages/Events/addEditEvents";
+
 import "./App.css";
 
 function Layout() {
