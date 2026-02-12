@@ -173,7 +173,12 @@ const Sidebar = () => {
             <span>Quản Lý Sự Kiện</span>
             <FaAngleRight className={`arrow ${activeTab === 8 && openSub ? "rotate" : ""}`} />
           </div>
-          {activeTab === 8 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách sự kiện</Link></li></ul>)}
+          {activeTab === 8 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/events/list">Danh sách sự kiện</Link></li>
+              <li><Link to="/events/add">Thêm sự kiện</Link></li>
+            </ul>
+          )}
         </li>
 
         {/* CHÍNH SÁCH */}
@@ -183,7 +188,9 @@ const Sidebar = () => {
             <span>Quản Lý Chính Sách</span>
             <FaAngleRight className={`arrow ${activeTab === 9 && openSub ? "rotate" : ""}`} />
           </div>
-          {activeTab === 9 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
+          {activeTab === 9 && openSub && (<ul className="submenu">
+            <li><Link to="/">Các chính sách</Link></li>
+          </ul>)}
         </li>
 
         {/* BẢO MẬT DỮ LIỆU */}
@@ -203,7 +210,10 @@ const Sidebar = () => {
             <span>Quản Lý Hệ Sinh Thái</span>
             <FaAngleRight className={`arrow ${activeTab === 11 && openSub ? "rotate" : ""}`} />
           </div>
-          {activeTab === 11 && openSub && (<ul className="submenu"><li><Link to="/">Các chính sách</Link></li></ul>)}
+          {activeTab === 11 && openSub && (<ul className="submenu">
+            <li><Link to="/ecosystem">Danh sách HS Thái</Link></li>
+            <li><Link to="/ecosystem/add">Thêm HS Thái</Link></li>
+          </ul>)}
         </li>
 
         {/* Liên Hệ */}
@@ -225,7 +235,7 @@ const Sidebar = () => {
           </div>
           {activeTab === 13 && openSub && (<ul className="submenu"><li><Link to="/">Các dịch vụ</Link></li></ul>)}
         </li>
-        
+
         {/* FOOTER */}
         <li>
           <div className={`menu-btn ${activeTab === 14 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(14)}>

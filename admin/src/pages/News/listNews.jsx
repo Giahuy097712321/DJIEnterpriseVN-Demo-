@@ -128,12 +128,12 @@ const NewsList = () => {
 
       {deleteId && (
         <ConfirmDeleteDialog
-          open={true}
+          message="Are you sure you want to delete this news item? This action cannot be undone."
           onConfirm={() => {
             handleDelete(deleteId);
             setDeleteId(null);
           }}
-          onClose={() => setDeleteId(null)}
+          onCancel={() => setDeleteId(null)}
         />
       )}
 

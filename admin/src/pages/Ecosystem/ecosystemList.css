@@ -1,0 +1,154 @@
+.eco-list {
+  margin-left: 250px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+/* header */
+.eco-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 12px;
+}
+
+.eco-header h3 {
+  color: #1677ff;
+  font-size: 20px;
+}
+
+/* table */
+.eco-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.eco-list th,
+.eco-list td {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: center;
+}
+
+.eco-list th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+/* thumb */
+.thumb {
+  width: 90px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #eee;
+}
+
+/* zebra */
+.eco-list tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.eco-list tbody tr:hover {
+  background: #e6f4ff;
+}
+
+/* status */
+.status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.status.on {
+  background: #e6fffb;
+  color: #08979c;
+}
+
+.status.off {
+  background: #fff1f0;
+  color: #cf1322;
+}
+
+/* actions */
+.action-btns button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.btn-edit {
+  color: #1677ff;
+}
+
+.btn-delete {
+  color: #ff4d4f;
+}
+
+/* add btn */
+.btn-add {
+  padding: 8px 14px;
+  background: #22c55e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-add-link {
+  text-decoration: none;
+}
+
+/* ================= DARK ================= */
+/* zebra rows */
+body.dark .eco-list tbody tr:nth-child(odd) {
+  background: #111827;
+}
+
+body.dark .eco-list tbody tr:nth-child(even) {
+  background: #1a2233;
+}
+body.dark .eco-list tbody tr:hover {
+  background: #2d3748;
+}
+
+body.dark .eco-list {
+  background: #111827;
+  color: #e5e7eb;
+}
+
+body.dark .eco-list th {
+  background: #1f2937;
+}
+
+body.dark .eco-list td {
+  border-bottom: 1px solid #2d3748;
+}
+
+body.dark .eco-list tbody tr:hover {
+  background: #2d3748 ;
+}
+
+body.dark .thumb {
+  border: 1px solid #374151;
+}
+
+body.dark .status.on {
+  background: #064e3b;
+  color: #34d399;
+}
+
+body.dark .status.off {
+  background: #450a0a;
+  color: #f87171;
+}
+
+body.dark .btn-add {
+  background: #16a34a;
+}

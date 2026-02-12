@@ -1,7 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { Login } = require('../models');
-
+const { Login } = require('../models'); // Ensure Login model is correctly imported
+const sequelize = require('../config/database');
 const router = express.Router();
 
 // POST /api/login
