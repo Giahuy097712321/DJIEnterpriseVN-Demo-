@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const NewsCategory = require('../models/NewsCategory');
 
-// GET all categories
+// GET all categories (public - returns localized based on lang param)
 router.get('/', async (req, res) => {
   try {
     const categories = await NewsCategory.findAll({
@@ -31,7 +31,7 @@ router.get('/:id', async (req, res) => {
   try {
     const category = await NewsCategory.findByPk(req.params.id);
     if (!category) {
-      return res.status(404).json({ success: false, message: 'Danh mục không tìm thấy' });
+      return res.status(404).json({ success: false, message: 'Category not found' });
     }
     res.json({ success: true, data: category });
   } catch (error) {
@@ -42,23 +42,19 @@ router.get('/:id', async (req, res) => {
 // CREATE category (admin)
 router.post('/admin', async (req, res) => {
   try {
-    const { name, order } = req.body;
+    const { nameEn, nameVi, order } = req.body;
 
-    if (!name) {
-      return res.status(400).json({ success: false, message: 'Tên danh mục là bắt buộc' });
-    }
-
-    const existingName = await NewsCategory.findOne({ where: { name } });
-    if (existingName) {
-      return res.status(400).json({ success: false, message: 'Tên danh mục đã tồn tại' });
+    if (!nameEn || !nameVi) {
+      return res.status(400).json({ success: false, message: 'Category name (EN & VI) is required' });
     }
 
     const category = await NewsCategory.create({
-      name,
+      nameEn,
+      nameVi,
       order: order || 0
     });
 
-    res.json({ success: true, data: category, message: 'Tạo danh mục thành công' });
+    res.json({ success: true, data: category, message: 'Category created successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -69,25 +65,18 @@ router.put('/admin/:id', async (req, res) => {
   try {
     const category = await NewsCategory.findByPk(req.params.id);
     if (!category) {
-      return res.status(404).json({ success: false, message: 'Danh mục không tìm thấy' });
+      return res.status(404).json({ success: false, message: 'Category not found' });
     }
 
-    const { name, order } = req.body;
-
-    // Check if name is unique (excluding current category)
-    if (name && name !== category.name) {
-      const existingName = await NewsCategory.findOne({ where: { name } });
-      if (existingName) {
-        return res.status(400).json({ success: false, message: 'Tên danh mục đã tồn tại' });
-      }
-    }
+    const { nameEn, nameVi, order } = req.body;
 
     await category.update({
-      name: name || category.name,
+      nameEn: nameEn !== undefined ? nameEn : category.nameEn,
+      nameVi: nameVi !== undefined ? nameVi : category.nameVi,
       order: order !== undefined ? order : category.order
     });
 
-    res.json({ success: true, data: category, message: 'Cập nhật danh mục thành công' });
+    res.json({ success: true, data: category, message: 'Category updated successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -98,11 +87,11 @@ router.delete('/admin/:id', async (req, res) => {
   try {
     const category = await NewsCategory.findByPk(req.params.id);
     if (!category) {
-      return res.status(404).json({ success: false, message: 'Danh mục không tìm thấy' });
+      return res.status(404).json({ success: false, message: 'Category not found' });
     }
 
     await category.destroy();
-    res.json({ success: true, message: 'Xóa danh mục thành công' });
+    res.json({ success: true, message: 'Category deleted successfully' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -113,11 +113,9 @@ function App() {
 
           {/* Insights Routes */}
           <Route path="/insights/news" element={<News />} />
-          <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
+          <Route path="/insights/news/:id" element={<NewsDetail />} />
 
           <Route path="/ecosystem" element={<Ecosystem />} />
-
-          <Route path="/insights/news/:id" element={<NewsDetail />} />
 
           {/* Events Routes */}
           <Route path="/events" element={<Events />} />
