@@ -20,6 +20,7 @@ import CaseStudyVideos from './components/CaseStudyVideos/case_study_videos';
 import Updates from './components/Updates/updates';
 import Discover from './components/Discover/discover';
 import SocialMedia from './components/SocialMedia/social_media';
+import TopFooter from "./components/TopFooter/topFooter";
 import PreFooter from './components/PreFooter/pre_footer';
 import NotFound from './pages/NotFound/notFound';
 
@@ -127,6 +128,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
 
+        <TopFooter />
         {/* Footer luôn hiển thị ở dưới cùng mọi trang */}
         <Footer />
 
