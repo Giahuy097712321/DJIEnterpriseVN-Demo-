@@ -7,9 +7,10 @@
   width: 100%;
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
-  position: relative;
+  position: sticky;
   z-index: 2000;
   height: 64px;
+  top: 0; 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -99,9 +100,9 @@
   text-decoration: none;
   transition: all 0.2s ease;
   padding: 0 4px;
-  cursor: pointer; /* Bắt buộc hiện hình bàn tay */
+  cursor: pointer; 
   position: relative;
-  z-index: 51; /* Cao hơn nav-item một chút */
+  z-index: 51; 
 }
 
 .nav-link:hover,

@@ -1,0 +1,158 @@
+/* ================= OVERLAY ================= */
+.eco-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+}
+
+
+/* ================= MODAL BOX ================= */
+.eco-modal {
+  width: 820px;
+  max-width: 95vw;
+  max-height: 90vh;
+
+  background: #fff;
+  border-radius: 14px;
+
+  padding: 26px 28px;
+
+  box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+
+  overflow-y: auto;
+}
+
+
+/* ================= TITLE ================= */
+.eco-modal-title {
+  text-align: center;
+  margin-bottom: 22px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1677ff;
+}
+
+
+/* ================= BASE FORM GRID ================= */
+.eco-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+
+/* ================= TRANSLATE GRID ================= */
+.eco-translate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.eco-translate-grid h4 {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+
+/* ================= INPUT ================= */
+.eco-modal input,
+.eco-modal textarea {
+  width: 100%;
+  padding: 9px 12px;
+
+  border: 1px solid #ddd;
+  border-radius: 8px;
+
+  font-size: 14px;
+
+  transition: 0.2s;
+}
+
+.eco-modal input:focus,
+.eco-modal textarea:focus {
+  border-color: #1677ff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(22,119,255,0.15);
+}
+
+.eco-modal textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+
+/* ================= ACTION BUTTONS ================= */
+.eco-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.eco-cancel,
+.eco-save {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.eco-cancel {
+  background: #f3f4f6;
+}
+
+.eco-save {
+  background: #1677ff;
+  color: #fff;
+}
+
+.eco-save:hover {
+  opacity: 0.9;
+}
+
+
+/* ================= DARK MODE ================= */
+body.dark .eco-modal {
+  background: #1f2937;
+  color: #e5e7eb;
+}
+
+body.dark .eco-modal input,
+body.dark .eco-modal textarea {
+  background: #111827;
+  border: 1px solid #374151;
+  color: #fff;
+}
+
+body.dark .eco-cancel {
+  background: #374151;
+  color: #fff;
+}
+
+body.dark .eco-save {
+  background: #2563eb;
+}
+
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .eco-form-grid,
+  .eco-translate-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .eco-modal {
+    padding: 20px;
+  }
+}
