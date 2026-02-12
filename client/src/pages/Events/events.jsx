@@ -114,14 +114,32 @@ export default function Events() {
 
   return (
     <div className="events">
+
       {/* HERO */}
       <div className="events-hero">
-        <h1>
-          <span className="events-badge">{t.badge || "EVENTS"}</span>
-          <span className="events-title-text">{t.title}</span>
-        </h1>
-        <p className="events-hero-subtitle">{t.subtitle}</p>
+        <img
+          src="https://enterprise-insights.dji.com/hubfs/%E6%9C%BA%E5%9C%BA+%E9%A3%9E%E6%9C%BAbanner.%E5%9B%BEjpg.jpg"
+          alt="Events banner"
+          className="events-hero-bg"
+        />
+
+        {/* NAV nằm trong banner */}
+        <div className="events-top-nav">
+          <Link to="/blog">Blog</Link>
+          <Link to="/user-stories">User Stories</Link>
+          <Link to="/learning-center">Learning Center</Link>
+        </div>
+
+        <div className="events-hero-content">
+          <h1>
+            <span className="events-title-text">{t.title}</span>
+          </h1>
+          <p className="events-hero-subtitle">{t.subtitle}</p>
+        </div>
       </div>
+
+
+
 
       {/* BODY */}
       <div className="events-body">
@@ -343,7 +361,7 @@ export default function Events() {
           <div className="suggest-event-section">
             <h2>{t.noEventsInCity || "No events in your city?"}</h2>
             <p>{t.suggestEventText || "Submit the form below and we will connect you with our local partners for updates on events in your area."}</p>
-            
+
             <form className="suggest-event-form">
               <div className="form-row">
                 <div className="form-group">

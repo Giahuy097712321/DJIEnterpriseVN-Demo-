@@ -11,18 +11,48 @@
    HERO SECTION
    ============================================ */
 .events-hero {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-  color: white;
-  padding: 60px 20px 80px 20px;
-  text-align: center;
   position: relative;
-  overflow: hidden;
-  min-height: 280px;
+  height: 380px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-top: 60px;
+  color: white;
 }
+
+/* background image */
+.events-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* dark overlay cho chữ dễ đọc */
+.events-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* text content */
+.events-hero-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 1400px;
+
+  text-align: left;
+
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+
 
 .events-hero::before {
   content: "";
@@ -41,13 +71,16 @@
 .events-hero h1 {
   position: relative;
   z-index: 1;
+
   font-size: 2.2rem;
   margin: 0;
+
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start; /* ✅ trái thay vì center */
   gap: 12px;
 }
+
 
 .events-badge {
   display: inline-block;
@@ -779,3 +812,45 @@
     font-size: 1rem;
   }
 }
+/* =========================
+   TOP NAV
+========================= */
+/* NAV overlay */
+.events-top-nav {
+  position: absolute;
+  top: 24px;
+  left: 350px; /* 👈 cách lề trái */
+
+  display: flex;
+  gap: 40px;
+
+  padding: 10px 24px;
+
+  background: rgba(255, 255, 255, 0.12); /* 👈 sáng hơn hero */
+  backdrop-filter: blur(8px); /* kính mờ xịn xò */
+  border-radius: 12px;
+
+  z-index: 10;
+}
+
+/* text */
+.events-top-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: opacity 0.2s ease;
+}
+
+/* hover nhẹ cho xịn */
+.events-top-nav a:hover {
+  opacity: 0.7;
+}
+
+/* nếu bạn muốn bỏ hover thì KHÔNG thêm :hover */
+/* nếu muốn hover nhẹ thì dùng cái này */
+/*
+.top-link:hover {
+  opacity: 0.7;
+}
+*/
