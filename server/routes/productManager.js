@@ -1,62 +1,66 @@
-// server/routes/productManager.js
 const express = require("express");
 const router = express.Router();
-const ProductCategory = require("../models/ProductCategory");
-const ProductItem = require("../models/ProductItem");
+const { ProductItem, ProductCategory } = require("../models");
 
-// 1. LẤY TẤT CẢ (GET ALL)
+// =========================================================
+// 0. API QUẢN LÝ DANH MỤC & SẢN PHẨM (CRUD)
+// =========================================================
+
+// GET /api/product-manager - Lấy toàn bộ danh sách (Category + Items)
 router.get("/", async (req, res) => {
   try {
-    const categories = await ProductCategory.findAll({
-      include: [{ model: ProductItem, as: "items" }],
-      order: [
-        ["row", "DESC"],
-        ["order", "ASC"],
-        [{ model: ProductItem, as: "items" }, "order", "ASC"],
+    const data = await ProductCategory.findAll({
+      include: [
+        {
+          model: ProductItem,
+          as: "items",
+          order: [["order", "ASC"]],
+        },
       ],
+      order: [["order", "ASC"]],
     });
-    res.json({ success: true, data: categories });
+    res.json({ success: true, data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 2. LƯU DANH MỤC (UPSERT)
+// POST /api/product-manager/category/save - Thêm/Sửa Danh mục
 router.post("/category/save", async (req, res) => {
   try {
-    const { id, name, description, image, row, order } = req.body;
+    const { id, name, row, order } = req.body;
     if (id) {
-      await ProductCategory.update(
-        { name, description, image, row, order },
-        { where: { id } },
-      );
+      await ProductCategory.update({ name, row, order }, { where: { id } });
     } else {
-      await ProductCategory.create({ name, description, image, row, order });
+      await ProductCategory.create({ name, row, order });
     }
-    res.json({ success: true, message: "Thao tác thành công!" });
+    res.json({ success: true, message: "Lưu danh mục thành công!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 3. XÓA DANH MỤC
+// DELETE /api/product-manager/category/:id - Xóa Danh mục
 router.delete("/category/:id", async (req, res) => {
   try {
-    await ProductCategory.destroy({ where: { id: req.params.id } });
-    res.json({ success: true, message: "Đã xóa danh mục!" });
+    const { id } = req.params;
+    // Xóa sản phẩm con trước khi xóa danh mục
+    await ProductItem.destroy({ where: { categoryId: id } });
+    await ProductCategory.destroy({ where: { id } });
+    res.json({ success: true, message: "Xóa danh mục thành công!" });
   } catch (err) {
-    res.status(500).json({ success: false, message: "Lỗi xóa danh mục" });
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 4. LƯU SẢN PHẨM
+// POST /api/product-manager/item/save - Thêm/Sửa Sản phẩm
 router.post("/item/save", async (req, res) => {
   try {
-    const { id, name, link, series, image, categoryId, order } = req.body;
+    const { id, name, link, series, image, order, categoryId } = req.body;
     if (id) {
       await ProductItem.update(
-        { name, link, series, image, categoryId, order },
-        { where: { id } },
+        { name, link, series, image, order, categoryId },
+        { where: { id } }
       );
     } else {
       await ProductItem.create({
@@ -64,30 +68,36 @@ router.post("/item/save", async (req, res) => {
         link,
         series,
         image,
-        categoryId,
         order,
+        categoryId,
       });
     }
-    res.json({ success: true, message: "Thao tác thành công!" });
+    res.json({ success: true, message: "Lưu sản phẩm thành công!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 5. XÓA SẢN PHẨM
+// DELETE /api/product-manager/item/:id - Xóa Sản phẩm
 router.delete("/item/:id", async (req, res) => {
   try {
-    await ProductItem.destroy({ where: { id: req.params.id } });
-    res.json({ success: true, message: "Đã xóa sản phẩm!" });
+    const { id } = req.params;
+    await ProductItem.destroy({ where: { id } });
+    res.json({ success: true, message: "Xóa sản phẩm thành công!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// --- [MỚI] 6. LẤY LAYOUT (GET) ---
+// =========================================================
+// 1. Lấy layout chi tiết (GET)
 router.get("/layout/:id", async (req, res) => {
   try {
-    const item = await ProductItem.findByPk(req.params.id, {
+    const { id } = req.params;
+    if (!id || id === "undefined")
+      return res.status(400).json({ success: false });
+
+    const item = await ProductItem.findByPk(id, {
       attributes: ["layout_data"],
     });
     res.json({ success: true, data: item?.layout_data || [] });
@@ -96,14 +106,13 @@ router.get("/layout/:id", async (req, res) => {
   }
 });
 
-// --- [MỚI] 7. LƯU LAYOUT (POST) ---
+// 2. Lưu layout thiết kế (POST)
 router.post("/layout/:id", async (req, res) => {
   try {
-    await ProductItem.update(
-      { layout_data: req.body.layout_data },
-      { where: { id: req.params.id } },
-    );
-    res.json({ success: true, message: "Đã lưu thiết kế!" });
+    const { id } = req.params;
+    const { layout_data } = req.body; // Mảng các khối thiết kế
+    await ProductItem.update({ layout_data }, { where: { id } });
+    res.json({ success: true, message: "Đã lưu thiết kế thành công!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

@@ -1,0 +1,233 @@
+/* ProductBuilder.css */
+
+/* Container tổng: Đẩy sang phải 250px để tránh Sidebar */
+.pb-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px); /* Trừ đi chiều cao Header nếu có */
+  background-color: #f4f6f8;
+  margin-left: 250px; /* QUAN TRỌNG: Khắc phục lỗi bị Sidebar đè */
+  transition: all 0.3s ease;
+}
+
+/* Header của trang Builder */
+.pb-header {
+  height: 60px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.pb-header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.pb-back-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.pb-back-btn:hover {
+  color: #0050b8;
+}
+
+.pb-title {
+  margin: 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Nút Lưu */
+.pb-save-btn {
+  background-color: #0050b8;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+
+.pb-save-btn:hover {
+  background-color: #003d8f;
+}
+
+.pb-save-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Khu vực nội dung chính (2 cột) */
+.pb-main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Cột Trái: Danh sách & Tool */
+.pb-sidebar {
+  width: 320px;
+  background-color: #ffffff;
+  border-right: 1px solid #ddd;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.pb-add-btn {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 20px;
+  background-color: #f0f9ff;
+  border: 1px dashed #0050b8;
+  color: #0050b8;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.pb-add-btn:hover {
+  background-color: #e6f4ff;
+  border-color: #003d8f;
+}
+
+.pb-section-item {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  border: 1px solid #eee;
+  font-size: 14px;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pb-section-item:hover {
+  border-color: #0050b8;
+  background-color: #fff;
+}
+
+/* Cột Phải: Form chỉnh sửa */
+.pb-editor-area {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+}
+
+.pb-empty-state {
+  text-align: center;
+  margin-top: 100px;
+  color: #ccc;
+}
+
+.pb-section-card {
+  background-color: #ffffff;
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  margin-bottom: 30px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.pb-card-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.pb-card-title {
+  font-size: 16px;
+  color: #0050b8;
+  font-weight: 700;
+}
+
+.pb-delete-btn {
+  background: none;
+  border: none;
+  color: #ff4d4f;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+
+.pb-delete-btn:hover {
+  text-decoration: underline;
+}
+
+/* Form inputs */
+.pb-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.pb-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.pb-input, .pb-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border 0.2s;
+}
+
+.pb-input:focus, .pb-textarea:focus {
+  outline: none;
+  border-color: #0050b8;
+}
+
+.pb-image-preview {
+  width: 100%;
+  height: 200px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

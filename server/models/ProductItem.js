@@ -1,6 +1,5 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
-const ProductCategory = require("./ProductCategory");
 
 const ProductItem = sequelize.define(
   "ProductItem",
@@ -25,11 +24,5 @@ const ProductItem = sequelize.define(
     timestamps: false,
   },
 );
-
-ProductCategory.hasMany(ProductItem, { foreignKey: "categoryId", as: "items" });
-ProductItem.belongsTo(ProductCategory, {
-  foreignKey: "categoryId",
-  as: "category",
-});
 
 module.exports = ProductItem;

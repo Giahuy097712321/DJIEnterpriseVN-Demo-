@@ -1,8 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'; // Thêm useLocation
+import { Routes, Route } from 'react-router-dom';
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 
-// --- 1. IMPORT TOASTIFY ---
+// --- 1. IMPORT TOASTIFY VÀ CSS ---
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -13,7 +13,7 @@ import { ComparisonProvider } from './context/ComparisonContext';
 import Navigation from './components/Header/Navigation/navigation';
 import Footer from './components/Footer/footer';
 
-// --- Import các Component Trang Chủ ---
+// --- Import các Component của Trang Chủ ---
 import Banner from './components/Banner/banner';
 import Industries from './components/Industries/industries';
 import CaseStudyVideos from './components/CaseStudyVideos/case_study_videos';
@@ -23,12 +23,17 @@ import SocialMedia from './components/SocialMedia/social_media';
 import PreFooter from './components/PreFooter/pre_footer';
 import NotFound from './pages/NotFound/notFound';
 
-// --- Import Pages Khách Hàng ---
+// --- Import Pages ---
 import PolicyPage from "./pages/Policy/policy";
 import IndustryMainPage from './pages/industries_main_page/industries_main_page';
-import ApplicationDetail from './pages/Details/applicationDetail';
+import ApplicationDetail from './pages/Details/applicationDetail'; 
 import Contact from "./pages/Contact/contact";
 import Product from "./pages/Product/product";
+
+// --- [QUAN TRỌNG] IMPORT TRANG CHI TIẾT SẢN PHẨM ---
+// (Hãy đảm bảo bạn đã tạo file này ở đúng đường dẫn src/pages/ProductDetail.jsx)
+import ProductDetail from "./pages/Product/ProductDetail"; 
+
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
@@ -38,11 +43,6 @@ import Events from "./pages/Events/events";
 import EventDetail from "./pages/Events/eventDetail";
 import Comparison from "./pages/Comparison/comparison";
 import Ecosystem from "./pages/Ecosystem/ecosystem";
-
-// --- [MỚI] IMPORT PAGES ADMIN ---
-// Bạn nhớ kiểm tra đúng đường dẫn thư mục nhé
-// import ListProducts from './pages/Admin/ListProducts'; // Tạm ẩn vì chưa có file này trong Client (bạn cần copy từ Admin sang)
-import ProductBuilder from './pages/ProductBuilder/ProductBuilder';
 
 // Component Trang Chủ
 const HomePage = () => {
@@ -61,83 +61,78 @@ const HomePage = () => {
   );
 };
 
-// --- [MỚI] Component Layout Wrapper ---
-// Mục đích: Để kiểm tra xem đang ở trang Admin hay trang Khách để ẩn/hiện Header, Footer
-const Layout = ({ children }) => {
-  const location = useLocation();
-  
-  // Kiểm tra nếu đường dẫn bắt đầu bằng "/admin"
-  const isAdminRoute = location.pathname.startsWith('/admin');
-
-  return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* Chỉ hiện Navigation nếu KHÔNG phải trang Admin */}
-      {!isAdminRoute && <Navigation />}
-
-      {children}
-
-      {/* Chỉ hiện Footer nếu KHÔNG phải trang Admin */}
-      {!isAdminRoute && <Footer />}
-    </div>
-  );
-};
-
 function App() {
   return (
     <ComparisonProvider>
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        
-        <ScrollToTop />
-        
-        <ToastContainer 
-          position="top-right" 
-          autoClose={3000} 
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-        />
+      <ScrollToTop />
+      
+      {/* Cấu hình thông báo Popup */}
+      <ToastContainer 
+        position="top-right" 
+        autoClose={3000} 
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
 
-        {/* Bọc toàn bộ nội dung trong Layout để xử lý logic ẩn hiện Header/Footer */}
-        <Layout>
-          <Routes>
-            {/* --- TRANG KHÁCH HÀNG (CLIENT) --- */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/industries/:slug" element={<IndustryMainPage />} />
-            <Route path="/industries/:slug/:subSlug" element={<ApplicationDetail />} />
-            <Route path="/policy" element={<PolicyPage />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/product" element={<Product />} />
-            <Route path="/comparison" element={<Comparison />} />
-            <Route path="/support/data-security" element={<DataSecurity />} />
-            <Route path="/support/service-request" element={<ServiceRequest />} />
-            <Route path="/support/care" element={<Care />} />
-            <Route path="/insights/news" element={<News />} />
-            <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
-            <Route path="/ecosystem" element={<Ecosystem />} />
-            <Route path="/insights/news/:id" element={<NewsDetail />} />
+      <div className="min-h-screen bg-white flex flex-col">
 
-          {/* Events Routes */}
+        {/* Navigation luôn hiển thị ở trên cùng */}
+        <Navigation />
+
+        {/* Khu vực nội dung thay đổi theo URL */}
+        <Routes>
+
+          {/* Trang Chủ */}
+          <Route path="/" element={<HomePage />} />
+
+          {/* Ngành nghề & Ứng dụng chi tiết */}
+          <Route path="/industries/:slug" element={<IndustryMainPage />} />
+          <Route path="/industries/:slug/:subSlug" element={<ApplicationDetail />} />
+
+          {/* Các trang tĩnh */}
+          <Route path="/policy" element={<PolicyPage />} />
+          <Route path="/contact" element={<Contact />} />
+
+          {/* --- QUẢN LÝ SẢN PHẨM --- */}
+          {/* 1. Trang danh sách sản phẩm */}
+          <Route path="/product" element={<Product />} />
+          
+          {/* 2. [MỚI] Trang chi tiết sản phẩm (Zigzag Layout) */}
+          {/* URL sẽ dạng /product/14, khớp với :id */}
+          <Route path="/product/:id" element={<ProductDetail />} />
+
+          <Route path="/comparison" element={<Comparison />} />
+
+          {/* Support */}
+          <Route path="/support/data-security" element={<DataSecurity />} />
+          <Route path="/support/service-request" element={<ServiceRequest />} />
+          <Route path="/support/care" element={<Care />} />
+
+          {/* Insights / Tin tức */}
+          <Route path="/insights/news" element={<News />} />
+          <Route path="/insights/news/:id" element={<NewsDetail />} />
+
+          {/* Hệ sinh thái */}
+          <Route path="/ecosystem" element={<Ecosystem />} />
+
+          {/* Sự kiện */}
           <Route path="/events" element={<Events />} />
           <Route path="/events/:id" element={<EventDetail />} />
+          
+          {/* Trang 404 - Luôn để cuối cùng */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
 
-            {/* --- [MỚI] ADMIN ROUTES --- */}
-            {/* 1. Trang danh sách quản lý sản phẩm */}
-            {/* <Route path="/admin/products" element={<ListProducts />} /> */}
-            
-            {/* 2. Trang Page Builder (Kéo thả giao diện) */}
-            <Route path="/admin/builder/:productId" element={<ProductBuilder />} />
+        {/* Footer luôn hiển thị ở dưới cùng */}
+        <Footer />
 
-            {/* Trang 404 */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
-
-      </Router>
+      </div>
     </ComparisonProvider>
   );
 }
