@@ -66,6 +66,11 @@ function Layout() {
             <Route path="/ecosystem" element={<EcosystemList />} />
             <Route path="/ecosystem/add" element={<AddEcosystem />} />
 
+            {/* Events Management */}
+            <Route path="/events/list" element={<EventsList />} />
+            <Route path="/events/add" element={<AddEditEvents />} />
+            <Route path="/events/edit/:id" element={<AddEditEvents isEdit={true} />} />
+
             {/* --- [BỔ SUNG] 2. Thêm Route cho danh sách sản phẩm --- */}
             <Route path="/products/list" element={<ListProducts />} />
 
