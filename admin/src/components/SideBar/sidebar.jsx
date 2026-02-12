@@ -173,7 +173,12 @@ const Sidebar = () => {
             <span>Quản Lý Sự Kiện</span>
             <FaAngleRight className={`arrow ${activeTab === 8 && openSub ? "rotate" : ""}`} />
           </div>
-          {activeTab === 8 && openSub && (<ul className="submenu"><li><Link to="/">Danh sách sự kiện</Link></li></ul>)}
+          {activeTab === 8 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/events/list">Danh sách sự kiện</Link></li>
+              <li><Link to="/events/add">Thêm sự kiện</Link></li>
+            </ul>
+          )}
         </li>
 
         {/* CHÍNH SÁCH */}

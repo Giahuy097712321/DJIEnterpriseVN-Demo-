@@ -165,14 +165,16 @@ const BannerList = () => {
           }}
         />
       </div>
-      <ConfirmDeleteDialog
-        open={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        onConfirm={() => {
-          handleDelete(deleteId);
-          setDeleteId(null);
-        }}
-      />
+      {deleteId && (
+        <ConfirmDeleteDialog
+          message="Are you sure you want to delete this banner? This action cannot be undone."
+          onCancel={() => setDeleteId(null)}
+          onConfirm={() => {
+            handleDelete(deleteId);
+            setDeleteId(null);
+          }}
+        />
+      )}
 
     </>
   );

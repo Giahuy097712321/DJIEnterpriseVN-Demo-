@@ -70,7 +70,7 @@ export default function AddEcosystem() {
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
 
-      toast.success("Thêm thành công 🎉");
+      toast.success("Thêm thành công");
 
       setTimeout(() => navigate("/ecosystem"), 600);
     } catch (err) {
