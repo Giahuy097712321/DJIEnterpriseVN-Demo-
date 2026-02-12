@@ -2,6 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
 import { eventsText } from "../../locales/events";
+import {
+  IoCalendarOutline,
+  IoLocationOutline,
+  IoStorefrontOutline,
+  IoBusinessOutline,
+  IoGlobeOutline
+} from "react-icons/io5";
+
 import "./events.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -264,49 +272,47 @@ export default function Events() {
                     <div className="event-meta">
                       {event.startDate && (
                         <div className="event-date">
-                          <span className="meta-icon">📅</span>
+                          <IoCalendarOutline className="meta-icon" />
                           {formatDate(event.startDate)}
-                          {event.endDate &&
-                            event.startDate !== event.endDate && (
-                              <>
-                                {" - "}
-                                {formatDate(event.endDate)}
-                              </>
-                            )}
+                          {event.endDate && event.startDate !== event.endDate && (
+                            <>
+                              {" - "}
+                              {formatDate(event.endDate)}
+                            </>
+                          )}
                         </div>
                       )}
+
                       {event.location && (
                         <div className="event-location">
-                          <span className="meta-icon">📍</span>
+                          <IoLocationOutline className="meta-icon" />
                           {event.location}
                         </div>
                       )}
+
                       {event.venue && (
                         <div className="event-venue">
-                          <span className="meta-icon">🏪</span>
+                          <IoStorefrontOutline className="meta-icon" />
                           {event.venue}
                         </div>
                       )}
+
                       {event.industry && (
                         <div className="event-industry">
-                          <span className="meta-icon">🏢</span>
+                          <IoBusinessOutline className="meta-icon" />
                           {event.industry}
                         </div>
                       )}
+
                       {event.region && (
                         <div className="event-region">
-                          <span className="meta-icon">🌍</span>
+                          <IoGlobeOutline className="meta-icon" />
                           {event.region}
                         </div>
                       )}
                     </div>
+
                     <div className="event-actions">
-                      <Link
-                        to={`/events/${event.id}`}
-                        className="btn btn-secondary"
-                      >
-                        {t.viewDetails}
-                      </Link>
                       {event.registrationUrl && (
                         <a
                           href={event.registrationUrl}
