@@ -1,60 +1,33 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const sequelize = require('./config/database');
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const sequelize = require("./config/database");
 
-// --- Import các Routes hiện có ---
-const productManagerRoutes = require('./routes/productManager'); // Route quản lý (Admin)
-const industryRoutes = require('./routes/industryRoutes');
-const bannerRoutes = require('./routes/banner');
-const navigationRoutes = require('./routes/navigationRoutes');
-const ecosystemRoutes = require('./routes/ecosystemRoutes');
-
-
-// --- [MỚI] 1. Import route applications vừa tạo ---
-const applicationRoutes = require('./routes/applications'); 
-const loginRoutes = require('./routes/login'); // Import route login
-const newsRoutes = require('./routes/newsRoutes');
-const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
-const eventRoutes = require('./routes/eventRoutes');
-const NewsCategory = require('./models/NewsCategory');
-
-// --- [MỚI] Import Route sản phẩm hiển thị (Client) ---
-const productRoutes = require('./routes/productRoutes'); 
-
+// Import Routes
+const productManagerRoutes = require("./routes/productManager");
+const loginRoutes = require("./routes/login");
+// ... các import khác giữ nguyên ...
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json()); // Middleware này phải nằm TRƯỚC các routes
 
-// --- Đăng ký Routes ---
-app.use('/api/navigation', navigationRoutes);
-app.use('/api/industries', industryRoutes);
-app.use('/api/banners', bannerRoutes);
-app.use("/api/ecosystem", ecosystemRoutes);
+// Đăng ký Route - Đảm bảo đường dẫn này khớp với URL Frontend gọi
+app.use("/api/product-manager", productManagerRoutes);
+app.use("/api/login", loginRoutes);
+// ... các app.use khác giữ nguyên ...
 
-// --- [MỚI] 2. Đăng ký route này với server ---
-app.use('/api/login', loginRoutes); // Đăng ký route login
-app.use('/api/product-manager', productManagerRoutes);
-app.use('/api/applications', applicationRoutes);
-app.use('/api/news', newsRoutes);
-app.use('/api/news-categories', newsCategoryRoutes);
-
-// --- [MỚI] Đăng ký Route hiển thị sản phẩm ---
-// Frontend sẽ gọi: /api/products/categories và /api/products/items
-app.use('/api/products', productRoutes);
-app.use('/api/events', eventRoutes);
-
-// Kết nối Database và chạy Server
-sequelize.sync({ alter: true }).then(async () => {
-  console.log('✅ MySQL Database connected & synced');
-
-  
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+// Đồng bộ DB và chạy Server
+sequelize
+  .sync({ alter: true })
+  .then(() => {
+    console.log("✅ MySQL Database connected & synced");
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("❌ Database connection error:", err);
   });
-}).catch(err => {
-  console.error('❌ Database connection error:', err);
-});

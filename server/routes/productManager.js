@@ -4,85 +4,61 @@ const router = express.Router();
 const ProductCategory = require("../models/ProductCategory");
 const ProductItem = require("../models/ProductItem");
 
-// ============================================================
-// PHẦN 1: QUẢN LÝ DANH MỤC & SẢN PHẨM (CRUD CƠ BẢN)
-// ============================================================
-
-// 1. LẤY TẤT CẢ (GET ALL) - Dùng cho trang danh sách Admin
+// 1. LẤY TẤT CẢ (GET ALL)
 router.get("/", async (req, res) => {
   try {
     const categories = await ProductCategory.findAll({
-      include: [
-        {
-          model: ProductItem,
-          as: "items",
-        },
-      ],
+      include: [{ model: ProductItem, as: "items" }],
       order: [
-        ["row", "DESC"], // Sắp xếp Category theo hàng (Top trước)
-        ["order", "ASC"], // Sắp xếp Category theo thứ tự
-        // Sắp xếp các Item bên trong Category:
+        ["row", "DESC"],
+        ["order", "ASC"],
         [{ model: ProductItem, as: "items" }, "order", "ASC"],
       ],
     });
     res.json({ success: true, data: categories });
   } catch (err) {
-    console.error("Lỗi API Product Manager:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 2. TẠO HOẶC CẬP NHẬT DANH MỤC (UPSERT CATEGORY)
+// 2. LƯU DANH MỤC (UPSERT)
 router.post("/category/save", async (req, res) => {
   try {
     const { id, name, description, image, row, order } = req.body;
-
     if (id) {
-      // Update
       await ProductCategory.update(
         { name, description, image, row, order },
         { where: { id } },
       );
-      res.json({ success: true, message: "Đã cập nhật danh mục!" });
     } else {
-      // Create
       await ProductCategory.create({ name, description, image, row, order });
-      res.json({ success: true, message: "Đã tạo danh mục mới!" });
     }
+    res.json({ success: true, message: "Thao tác thành công!" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 3. XÓA DANH MỤC (DELETE CATEGORY)
+// 3. XÓA DANH MỤC
 router.delete("/category/:id", async (req, res) => {
   try {
-    // Lưu ý: Nếu DB có ràng buộc khóa ngoại, cần xóa item con trước hoặc dùng cascade
     await ProductCategory.destroy({ where: { id: req.params.id } });
     res.json({ success: true, message: "Đã xóa danh mục!" });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      message:
-        "Lỗi: Không thể xóa danh mục (có thể do ràng buộc dữ liệu hoặc lỗi server).",
-    });
+    res.status(500).json({ success: false, message: "Lỗi xóa danh mục" });
   }
 });
 
-// 4. TẠO HOẶC CẬP NHẬT SẢN PHẨM CON (UPSERT ITEM)
+// 4. LƯU SẢN PHẨM
 router.post("/item/save", async (req, res) => {
   try {
     const { id, name, link, series, image, categoryId, order } = req.body;
-
     if (id) {
-      // Cập nhật
       await ProductItem.update(
         { name, link, series, image, categoryId, order },
         { where: { id } },
       );
-      res.json({ success: true, message: "Đã cập nhật sản phẩm!" });
     } else {
-      // Tạo mới
       await ProductItem.create({
         name,
         link,
@@ -91,15 +67,14 @@ router.post("/item/save", async (req, res) => {
         categoryId,
         order,
       });
-      res.json({ success: true, message: "Đã thêm sản phẩm mới!" });
     }
+    res.json({ success: true, message: "Thao tác thành công!" });
   } catch (err) {
-    console.error("Lỗi lưu sản phẩm:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 5. XÓA SẢN PHẨM CON (DELETE ITEM)
+// 5. XÓA SẢN PHẨM
 router.delete("/item/:id", async (req, res) => {
   try {
     await ProductItem.destroy({ where: { id: req.params.id } });
@@ -109,64 +84,28 @@ router.delete("/item/:id", async (req, res) => {
   }
 });
 
-// ============================================================
-// PHẦN 2: PAGE BUILDER API (MỚI THÊM)
-// ============================================================
-
-// 6. LẤY LAYOUT CỦA SẢN PHẨM (GET)
-// Frontend gọi: GET /api/product-manager/layout/123
+// --- [MỚI] 6. LẤY LAYOUT (GET) ---
 router.get("/layout/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-
-    // Tìm sản phẩm theo ID, chỉ lấy cột layout_data để tối ưu
-    const item = await ProductItem.findByPk(id, {
+    const item = await ProductItem.findByPk(req.params.id, {
       attributes: ["layout_data"],
     });
-
-    if (!item) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Sản phẩm không tồn tại" });
-    }
-
-    // Trả về dữ liệu JSON (nếu null thì trả về mảng rỗng [])
-    res.json({
-      success: true,
-      data: item.layout_data || [],
-    });
+    res.json({ success: true, data: item?.layout_data || [] });
   } catch (err) {
-    console.error("Lỗi lấy layout:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// 7. LƯU LAYOUT CỦA SẢN PHẨM (POST)
-// Frontend gọi: POST /api/product-manager/layout/123
-// Body: { layout_data: [ {type: 'HERO', data: ...}, ... ] }
+// --- [MỚI] 7. LƯU LAYOUT (POST) ---
 router.post("/layout/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-    const { layout_data } = req.body;
-
-    // Cập nhật cột layout_data vào Database
-    const result = await ProductItem.update(
-      { layout_data: layout_data },
-      { where: { id: id } },
+    await ProductItem.update(
+      { layout_data: req.body.layout_data },
+      { where: { id: req.params.id } },
     );
-
-    if (result[0] === 0) {
-      // Trường hợp ID không tồn tại hoặc dữ liệu không thay đổi
-      // Nhưng thường update sequelize trả về số row bị ảnh hưởng
-      // Ta cứ báo thành công nếu không lỗi
-    }
-
-    res.json({ success: true, message: "Đã lưu thiết kế trang thành công!" });
+    res.json({ success: true, message: "Đã lưu thiết kế!" });
   } catch (err) {
-    console.error("Lỗi lưu layout:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Lỗi khi lưu dữ liệu xuống server." });
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 

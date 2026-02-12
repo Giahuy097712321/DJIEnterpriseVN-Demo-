@@ -12,14 +12,13 @@ const ProductItem = sequelize.define(
     image: { type: DataTypes.TEXT, allowNull: true },
     categoryId: { type: DataTypes.INTEGER, allowNull: false },
     order: { type: DataTypes.INTEGER, defaultValue: 0 },
-    
-    // --- [BỔ SUNG ĐOẠN NÀY] ---
+
+    // --- BẮT BUỘC PHẢI CÓ DÒNG NÀY ---
     layout_data: {
-      type: DataTypes.JSON, // MySQL lưu JSON cấu trúc trang web
+      type: DataTypes.JSON,
       allowNull: true,
-      defaultValue: [] // Mặc định là mảng rỗng
-    }
-    // --------------------------
+      defaultValue: [],
+    },
   },
   {
     tableName: "ProductItems",
