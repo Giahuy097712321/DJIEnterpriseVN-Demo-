@@ -9,11 +9,11 @@ import {
 } from "@mui/material";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
-const ConfirmDeleteDialog = ({ open, onClose, onConfirm }) => {
+const ConfirmDeleteDialog = ({ open = true, message, onCancel, onConfirm }) => {
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={onCancel}
       PaperProps={{
         sx: {
           borderRadius: 3,
@@ -39,7 +39,7 @@ const ConfirmDeleteDialog = ({ open, onClose, onConfirm }) => {
       {/* ===== CONTENT ===== */}
       <DialogContent sx={{ mt: 2 }}>
         <Typography fontWeight={500}>
-          Bạn chắc chắn muốn <b style={{ color: "#d32f2f" }} >xoá mục này</b> ?
+          {message || "Bạn chắc chắn muốn xoá mục này?"}
         </Typography>
 
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
@@ -49,7 +49,7 @@ const ConfirmDeleteDialog = ({ open, onClose, onConfirm }) => {
 
       {/* ===== ACTIONS ===== */}
       <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose} variant="outlined">
+        <Button onClick={onCancel} variant="outlined">
           Hủy
         </Button>
 

@@ -16,10 +16,12 @@ const applicationRoutes = require('./routes/applications');
 const loginRoutes = require('./routes/login'); // Import route login
 const newsRoutes = require('./routes/newsRoutes');
 const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
+const eventRoutes = require('./routes/eventRoutes');
 const NewsCategory = require('./models/NewsCategory');
 
 // --- [MỚI] Import Route sản phẩm hiển thị (Client) ---
 const productRoutes = require('./routes/productRoutes'); 
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -43,10 +45,13 @@ app.use('/api/news-categories', newsCategoryRoutes);
 // --- [MỚI] Đăng ký Route hiển thị sản phẩm ---
 // Frontend sẽ gọi: /api/products/categories và /api/products/items
 app.use('/api/products', productRoutes);
+app.use('/api/events', eventRoutes);
 
 // Kết nối Database và chạy Server
-sequelize.sync({ alter: true }).then(() => {
+sequelize.sync({ alter: true }).then(async () => {
   console.log('✅ MySQL Database connected & synced');
+
+  
   app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);
   });
