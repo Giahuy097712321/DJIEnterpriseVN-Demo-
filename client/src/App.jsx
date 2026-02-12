@@ -26,7 +26,7 @@ import NotFound from './pages/NotFound/notFound';
 // --- Import Pages ---
 import PolicyPage from "./pages/Policy/policy";
 import IndustryMainPage from './pages/industries_main_page/industries_main_page';
-import ApplicationDetail from './pages/Details/applicationDetail'; 
+import ApplicationDetail from './pages/Details/applicationDetail'; // Trang chi tiết bạn vừa làm
 import Contact from "./pages/Contact/contact";
 import Product from "./pages/Product/product";
 
@@ -91,9 +91,15 @@ function App() {
           {/* Trang Chủ */}
           <Route path="/" element={<HomePage />} />
 
-          {/* Ngành nghề & Ứng dụng chi tiết */}
+          {/* --- ROUTE CHO NGÀNH NGHỀ (Vd: /industries/public-safety) --- */}
           <Route path="/industries/:slug" element={<IndustryMainPage />} />
-          <Route path="/industries/:slug/:subSlug" element={<ApplicationDetail />} />
+
+          {/* --- ROUTE CHO ỨNG DỤNG CHI TIẾT (Vd: /industries/public-safety/situational-awareness) --- */}
+          {/* :slug là ngành cha, :subSlug là ứng dụng con */}
+          <Route
+            path="/industries/:slug/:subSlug"
+            element={<ApplicationDetail />}
+          />
 
           {/* Các trang tĩnh */}
           <Route path="/policy" element={<PolicyPage />} />
@@ -117,8 +123,6 @@ function App() {
           {/* Insights / Tin tức */}
           <Route path="/insights/news" element={<News />} />
           <Route path="/insights/news/:id" element={<NewsDetail />} />
-
-          <Route path="/ecosystem" element={<Ecosystem />} />
 
           {/* Hệ sinh thái */}
           <Route path="/ecosystem" element={<Ecosystem />} />

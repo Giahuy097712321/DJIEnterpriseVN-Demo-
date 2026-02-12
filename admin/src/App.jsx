@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import ScrollToTop from "./ScrollToTop";
 
 import Header from "./components/Header/header";
 import Sidebar from "./components/SideBar/sidebar";
@@ -38,7 +39,7 @@ import EcosystemList from "./pages/Ecosystem/ecosystemList";
 // import AddEcosystem from "./pages/Ecosystem/AddEcosystem";
 
 // 7. Applications / Details
-// import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
+import ApplicationDetail from "./applicationDetail";
 
 // 8. Events
 // import EventsList from "./pages/Events/listEvents";
@@ -69,8 +70,8 @@ function Layout() {
 
             {/* --- NEWS --- */}
             <Route path="/news" element={<NewsList />} />
-            <Route path="/news/add" element={<AddEditNews />} />
-            <Route path="/news/edit/:id" element={<AddEditNews isEdit={true} />} />
+            <Route path="/news/add" element={<AddNews />} />
+            <Route path="/news/edit/:id" element={<AddNews isEdit={true} />} />
 
             {/* <Route path="/news-categories" element={<NewsCategoriesList />} />
             <Route path="/news-categories/add" element={<NewsCategory />} />
@@ -94,7 +95,7 @@ function Layout() {
 
             {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
             {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}
-            {/* <Route path="/industries/details/:subSlug" element={<AdminApplicationDetail />} /> */}
+            <Route path="/industries/details/:subSlug" element={<ApplicationDetail />} />
             
             <Route path="/admin/builder/:productId" element={<ProductBuilder />} />
             
@@ -110,6 +111,7 @@ function App() {
     <>
       {/* Thông báo trên đầu trang */}
 
+      <ScrollToTop />
       <ToastContainer position="top-right" autoClose={1500} />
 
       <Routes>
