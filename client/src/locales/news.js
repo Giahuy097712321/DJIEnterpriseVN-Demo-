@@ -4,6 +4,13 @@ export const newsText = {
     badge: "NEWS",
     title: "LATEST UPDATES",
     loadMore: "Load more",
+    loading: "Loading news...",
+    noNews: "No news available",
+    allNews: "ALL NEWS",
+    otherNews: "OTHER NEWS",
+    backToList: "Back to news list",
+    contentSoon: "Content will be updated soon.",
+    notFound: "News not found",
 
     // menu
     all: "ALL NEWS",
@@ -20,6 +27,13 @@ export const newsText = {
     badge: "TIN TỨC",
     title: "CẬP NHẬT MỚI NHẤT",
     loadMore: "Xem thêm",
+    loading: "Đang tải tin tức...",
+    noNews: "Không có tin tức",
+    allNews: "TẤT CẢ TIN TỨC",
+    otherNews: "TIN TỨC KHÁC",
+    backToList: "Quay lại danh sách tin tức",
+    contentSoon: "Nội dung sẽ được cập nhật sớm.",
+    notFound: "Tin tức không tìm thấy",
 
     // menu
     all: "TẤT CẢ",

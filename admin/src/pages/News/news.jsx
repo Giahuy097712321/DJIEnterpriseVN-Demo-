@@ -22,9 +22,12 @@ const formats = ['header', 'bold', 'italic', 'underline', 'strike', 'list', 'bul
 
 // Initial state
 const initialNewsState = {
-  title: "",
-  description: "",
-  content: "",
+  titleEn: "",
+  titleVi: "",
+  descriptionEn: "",
+  descriptionVi: "",
+  contentEn: "",
+  contentVi: "",
   imageFile: null,
   imageUrl: "",
   imagePreview: "",
@@ -42,6 +45,7 @@ const News = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [activeLang, setActiveLang] = useState("vi"); // Tab ngôn ngữ
   
   // Image upload state
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -82,8 +86,9 @@ const News = () => {
   }, []);
 
   const handleContentChange = useCallback((val) => {
-    setFormData(prev => ({ ...prev, content: val }));
-  }, []);
+    const field = activeLang === "vi" ? "contentVi" : "contentEn";
+    setFormData(prev => ({ ...prev, [field]: val }));
+  }, [activeLang]);
 
   const handleImageChange = useCallback((e) => {
     const file = e.target.files?.[0];
@@ -154,8 +159,8 @@ const News = () => {
     e.preventDefault();
 
     // Validate
-    if (!formData.title.trim()) {
-      toast.error("Tiêu đề không được để trống");
+    if (!formData.titleVi.trim() || !formData.titleEn.trim()) {
+      toast.error("Tiêu đề tiếng Việt và tiếng Anh không được để trống");
       return;
     }
 
@@ -164,8 +169,8 @@ const News = () => {
       return;
     }
 
-    if (!formData.content.trim()) {
-      toast.error("Nội dung không được để trống");
+    if (!formData.contentVi.trim() && !formData.contentEn.trim()) {
+      toast.error("Nội dung không được để trống (ít nhất 1 ngôn ngữ)");
       return;
     }
 
@@ -179,14 +184,17 @@ const News = () => {
     try {
       // Prepare JSON payload
       const submitData = {
-        title: formData.title,
-        description: formData.description,
-        content: formData.content,
+        titleEn: formData.titleEn,
+        titleVi: formData.titleVi,
+        descriptionEn: formData.descriptionEn,
+        descriptionVi: formData.descriptionVi,
+        contentEn: formData.contentEn,
+        contentVi: formData.contentVi,
         category: formData.category,
         publishDate: formData.publishDate,
         isFeatured: formData.isFeatured,
         isActive: formData.isActive,
-        image: formData.imageUrl || formData.imagePreview // Use URL or preview (if file uploaded)
+        image: formData.imageUrl || formData.imagePreview
       };
 
       const res = await fetch(`${API_URL}/api/news/admin`, {
@@ -223,46 +231,131 @@ const News = () => {
           <div className="row">
             {/* LEFT COLUMN */}
             <div className="col-md-8">
-              {/* TITLE */}
-              <div className="mb-3">
-                <label className="form-label">Tiêu Đề *</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  placeholder="Nhập tiêu đề tin tức"
-                  required
-                />
+              {/* LANGUAGE TABS */}
+              <div className="lang-tabs" style={{ display: 'flex', gap: '0', marginBottom: '20px', borderBottom: '2px solid #e0e0e0' }}>
+                <button
+                  type="button"
+                  onClick={() => setActiveLang("vi")}
+                  style={{
+                    padding: '10px 24px',
+                    border: 'none',
+                    background: activeLang === "vi" ? '#0050b8' : 'transparent',
+                    color: activeLang === "vi" ? '#fff' : '#333',
+                    fontWeight: activeLang === "vi" ? '600' : '400',
+                    cursor: 'pointer',
+                    borderRadius: '6px 6px 0 0',
+                    fontSize: '14px',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  🇻🇳 Tiếng Việt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveLang("en")}
+                  style={{
+                    padding: '10px 24px',
+                    border: 'none',
+                    background: activeLang === "en" ? '#0050b8' : 'transparent',
+                    color: activeLang === "en" ? '#fff' : '#333',
+                    fontWeight: activeLang === "en" ? '600' : '400',
+                    cursor: 'pointer',
+                    borderRadius: '6px 6px 0 0',
+                    fontSize: '14px',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  🇺🇸 English
+                </button>
               </div>
 
-              {/* DESCRIPTION */}
-              <div className="mb-3">
-                <label className="form-label">Mô Tả Ngắn</label>
-                <textarea
-                  className="form-control"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleChange}
-                  placeholder="Mô tả ngắn về tin tức (xuất hiện trong danh sách)"
-                  rows="3"
-                />
-              </div>
-
-              {/* CONTENT WITH RICH EDITOR */}
-              <div className="mb-3">
-                <label className="form-label">Nội Dung Chi Tiết *</label>
-                <div className="quill-wrapper">
-                  <ReactQuill
-                    theme="snow"
-                    value={formData.content}
-                    onChange={handleContentChange}
-                    modules={modules}
-                    formats={formats}
-                    className="quill-editor-custom"
-                    placeholder="Nhập nội dung tin tức chi tiết..."
+              {/* VIETNAMESE CONTENT */}
+              <div style={{ display: activeLang === "vi" ? "block" : "none" }}>
+                {/* TITLE VI */}
+                <div className="mb-3">
+                  <label className="form-label">Tiêu Đề (Tiếng Việt) *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="titleVi"
+                    value={formData.titleVi}
+                    onChange={handleChange}
+                    placeholder="Nhập tiêu đề tin tức tiếng Việt"
                   />
+                </div>
+
+                {/* DESCRIPTION VI */}
+                <div className="mb-3">
+                  <label className="form-label">Mô Tả Ngắn (Tiếng Việt)</label>
+                  <textarea
+                    className="form-control"
+                    name="descriptionVi"
+                    value={formData.descriptionVi}
+                    onChange={handleChange}
+                    placeholder="Mô tả ngắn tiếng Việt"
+                    rows="3"
+                  />
+                </div>
+
+                {/* CONTENT VI */}
+                <div className="mb-3">
+                  <label className="form-label">Nội Dung Chi Tiết (Tiếng Việt) *</label>
+                  <div className="quill-wrapper">
+                    <ReactQuill
+                      theme="snow"
+                      value={formData.contentVi}
+                      onChange={(val) => setFormData(prev => ({ ...prev, contentVi: val }))}
+                      modules={modules}
+                      formats={formats}
+                      className="quill-editor-custom"
+                      placeholder="Nhập nội dung tin tức tiếng Việt..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* ENGLISH CONTENT */}
+              <div style={{ display: activeLang === "en" ? "block" : "none" }}>
+                {/* TITLE EN */}
+                <div className="mb-3">
+                  <label className="form-label">Title (English) *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="titleEn"
+                    value={formData.titleEn}
+                    onChange={handleChange}
+                    placeholder="Enter news title in English"
+                  />
+                </div>
+
+                {/* DESCRIPTION EN */}
+                <div className="mb-3">
+                  <label className="form-label">Short Description (English)</label>
+                  <textarea
+                    className="form-control"
+                    name="descriptionEn"
+                    value={formData.descriptionEn}
+                    onChange={handleChange}
+                    placeholder="Short description in English"
+                    rows="3"
+                  />
+                </div>
+
+                {/* CONTENT EN */}
+                <div className="mb-3">
+                  <label className="form-label">Detailed Content (English) *</label>
+                  <div className="quill-wrapper">
+                    <ReactQuill
+                      theme="snow"
+                      value={formData.contentEn}
+                      onChange={(val) => setFormData(prev => ({ ...prev, contentEn: val }))}
+                      modules={modules}
+                      formats={formats}
+                      className="quill-editor-custom"
+                      placeholder="Enter detailed news content in English..."
+                    />
+                  </div>
                 </div>
               </div>
 

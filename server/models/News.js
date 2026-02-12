@@ -8,49 +8,79 @@ const News = sequelize.define('News', {
     autoIncrement: true
   },
 
-  title: {
+  // TIÊU ĐỀ / TITLE
+  titleEn: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: false,
+    field: 'title_en'
   },
 
-  description: {
+  titleVi: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    field: 'title_vi'
+  },
+
+  // MÔ TẢ / DESCRIPTION
+  descriptionEn: {
     type: DataTypes.TEXT,
-    allowNull: true
+    allowNull: true,
+    field: 'description_en'
   },
 
-  content: {
+  descriptionVi: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    field: 'description_vi'
+  },
+
+  // NỘI DUNG / CONTENT
+  contentEn: {
     type: DataTypes.TEXT('long'),
-    allowNull: true
+    allowNull: true,
+    field: 'content_en'
   },
 
+  contentVi: {
+    type: DataTypes.TEXT('long'),
+    allowNull: true,
+    field: 'content_vi'
+  },
+
+  // ẢNH / IMAGE
   image: {
     type: DataTypes.STRING,
     allowNull: true
   },
 
+  // DANH MỤC / CATEGORY
   category: {
     type: DataTypes.STRING,
     allowNull: false
   },
 
+  // NGÀY XUẤT BẢN / PUBLISH DATE
   publishDate: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
     field: 'publish_date'
   },
 
+  // NỔI BẬT / IS FEATURED
   isFeatured: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
     field: 'is_featured'
   },
 
+  // HOẠT ĐỘNG / IS ACTIVE
   isActive: {
     type: DataTypes.BOOLEAN,
     defaultValue: true,
     field: 'is_active'
   },
 
+  // THỨ TỰ / ORDER
   order: {
     type: DataTypes.INTEGER,
     defaultValue: 0

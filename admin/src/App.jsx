@@ -15,9 +15,9 @@ import ListCategoriesLevel3 from "./pages/Categories/3rdCategories/3rdCategories
 import ListCategoriesLevel4 from "./pages/Categories/4thCategories/4thCategories";
 import Login from "./pages/Login/login";
 import NewsList from "./pages/News/listNews";
-import AddNews from "./pages/News/news";
+import AddEditNews from "./pages/News/addEditNews";
 import NewsCategoriesList from "./pages/NewsCategories/listNewsCategories";
-import NewsCategory from "./pages/NewsCategories/newsCategory";
+import AddEditNewsCategory from "./pages/NewsCategories/addEditNewsCategory";
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
 import ListProducts from "./pages/productsManager/ListProducts";
@@ -54,11 +54,12 @@ function Layout() {
             <Route path="/categories/level-4" element={<ListCategoriesLevel4 />} />
 
             <Route path="/news" element={<NewsList />} />
-            <Route path="/news/add" element={<AddNews />} />
+            <Route path="/news/add" element={<AddEditNews />} />
+            <Route path="/news/edit/:id" element={<AddEditNews isEdit={true} />} />
 
             <Route path="/news-categories" element={<NewsCategoriesList />} />
-            <Route path="/news-categories/add" element={<NewsCategory />} />
-            <Route path="/news-categories/edit/:id" element={<NewsCategory isEdit={true} />} />
+            <Route path="/news-categories/add" element={<AddEditNewsCategory />} />
+            <Route path="/news-categories/edit/:id" element={<AddEditNewsCategory isEdit={true} />} />
 
             <Route path="/industries/add" element={<AddIndustries />} />
             <Route path="/industries/list" element={<ListIndustries />} />

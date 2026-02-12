@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { Op } = require('sequelize');
 const News = require('../models/News');
 
 /**
@@ -83,7 +84,10 @@ router.get('/admin/list', async (req, res) => {
       where.category = category;
     }
     if (search) {
-      where.title = { [require('sequelize').Op.like]: `%${search}%` };
+      where[Op.or] = [
+        { titleEn: { [Op.like]: `%${search}%` } },
+        { titleVi: { [Op.like]: `%${search}%` } }
+      ];
     }
 
     const { count, rows } = await News.findAndCountAll({
@@ -109,25 +113,63 @@ router.get('/admin/list', async (req, res) => {
 
 /**
  * ==================================================
+ * GET NEWS BY ID (ADMIN) - Lấy chi tiết tin tức cho admin
+ * GET /api/news/admin/detail/:id
+ * ==================================================
+ */
+router.get('/admin/detail/:id', async (req, res) => {
+  try {
+    const news = await News.findByPk(req.params.id);
+
+    if (!news) {
+      return res.status(404).json({
+        success: false,
+        message: 'Tin tức không tìm thấy'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: news
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: 'Lỗi khi lấy chi tiết tin tức',
+      error: err.message
+    });
+  }
+});
+
+/**
+ * ==================================================
  * CREATE NEWS
  * POST /api/news/admin
  * ==================================================
  */
 router.post('/admin', async (req, res) => {
   try {
-    const { title, description, content, image, category, publishDate, isFeatured } = req.body;
+    const {
+      titleEn, titleVi,
+      descriptionEn, descriptionVi,
+      contentEn, contentVi,
+      image, category, publishDate, isFeatured
+    } = req.body;
 
-    if (!title) {
+    if (!titleEn || !titleVi) {
       return res.status(400).json({
         success: false,
-        message: 'Tiêu đề là bắt buộc'
+        message: 'Tiêu đề tiếng Anh và tiếng Việt là bắt buộc'
       });
     }
 
     const news = await News.create({
-      title,
-      description,
-      content,
+      titleEn,
+      titleVi,
+      descriptionEn,
+      descriptionVi,
+      contentEn,
+      contentVi,
       image,
       category: category || 'all',
       publishDate: publishDate || new Date(),
@@ -166,12 +208,20 @@ router.put('/admin/:id', async (req, res) => {
       });
     }
 
-    const { title, description, content, image, category, publishDate, isFeatured, isActive } = req.body;
+    const {
+      titleEn, titleVi,
+      descriptionEn, descriptionVi,
+      contentEn, contentVi,
+      image, category, publishDate, isFeatured, isActive
+    } = req.body;
 
     await news.update({
-      title: title || news.title,
-      description: description !== undefined ? description : news.description,
-      content: content !== undefined ? content : news.content,
+      titleEn: titleEn !== undefined ? titleEn : news.titleEn,
+      titleVi: titleVi !== undefined ? titleVi : news.titleVi,
+      descriptionEn: descriptionEn !== undefined ? descriptionEn : news.descriptionEn,
+      descriptionVi: descriptionVi !== undefined ? descriptionVi : news.descriptionVi,
+      contentEn: contentEn !== undefined ? contentEn : news.contentEn,
+      contentVi: contentVi !== undefined ? contentVi : news.contentVi,
       image: image !== undefined ? image : news.image,
       category: category || news.category,
       publishDate: publishDate || news.publishDate,

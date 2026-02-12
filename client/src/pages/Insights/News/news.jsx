@@ -16,6 +16,14 @@ export default function News() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [displayCount, setDisplayCount] = useState(3);
 
+  // Helper: get localized category name from category list
+  const getCategoryName = (catNameVi) => {
+    if (!catNameVi) return t.allNews;
+    const found = categories.find((c) => c.nameVi === catNameVi);
+    if (!found) return catNameVi;
+    return lang === "vi" ? (found.nameVi || found.nameEn) : (found.nameEn || found.nameVi);
+  };
+
   // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
@@ -24,7 +32,6 @@ export default function News() {
         const data = await response.json();
         if (data.success && data.data && data.data.length > 0) {
           setCategories(data.data);
-          setSelectedCategory(""); // Show all by default
         }
       } catch (error) {
         console.error("Error fetching categories:", error);
@@ -39,7 +46,7 @@ export default function News() {
       try {
         let url = `${API_URL}/api/news?limit=100`;
         if (selectedCategory) {
-          url += `&category=${selectedCategory}`;
+          url += `&category=${encodeURIComponent(selectedCategory)}`;
         }
 
         const response = await fetch(url);
@@ -68,6 +75,12 @@ export default function News() {
   const otherNews = news.filter((item) => item.id !== featuredNews?.id);
   const displayedNews = otherNews.slice(0, displayCount);
 
+  // Helper: get localized field
+  const getField = (item, field) => {
+    if (lang === "vi") return item[`${field}Vi`] || item[`${field}En`] || "";
+    return item[`${field}En`] || item[`${field}Vi`] || "";
+  };
+
   // Group news items in chunks of 3 for alternating layout
   const newsGroups = [];
   for (let i = 0; i < displayedNews.length; i += 3) {
@@ -83,7 +96,7 @@ export default function News() {
       {/* HERO */}
       <div className="news-hero">
         <h1>
-          <span className="news-badge">{t.badge || "TIN TỨC"}</span>
+          <span className="news-badge">{t.badge}</span>
           <span className="news-title-text">{t.title}</span>
         </h1>
       </div>
@@ -97,15 +110,15 @@ export default function News() {
               className={selectedCategory === "" ? "active" : ""}
               onClick={() => setSelectedCategory("")}
             >
-              TẤT CẢ TIN TỨC
+              {t.allNews}
             </li>
             {categories.map((cat) => (
               <li
                 key={cat.id}
-                className={selectedCategory === cat.name ? "active" : ""}
-                onClick={() => setSelectedCategory(cat.name)}
+                className={selectedCategory === cat.nameVi ? "active" : ""}
+                onClick={() => setSelectedCategory(cat.nameVi)}
               >
-                {cat.name}
+                {lang === "vi" ? (cat.nameVi || cat.nameEn) : (cat.nameEn || cat.nameVi)}
               </li>
             ))}
           </ul>
@@ -115,16 +128,16 @@ export default function News() {
         <main className="news-main">
           {/* Content Header */}
           <div className="news-content-header">
-            <span className="content-header-label">TIN TỨC</span>
+            <span className="content-header-label">{t.badge}</span>
             <span className="content-header-category">
-              {selectedCategory || "TẤT CẢ TIN TỨC"}
+              {selectedCategory ? getCategoryName(selectedCategory) : t.allNews}
             </span>
           </div>
 
           {loading ? (
-            <div className="loading">Đang tải tin tức...</div>
+            <div className="loading">{t.loading}</div>
           ) : news.length === 0 ? (
-            <div className="no-news">Không có tin tức</div>
+            <div className="no-news">{t.noNews}</div>
           ) : (
             <>
               {/* Featured News */}
@@ -133,12 +146,12 @@ export default function News() {
                   <div className="card-image">
                     <img
                       src={featuredNews.image || "https://via.placeholder.com/800x400"}
-                      alt={featuredNews.title}
+                      alt={getField(featuredNews, "title")}
                     />
                     <div className="card-meta">
-                      <h2 className="card-title-overlay">{featuredNews.title}</h2>
+                      <h2 className="card-title-overlay">{getField(featuredNews, "title")}</h2>
                       <span className="card-date-overlay">
-                        {new Date(featuredNews.publishDate).toLocaleDateString("en-GB")}
+                        {new Date(featuredNews.publishDate).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB")}
                       </span>
                     </div>
                   </div>
@@ -160,12 +173,12 @@ export default function News() {
                       <div className="card-image">
                         <img
                           src={item.image || "https://via.placeholder.com/400x300"}
-                          alt={item.title}
+                          alt={getField(item, "title")}
                         />
                         <div className="card-meta">
-                          <h3 className="card-title-overlay">{item.title}</h3>
+                          <h3 className="card-title-overlay">{getField(item, "title")}</h3>
                           <span className="card-date-overlay">
-                            {new Date(item.publishDate).toLocaleDateString("en-GB")}
+                            {new Date(item.publishDate).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB")}
                           </span>
                         </div>
                       </div>
@@ -180,7 +193,7 @@ export default function News() {
           {!loading && displayCount < otherNews.length && (
             <div className="load-more-wrapper">
               <button className="load-more-btn" onClick={handleLoadMore}>
-                {t.loadMore || "Load more"}
+                {t.loadMore}
               </button>
             </div>
           )}
