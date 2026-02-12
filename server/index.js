@@ -36,8 +36,6 @@ app.use("/api/ecosystem", ecosystemRoutes);
 // --- [MỚI] 2. Đăng ký route này với server ---
 app.use('/api/login', loginRoutes); // Đăng ký route login
 app.use('/api/product-manager', productManagerRoutes);
-app.use('/api/login', loginRoutes);
-app.use('/api/product-manager', productManagerRoutes); // Quản lý thêm/sửa/xóa
 app.use('/api/applications', applicationRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/news-categories', newsCategoryRoutes);

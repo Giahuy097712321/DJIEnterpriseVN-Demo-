@@ -168,29 +168,44 @@ body {
 /* --- BUTTONS --- */
 .actions {
   display: flex;
-  gap: 12px;
   justify-content: center;
   width: 100%;
+  gap: 0;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .btn {
-  padding: 10px 24px;
+  padding: 10px 20px;
   /* Nút bấm vẫn giữ bo tròn (viên thuốc) theo yêu cầu cũ */
   border-radius: 99px; 
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  border: none;
-  min-width: 130px;
+  border: 2px solid transparent;
   transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  white-space: nowrap;
 }
 
 .btn-primary {
-  background: #181818;
-  color: #fff;
+  background-color: #000 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
 }
 .btn-primary:hover {
-  background: #333;
+  background-color: #333 !important;
+  border-color: #333 !important;
 }
 
 .btn-secondary {
@@ -200,6 +215,67 @@ body {
 }
 .btn-secondary:hover {
   background-color: #e0e0e0;
+}
+
+/* Comparison Link */
+.comparison-link {
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+.btn-comparison {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+.btn-comparison:hover {
+  background-color: #0056b3;
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: #007bff;
+  border: 1px solid #007bff;
+}
+
+.btn-outline:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-success {
+  background-color: #28a745;
+  color: white;
+  border: 1px solid #000;
+}
+
+.btn-success:hover {
+  background-color: #218838;
+}
+
+.btn-outline-black {
+  background-color: transparent !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+}
+
+.btn-outline-black:hover {
+  background-color: #000 !important;
+  color: white !important;
+}
+
+.btn-outline-black.selected {
+  background-color: #000 !important;
+  color: white !important;
+  border: 2px solid #000 !important;
+}
+
+.btn-outline-black.selected:hover {
+  background-color: #333 !important;
 }
 
 /* --- RESPONSIVE --- */
