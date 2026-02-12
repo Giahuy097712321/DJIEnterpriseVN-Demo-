@@ -31,6 +31,8 @@ import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
+import Events from "./pages/Events/events";
+import EventDetail from "./pages/Events/eventDetail";
 
 // Component Trang Chủ
 const HomePage = () => {
@@ -104,6 +106,10 @@ function App() {
           {/* Insights Routes */}
           <Route path="/insights/news" element={<News />} />
           <Route path="/insights/news/:id" element={<NewsDetail />} />
+
+          {/* Events Routes */}
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:id" element={<EventDetail />} />
           
           {/* Trang 404 */}
           <Route path="*" element={<NotFound />} />

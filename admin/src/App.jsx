@@ -21,9 +21,11 @@ import NewsCategory from "./pages/NewsCategories/newsCategory";
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
 import ListProducts from "./pages/productsManager/ListProducts";
-
-// --- [MỚI] 1. Import trang chỉnh sửa chi tiết ---
 import AdminApplicationDetail from "./pages/applicationsDetails/AdminApplicationDetail";
+
+// Events Management
+import EventsList from "./pages/Events/listEvents";
+import AddEditEvents from "./pages/Events/addEditEvents";
 
 import "./App.css";
 
@@ -62,6 +64,11 @@ function Layout() {
             {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
             {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}
             <Route path="/industries/details/:subSlug" element={<AdminApplicationDetail />} />
+
+            {/* Events Management Routes */}
+            <Route path="/events/list" element={<EventsList />} />
+            <Route path="/events/add" element={<AddEditEvents />} />
+            <Route path="/events/edit/:id" element={<AddEditEvents isEdit={true} />} />
             
           </Routes>
         </div>
