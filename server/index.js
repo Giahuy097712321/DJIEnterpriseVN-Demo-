@@ -7,9 +7,10 @@ const industryRoutes = require('./routes/industryRoutes');
 const bannerRoutes = require('./routes/banner');
 const navigationRoutes = require('./routes/navigationRoutes');
 const loginRoutes = require('./routes/login'); // Import route login
-
-// --- [MỚI] 1. Import route applications vừa tạo ---
-const applicationRoutes = require('./routes/applications'); 
+const applicationRoutes = require('./routes/applications');
+const newsRoutes = require('./routes/newsRoutes');
+const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
+const NewsCategory = require('./models/NewsCategory');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -24,6 +25,8 @@ app.use('/api/banners', bannerRoutes);
 app.use('/api/login', loginRoutes); // Đăng ký route login
 app.use('/api/product-manager', productManagerRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/news', newsRoutes);
+app.use('/api/news-categories', newsCategoryRoutes);
 
 // Kết nối Database và chạy Server
 sequelize.sync({ alter: true }).then(() => {
