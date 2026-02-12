@@ -14,8 +14,6 @@ const ecosystemRoutes = require('./routes/ecosystemRoutes');
 // --- [MỚI] 1. Import route applications vừa tạo ---
 const applicationRoutes = require('./routes/applications'); 
 const loginRoutes = require('./routes/login'); // Import route login
-const loginRoutes = require('./routes/login');
-const applicationRoutes = require('./routes/applications');
 const newsRoutes = require('./routes/newsRoutes');
 const newsCategoryRoutes = require('./routes/newsCategoryRoutes');
 const NewsCategory = require('./models/NewsCategory');
@@ -38,8 +36,6 @@ app.use("/api/ecosystem", ecosystemRoutes);
 // --- [MỚI] 2. Đăng ký route này với server ---
 app.use('/api/login', loginRoutes); // Đăng ký route login
 app.use('/api/product-manager', productManagerRoutes);
-app.use('/api/login', loginRoutes);
-app.use('/api/product-manager', productManagerRoutes); // Quản lý thêm/sửa/xóa
 app.use('/api/applications', applicationRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/news-categories', newsCategoryRoutes);
