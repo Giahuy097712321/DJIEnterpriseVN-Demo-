@@ -338,6 +338,195 @@ export default function Events() {
               </button>
             </div>
           )}
+
+          {/* SUGGEST AN EVENT FORM */}
+          <div className="suggest-event-section">
+            <h2>{t.noEventsInCity || "No events in your city?"}</h2>
+            <p>{t.suggestEventText || "Submit the form below and we will connect you with our local partners for updates on events in your area."}</p>
+            
+            <form className="suggest-event-form">
+              <div className="form-row">
+                <div className="form-group">
+                  <label>{t.firstName || "First name"} *</label>
+                  <input type="text" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+                <div className="form-group">
+                  <label>{t.lastName || "Last name"} *</label>
+                  <input type="text" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>{t.email || "Email"} *</label>
+                  <input type="email" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+                <div className="form-group">
+                  <label>{t.company || "Company/Organization Name"} *</label>
+                  <input type="text" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <label>{t.country || "Country"} *</label>
+                  <select required>
+                    <option value="">{t.selectCountry || "Please Select"}</option>
+                    <option>United States</option>
+                    <option>Canada</option>
+                    <option>China</option>
+                    <option>Japan</option>
+                    <option>Germany</option>
+                    <option>UK</option>
+                    <option>Australia</option>
+                    <option>India</option>
+                    <option>Brazil</option>
+                  </select>
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>{t.stateRegion || "State/Region"} *</label>
+                  <input type="text" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+                <div className="form-group">
+                  <label>{t.city || "City"} *</label>
+                  <input type="text" placeholder="" required />
+                  <small className="required-text">{t.pleaseComplete || "Please complete this required field."}</small>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <p className="products-intro">{t.selectProducts || "Please select all DJI Enterprise Solutions of your interest"}</p>
+                  <div className="products-checkbox-group">
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Matrice 300 RTK" />
+                      Matrice 300 RTK
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Matrice 200/210" />
+                      Matrice 200/210
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="DJI Terra" />
+                      DJI Terra
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse L1" />
+                      Zenmuse L1
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse P1" />
+                      Zenmuse P1
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Inspire 1" />
+                      Inspire 1
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Matrice 30 Series" />
+                      Matrice 30 Series
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse H20 Series" />
+                      Zenmuse H20 Series
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="DJI FlightHub 2" />
+                      DJI FlightHub 2
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Matrice 2 Enterprise Zoom/Dual" />
+                      Matrice 2 Enterprise Zoom/Dual
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="DJI Dock" />
+                      DJI Dock
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse H20N" />
+                      Zenmuse H20N
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Matrice 350 RTK" />
+                      Matrice 350 RTK
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Mavic 3E" />
+                      Mavic 3E
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Mavic 3T" />
+                      Mavic 3T
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse L2" />
+                      Zenmuse L2
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Mavic 3M" />
+                      Mavic 3M
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="DJI Dock 2" />
+                      DJI Dock 2
+                    </label>
+                    <label className="checkbox-item">
+                      <input type="checkbox" name="products" value="Zenmuse H30 Series" />
+                      Zenmuse H30 Series
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <p className="privacy-notice">
+                    {t.privacyNotice || "DJI is committed to protecting and respecting your privacy, and we'll only use your personal information to administer your account and to provide the products and services you requested from us. From time to time, we would like to contact you about our products and services, as well as other content that may be of interest to you."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <label className="checkbox-consent">
+                    <input type="checkbox" name="consent" required />
+                    {t.consentText || "I agree to receive other communications from DJI*"}
+                  </label>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <p className="unsubscribe-text">
+                    {t.unsubscribeText || "You may unsubscribe at any time. For more information, please review our "}<a href="/policy">{t.privacyPolicy || "Privacy Policy"}</a>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group full-width">
+                  <p className="policy-text">
+                    {t.policyText || "By clicking submit below, you consent to allow DJI to store and process the (the personal information submitted above to provide the consent requested."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <button type="submit" className="btn btn-primary">
+                  {t.submit || "Submit"}
+                </button>
+              </div>
+            </form>
+          </div>
         </main>
       </div>
     </div>
