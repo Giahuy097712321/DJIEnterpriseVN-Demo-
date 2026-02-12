@@ -30,7 +30,7 @@ import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
-import NewsDetail from "./pages/Insights/News/newDetail";
+import NewsDetail from "./pages/Insights/News/newsDetail";
 
 import Ecosystem from "./pages/Ecosystem/ecosystem"
 
@@ -109,6 +109,7 @@ function App() {
 
           <Route path="/ecosystem" element={<Ecosystem />} />
 
+          <Route path="/insights/news/:id" element={<NewsDetail />} />
           
           {/* Trang 404 */}
           <Route path="*" element={<NotFound />} />

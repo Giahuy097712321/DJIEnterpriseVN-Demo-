@@ -6,11 +6,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
+vite.config.js
 # Dependencies
 node_modules/
-package-lock.json
-pacekage.json
+
 yarn.lock
 pnpm-lock.yaml
 

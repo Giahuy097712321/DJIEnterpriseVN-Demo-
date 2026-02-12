@@ -9,7 +9,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -18,7 +18,7 @@ const Login = () => {
   const validate = () => {
     const newErrors = {};
 
-    if (!email.trim()) newErrors.email = "Vui lòng nhập email";
+    if (!username.trim()) newErrors.username = "Vui lòng nhập tên đăng nhập";
     if (!password.trim()) newErrors.password = "Vui lòng nhập mật khẩu";
 
     setErrors(newErrors);
@@ -33,17 +33,28 @@ const Login = () => {
     if (!validate()) return;
 
     setLoading(true);
+    // Gửi request đến API
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+      .then(async (res) => {
+        setLoading(false);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Đăng nhập thất bại');
 
-  
-    setTimeout(() => {
-      localStorage.setItem("token", "admin-token");
-
-      toast.success("Đăng nhập thành công!");
-
-      setTimeout(() => {
-        navigate("/banner");
-      }, 1500);
-    }, 1200);
+        // Lưu token và điều hướng
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+        }
+        toast.success(data.message || 'Đăng nhập thành công!');
+        setTimeout(() => navigate('/banner'), 800);
+      })
+      .catch((err) => {
+        setLoading(false);
+        toast.error(err.message || 'Đã xảy ra lỗi');
+      });
   };
 
   // ================= UI =================
@@ -52,7 +63,7 @@ const Login = () => {
       <ToastContainer position="top-right" autoClose={1500} />
 
       <div className="login-left-text">
-        <h2>EMAIL VÀ PASS BẤT KỲ</h2>
+        <h2>TÊN ĐĂNG NHẬP VÀ PASS BẤT KỲ</h2>
         <h2>Để Đăng Nhập</h2>
       </div>
 
@@ -62,19 +73,19 @@ const Login = () => {
         <p className="login-subtitle">ADMIN-DASHBOARD</p>
 
         <form onSubmit={handleSubmit}>
-          {/* ===== EMAIL ===== */}
-          {errors.email && <p className="field-error">{errors.email}</p>}
+          {/* ===== USERNAME ===== */}
+          {errors.username && <p className="field-error">{errors.username}</p>}
 
           <input
-            type="email"
-            placeholder="Email"
+            type="text"
+            placeholder="Tên đăng nhập"
             disabled={loading}
-            value={email}
+            value={username}
             onChange={(e) => {
-              setEmail(e.target.value);
-              setErrors({ ...errors, email: "" });
+              setUsername(e.target.value);
+              setErrors({ ...errors, username: "" });
             }}
-            className={`login-input ${errors.email ? "input-error" : ""}`}
+            className={`login-input ${errors.username ? "input-error" : ""}`}
           />
 
           {/* ===== PASSWORD ===== */}
