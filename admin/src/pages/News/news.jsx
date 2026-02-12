@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import "./news.css";
+import "./news-admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 

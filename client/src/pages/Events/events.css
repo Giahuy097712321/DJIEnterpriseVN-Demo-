@@ -13,60 +13,68 @@
 .events-hero {
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
   color: white;
-  padding: 30px 20px;
+  padding: 60px 20px 80px 20px;
   text-align: center;
   position: relative;
   overflow: hidden;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .events-hero::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 400px;
+  top: -50px;
+  right: -100px;
+  width: 600px;
   height: 400px;
   background: url("/images/drone-pattern.png") no-repeat;
   background-position: right center;
-  opacity: 0.1;
+  background-size: contain;
+  opacity: 0.15;
   z-index: 0;
 }
 
 .events-hero h1 {
   position: relative;
   z-index: 1;
-  font-size: 1.7rem;
+  font-size: 2.2rem;
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .events-badge {
   display: inline-block;
   background: linear-gradient(135deg, #0099ff 0%, #00d4ff 100%);
   color: white;
-  padding: 5px 10px;
+  padding: 6px 14px;
   border-radius: 20px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 1px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
 .events-title-text {
-  font-size: 1.7rem;
+  font-size: 2.2rem;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
 }
 
 .events-hero-subtitle {
   position: relative;
   z-index: 1;
-  font-size: 0.9rem;
-  margin-top: 8px;
-  color: #ccc;
+  font-size: 1rem;
+  margin-top: 12px;
+  color: #bbbbbb;
+  font-weight: 400;
+  letter-spacing: 0.5px;
 }
 
 /* ============================================
@@ -93,8 +101,8 @@
   border-radius: 8px;
   padding: 15px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  position: sticky;
   top: 20px;
+  transition: all 0.3s ease;
 }
 
 .filter-group {
@@ -526,5 +534,248 @@
   .btn {
     width: 100%;
     padding: 10px 8px;
+  }
+}
+
+/* ============================================
+   SUGGEST AN EVENT SECTION
+   ============================================ */
+.suggest-event-section {
+  background: white;
+  border-radius: 8px;
+  padding: 50px 40px;
+  margin-top: 40px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.suggest-event-section h2 {
+  font-size: 1.1rem;
+  color: #555;
+  margin: 0 0 20px 0;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.suggest-event-section > p {
+  color: #666;
+  margin: 0 0 30px 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.suggest-event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 0;
+}
+
+.form-row .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 0.85rem;
+}
+
+.required-text {
+  display: none;
+  color: #0066cc;
+  font-size: 0.75rem;
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+/* Show error message when input is invalid */
+.form-group input:invalid ~ .required-text,
+.form-group select:invalid ~ .required-text {
+  display: block;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group select,
+.form-group textarea {
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background-color: white;
+  transition: all 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #0099ff;
+  background-color: white;
+  box-shadow: 0 0 0 2px rgba(0, 153, 255, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox-group.horizontal {
+  flex-direction: row;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: normal;
+  color: #555;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #0099ff;
+  flex-shrink: 0;
+}
+
+.privacy-checkbox {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #555;
+}
+
+.products-intro {
+  margin: 20px 0 15px 0;
+  color: #0099ff;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.products-checkbox-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 0;
+}
+
+.products-checkbox-group .checkbox-item {
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+}
+
+.privacy-notice {
+  background-color: #f5f5f5;
+  padding: 15px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: #555;
+  line-height: 1.6;
+  margin: 20px 0 15px 0;
+}
+
+.checkbox-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #333;
+  margin: 20px 0 15px 0;
+  line-height: 1.5;
+}
+
+.checkbox-consent input[type="checkbox"] {
+  width: 16px;
+  height: 11px;
+  cursor: pointer;
+  accent-color: #0099ff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.unsubscribe-text {
+  font-size: 0.8rem;
+  color: #555;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.unsubscribe-text a {
+  color: #0099ff;
+  text-decoration: none;
+}
+
+.unsubscribe-text a:hover {
+  text-decoration: underline;
+}
+
+.policy-text {
+  background-color: #ffd9d3;
+  color: #c8371c;
+  padding: 12px 15px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin: 15px 0 20px 0;
+}
+
+.suggest-event-form button[type="submit"] {
+  padding: 12px 30px;
+  font-size: 0.9rem;
+  width: fit-content;
+  align-self: flex-start;
+  margin-top: 20px;
+}
+
+.suggest-event-form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 153, 255, 0.4);
+}
+
+/* Response layout for form */
+@media (max-width: 768px) {
+  .suggest-event-section {
+    padding: 30px 20px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .products-checkbox-group {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .suggest-event-section h2 {
+    font-size: 1rem;
   }
 }

@@ -4,7 +4,7 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button, IconButton }
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import "./news-edit-modal.css";
+import "./news-admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
