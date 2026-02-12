@@ -250,3 +250,39 @@ body.dark .alert.error {
   color: #f87171;
   border: 1px solid #7f1d1d;
 }
+/* =========================
+   DARK MODE - ACTION BUTTONS
+========================= */
+
+/* icon mặc định */
+body.dark .action-btns button {
+  background: transparent;
+}
+
+/* EDIT */
+body.dark .btn-edit {
+  color: #60a5fa !important; /* xanh sáng hơn */
+}
+
+body.dark .btn-edit:hover {
+  color: #93c5fd !important;
+}
+
+/* DELETE */
+body.dark .btn-delete {
+  color: #f87171 !important; /* đỏ sáng */
+}
+
+body.dark .btn-delete:hover {
+  color: #fca5a5 !important;
+}
+
+
+/* =========================
+   DARK MODE - ADD BUTTON
+========================= */
+
+body.dark .btn-add {
+  background: #16a34a; /* xanh đậm hơn cho nền tối */
+  color: #fff;
+}

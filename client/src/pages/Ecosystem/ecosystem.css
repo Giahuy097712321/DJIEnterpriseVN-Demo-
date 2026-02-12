@@ -1,0 +1,146 @@
+/* ===============================
+   PAGE
+=============================== */
+.eco-page {
+  margin-top: 64px;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+
+/* ===============================
+   CONTAINER
+=============================== */
+.eco-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+
+/* ===============================
+   LAYOUT
+=============================== */
+.eco-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+
+/* ===============================
+   SIDEBAR
+=============================== */
+.eco-sidebar {
+  width: 290px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+
+/* MENU */
+.eco-menu-item {
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 18px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.eco-menu-item.active {
+  background: #f2f3f5;
+  font-weight: 600;
+}
+
+
+/* ===============================
+   CONTENT
+=============================== */
+.eco-content {
+  flex: 1;
+}
+
+
+/* ===============================
+   GRID
+=============================== */
+.eco-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+
+
+
+/* ===============================
+   CARD (giống ảnh bạn gửi)
+===============================*/
+.eco-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid #e5e7eb;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;   
+  justify-content: center; 
+
+  min-height: 360px;
+}
+
+
+/* ===============================
+   LOGO
+=============================== */
+.eco-logo {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  margin-bottom: 24px;
+}
+
+
+/* ===============================
+   TEXT
+=============================== */
+.eco-card h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.eco-card p {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+
+/* ===============================
+   BUTTON (pill xám giống ảnh)
+=============================== */
+.eco-btn {
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: #f1f2f4;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+
+
+/* ===============================
+   LOADING
+=============================== */
+.eco-loading {
+  text-align: center;
+  padding: 60px 0;
+}
+
+

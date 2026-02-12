@@ -6,7 +6,7 @@ const { QueryTypes } = require('sequelize');
 const Industry = require('../models/Industry');
 const ProductCategory = require('../models/ProductCategory');
 const ProductItem = require('../models/ProductItem');
-const Ecosystem = require('../models/Ecosystem');
+// const Ecosystem = require('../models/Ecosystem');
 
 /**
  * API: LẤY TOÀN BỘ DỮ LIỆU MENU (NAVBAR)

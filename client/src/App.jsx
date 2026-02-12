@@ -6,6 +6,9 @@ import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+// --- Import Context ---
+import { ComparisonProvider } from './context/ComparisonContext';
+
 // --- Import các Component chung (Header, Footer) ---
 import Navigation from './components/Header/Navigation/navigation';
 import Footer from './components/Footer/footer';
@@ -33,6 +36,9 @@ import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
 import Events from "./pages/Events/events";
 import EventDetail from "./pages/Events/eventDetail";
+import Comparison from "./pages/Comparison/comparison";
+
+import Ecosystem from "./pages/Ecosystem/ecosystem"
 
 // Component Trang Chủ
 const HomePage = () => {
@@ -53,8 +59,9 @@ const HomePage = () => {
 
 function App() {
   return (
-    // Thêm prop future để tắt cảnh báo React Router v7
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <ComparisonProvider>
+      {/* Thêm prop future để tắt cảnh báo React Router v7 */}
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       
       <ScrollToTop />
       
@@ -97,6 +104,7 @@ function App() {
           <Route path="/policy" element={<PolicyPage />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/product" element={<Product />} />
+          <Route path="/comparison" element={<Comparison />} />
 
           {/* Support Routes */}
           <Route path="/support/data-security" element={<DataSecurity />} />
@@ -105,6 +113,10 @@ function App() {
 
           {/* Insights Routes */}
           <Route path="/insights/news" element={<News />} />
+          <Route path="/insights/news/newsDetail" element={<NewsDetail />} />
+
+          <Route path="/ecosystem" element={<Ecosystem />} />
+
           <Route path="/insights/news/:id" element={<NewsDetail />} />
 
           {/* Events Routes */}
@@ -119,7 +131,8 @@ function App() {
         <Footer />
 
       </div>
-    </Router>
+      </Router>
+    </ComparisonProvider>
   );
 }
 

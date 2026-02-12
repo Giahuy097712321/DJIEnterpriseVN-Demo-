@@ -605,13 +605,9 @@ body.dark .btn-edit:hover {
 }
 
 body.dark .btn-delete {
-  background-color: rgba(220, 38, 38, 0.15); /* Đỏ tối */
   border-color: rgba(220, 38, 38, 0.3);
 }
-body.dark .btn-delete:hover {
-  background-color: #ef4444;
-  color: white;
-}
+
 
 body.dark .toggle-icon {
   color: #9ca3af;
