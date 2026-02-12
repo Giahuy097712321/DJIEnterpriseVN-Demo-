@@ -62,10 +62,10 @@ const Login = () => {
     <div className="login-page">
       <ToastContainer position="top-right" autoClose={1500} />
 
-      <div className="login-left-text">
+      {/* <div className="login-left-text">
         <h2>TÊN ĐĂNG NHẬP VÀ PASS BẤT KỲ</h2>
         <h2>Để Đăng Nhập</h2>
-      </div>
+      </div> */}
 
       <div className="login-box">
         <h1 className="login-title">DJI ENTERPRISE VIỆT NAM</h1>

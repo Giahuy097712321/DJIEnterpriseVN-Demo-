@@ -12,7 +12,7 @@ export default function Ecosystem() {
 useEffect(() => {
   const fetchData = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/ecosystem/grouped?lang=en`);
+      const res = await fetch(`${API_URL}/api/ecosystem/grouped?lang=vi`);
       const data = await res.json();
 
       console.log("API response:", data);

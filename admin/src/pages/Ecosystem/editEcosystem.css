@@ -2,38 +2,52 @@
 .eco-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.5);
 
   display: flex;
   justify-content: center;
   align-items: center;
 
+  backdrop-filter: blur(3px);
   z-index: 9999;
 }
 
 
 /* ================= MODAL BOX ================= */
 .eco-modal {
-  width: 820px;
+  width: 880px;
   max-width: 95vw;
-  max-height: 90vh;
+  max-height: 92vh;
 
   background: #fff;
-  border-radius: 14px;
+  border-radius: 16px;
 
-  padding: 26px 28px;
+  padding: 32px;
 
-  box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
 
   overflow-y: auto;
+
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 
 /* ================= TITLE ================= */
 .eco-modal-title {
   text-align: center;
-  margin-bottom: 22px;
-  font-size: 18px;
+  margin-bottom: 26px;
+  font-size: 20px;
   font-weight: 600;
   color: #1677ff;
 }
@@ -43,8 +57,8 @@
 .eco-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 22px;
+  margin-bottom: 28px;
 }
 
 
@@ -52,15 +66,27 @@
 .eco-translate-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 28px;
   margin-top: 20px;
 }
 
+/* mỗi block language */
+.eco-translate-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 18px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
 .eco-translate-grid h4 {
-  margin-bottom: 10px;
   font-size: 14px;
   font-weight: 600;
-  opacity: 0.8;
+  margin-bottom: 6px;
+  opacity: 0.85;
 }
 
 
@@ -68,21 +94,26 @@
 .eco-modal input,
 .eco-modal textarea {
   width: 100%;
-  padding: 9px 12px;
+  padding: 11px 14px;
 
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: 10px;
 
   font-size: 14px;
 
-  transition: 0.2s;
+  transition: all 0.2s ease;
+}
+
+.eco-modal input:hover,
+.eco-modal textarea:hover {
+  border-color: #bbb;
 }
 
 .eco-modal input:focus,
 .eco-modal textarea:focus {
   border-color: #1677ff;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(22,119,255,0.15);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.15);
 }
 
 .eco-modal textarea {
@@ -91,34 +122,72 @@
 }
 
 
+/* ================= CHECKBOX ================= */
+/* ===== FIX CHECKBOX ALIGN ===== */
+.eco-modal label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* reset checkbox */
+.eco-modal input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+
+  margin: 0;              /* QUAN TRỌNG */
+  flex-shrink: 0;
+
+  cursor: pointer;
+}
+
+
+
 /* ================= ACTION BUTTONS ================= */
 .eco-modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 22px;
+  gap: 14px;
+  margin-top: 32px;
 }
 
-.eco-cancel,
-.eco-save {
-  padding: 9px 16px;
-  border-radius: 8px;
+/* base button */
+.eco-modal-actions button {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
   border: none;
   cursor: pointer;
-  font-size: 14px;
+
+  transition: all 0.18s ease;
 }
 
+/* cancel */
 .eco-cancel {
   background: #f3f4f6;
 }
 
+.eco-cancel:hover {
+  background: #e5e7eb;
+}
+
+/* save */
 .eco-save {
-  background: #1677ff;
-  color: #fff;
+  background: #1677ff !important;
+  color: white;
+  box-shadow: 0 6px 16px rgba(22, 119, 255, 0.3);
 }
 
 .eco-save:hover {
-  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(22, 119, 255, 0.35);
+}
+
+.eco-save:active {
+  transform: scale(0.97);
 }
 
 
@@ -135,24 +204,17 @@ body.dark .eco-modal textarea {
   color: #fff;
 }
 
+body.dark .eco-translate-grid > div {
+  background: #111827;
+  border: 1px solid #374151;
+}
+
 body.dark .eco-cancel {
   background: #374151;
-  color: #fff;
+  color: white;
 }
 
 body.dark .eco-save {
   background: #2563eb;
 }
 
-
-/* ================= RESPONSIVE ================= */
-@media (max-width: 768px) {
-  .eco-form-grid,
-  .eco-translate-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .eco-modal {
-    padding: 20px;
-  }
-}
