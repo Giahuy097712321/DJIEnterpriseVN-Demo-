@@ -21,10 +21,10 @@ import ListCategoriesLevel3 from "./pages/Categories/3rdCategories/3rdCategories
 import ListCategoriesLevel4 from "./pages/Categories/4thCategories/4thCategories";
 
 // News
-import NewsList from "./pages/News/listNews";
-import AddEditNews from "./pages/News/addEditNews";
-import NewsCategoriesList from "./pages/NewsCategories/listNewsCategories";
-import AddEditNewsCategory from "./pages/NewsCategories/addEditNewsCategory";
+import NewsList from "./pages/Insights/News/listNews";
+import AddEditNews from "./pages/Insights/News/addEditNews";
+import NewsCategoriesList from "./pages/Insights/NewsCategories/listNewsCategories";
+import AddEditNewsCategory from "./pages/Insights/NewsCategories/addEditNewsCategory";
 
 // Industries
 import AddIndustries from "./pages/Industries/addIndustries";
@@ -39,11 +39,18 @@ import AddEcosystem from "./pages/Ecosystem/addEcosystem";
 import EventsList from "./pages/Events/listEvents";
 import AddEditEvents from "./pages/Events/addEditEvents";
 
-// --- [MỚI] PRODUCTS MANAGEMENT ---
-import ListProducts from "./pages/productsManager/ListProducts";
-import ProductBuilder from "./pages/productsManager/ProductBuilder";
+// Blog Management
+import BlogList from "./pages/Insights/Blog/listBlog";
+import AddEditBlog from "./pages/Insights/Blog/addEditBlog";
 
-// Global Styles
+// User Stores Management
+import ListUserStores from "./pages/UserStores/listUserStores";
+import AddEditUserStore from "./pages/UserStores/addEditUserStore";
+
+// Learning Center Management
+import ListLearningCenters from "./pages/LearningCenter/listLearningCenters";
+import AddEditLearningCenter from "./pages/LearningCenter/addEditLearningCenter";
+
 import "./App.css";
 
 function Layout() {
@@ -117,8 +124,31 @@ function Layout() {
               element={<AddEditEvents isEdit={true} />}
             />
 
-            {/* --- [MỚI] PRODUCTS ROUTES --- */}
-            {/* 1. Danh sách sản phẩm */}
+            {/* Blog Management */}
+            <Route path="/blogs" element={<BlogList />} />
+            <Route path="/blogs/add" element={<AddEditBlog />} />
+            <Route
+              path="/blogs/edit/:id"
+              element={<AddEditBlog isEdit={true} />}
+            />
+
+            {/* User Stores Management */}
+            <Route path="/user-stores" element={<ListUserStores />} />
+            <Route path="/user-stores/add" element={<AddEditUserStore />} />
+            <Route
+              path="/user-stores/edit/:id"
+              element={<AddEditUserStore isEdit={true} />}
+            />
+
+            {/* Learning Center Management */}
+            <Route path="/learning-centers" element={<ListLearningCenters />} />
+            <Route path="/learning-centers/add" element={<AddEditLearningCenter />} />
+            <Route
+              path="/learning-centers/edit/:id"
+              element={<AddEditLearningCenter isEdit={true} />}
+            />
+
+            {/* --- [BỔ SUNG] 2. Thêm Route cho danh sách sản phẩm --- */}
             <Route path="/products/list" element={<ListProducts />} />
 
             {/* 2. Trang Builder (Kéo thả thiết kế) */}

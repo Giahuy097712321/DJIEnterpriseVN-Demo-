@@ -146,6 +146,51 @@ const Sidebar = () => {
           )}
         </li>
 
+        {/* QUẢN LÝ BLOG */}
+        <li>
+          <div className={`menu-btn ${activeTab === 16 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(16)}>
+            <IoNewspaper className="icon" />
+            <span>Quản Lý Blog</span>
+            <FaAngleRight className={`arrow ${activeTab === 16 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 16 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/blogs">Danh sách blog</Link></li>
+              <li><Link to="/blogs/add">Thêm blog</Link></li>
+            </ul>
+          )}
+        </li>
+
+        {/* USER STORES */}
+        <li>
+          <div className={`menu-btn ${activeTab === 17 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(17)}>
+            <FaUserShield className="icon" />
+            <span>Quản Lý User Stores</span>
+            <FaAngleRight className={`arrow ${activeTab === 17 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 17 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/user-stores">Danh sách user stores</Link></li>
+              <li><Link to="/user-stores/add">Thêm user store</Link></li>
+            </ul>
+          )}
+        </li>
+
+        {/* LEARNING CENTER */}
+        <li>
+          <div className={`menu-btn ${activeTab === 18 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(18)}>
+            <GiArchiveResearch className="icon" />
+            <span>Quản Lý Learning Center</span>
+            <FaAngleRight className={`arrow ${activeTab === 18 && openSub ? "rotate" : ""}`} />
+          </div>
+          {activeTab === 18 && openSub && (
+            <ul className="submenu">
+              <li><Link to="/learning-centers">Danh sách learning centers</Link></li>
+              <li><Link to="/learning-centers/add">Thêm learning center</Link></li>
+            </ul>
+          )}
+        </li>
+
         {/* KHÁM PHÁ */}
         <li>
           <div className={`menu-btn ${activeTab === 6 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(6)}>

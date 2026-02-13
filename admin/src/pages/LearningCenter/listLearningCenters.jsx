@@ -13,16 +13,15 @@ import {
   FaTimesCircle,
   FaChevronLeft,
   FaChevronRight,
-  FaNewspaper,
+  FaBlog,
 } from "react-icons/fa";
-import "./news-admin.css";
-import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
+import "../Insights/News/news-admin.css";
+import ConfirmDeleteDialog from "@/components/ConfirmDeleteDialog";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const NewsList = () => {
-  const [news, setNews] = useState([]);
-  const [categories, setCategories] = useState([]);
+const LearningCentersList = () => {
+  const [learningCenters, setLearningCenters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -31,39 +30,26 @@ const NewsList = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const itemsPerPage = 10;
 
-  // Fetch categories
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/news-categories`);
-        const data = await res.json();
-        if (data.success) {
-          setCategories(data.data || []);
-        }
-      } catch (err) {
-        console.error("Failed to fetch categories");
-      }
-    };
-    fetchCategories();
-  }, []);
+  // Static categories
+  const categories = ["Blog", "User Stories", "Learning Center"];
 
   // ================= FETCH =================
-  const fetchNews = async () => {
+  const fetchLearningCenters = async () => {
     try {
-      let url = `${API_URL}/api/news/admin/list?limit=1000`;
+      let url = `${API_URL}/api/learning-centers/admin/list?limit=1000`;
       if (categoryFilter) url += `&category=${categoryFilter}`;
 
       const res = await fetch(url);
       const data = await res.json();
 
       if (!data.success) {
-        throw new Error(data.message || "Failed to fetch news");
+        throw new Error(data.message || "Failed to fetch learningCenters");
       }
 
-      setNews(data.data || []);
+      setLearningCenters(data.data || []);
       setCurrentPage(1);
     } catch (err) {
-      toast.error("Failed to load news");
+      toast.error("Failed to load learningCenters");
       console.error(err);
     } finally {
       setLoading(false);
@@ -71,13 +57,13 @@ const NewsList = () => {
   };
 
   useEffect(() => {
-    fetchNews();
+    fetchLearningCenters();
   }, [categoryFilter]);
 
   // ================= DELETE =================
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/news/admin/${id}`, {
+      const res = await fetch(`${API_URL}/api/learning-centers/admin/${id}`, {
         method: "DELETE",
       });
 
@@ -87,10 +73,10 @@ const NewsList = () => {
         throw new Error(data.message || "Delete failed");
       }
 
-      setNews((prev) => prev.filter((n) => n.id !== id));
-      toast.success("News deleted successfully");
+      setLearningCenters((prev) => prev.filter((b) => b.id !== id));
+      toast.success("Learning Center deleted successfully");
     } catch (err) {
-      toast.error("Failed to delete news");
+      toast.error("Failed to delete learningCenter");
       console.error(err);
     } finally {
       setDeleteId(null);
@@ -98,28 +84,28 @@ const NewsList = () => {
   };
 
   // ================= FILTER & PAGINATION =================
-  let filteredNews = news;
+  let filteredLearningCenters = learningCenters;
 
   if (searchTerm) {
-    filteredNews = filteredNews.filter(
-      (n) =>
-        (n.titleEn || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (n.titleVi || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (n.descriptionEn || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (n.descriptionVi || "").toLowerCase().includes(searchTerm.toLowerCase())
+    filteredLearningCenters = filteredLearningCenters.filter(
+      (b) =>
+        (b.titleEn || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (b.titleVi || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (b.descriptionEn || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (b.descriptionVi || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
   }
 
   if (statusFilter === "active") {
-    filteredNews = filteredNews.filter((n) => n.isActive);
+    filteredLearningCenters = filteredLearningCenters.filter((b) => b.isActive);
   } else if (statusFilter === "inactive") {
-    filteredNews = filteredNews.filter((n) => !n.isActive);
+    filteredLearningCenters = filteredLearningCenters.filter((b) => !b.isActive);
   } else if (statusFilter === "featured") {
-    filteredNews = filteredNews.filter((n) => n.isFeatured);
+    filteredLearningCenters = filteredLearningCenters.filter((b) => b.isFeatured);
   }
 
-  const totalPages = Math.ceil(filteredNews.length / itemsPerPage);
-  const paginatedNews = filteredNews.slice(
+  const totalPages = Math.ceil(filteredLearningCenters.length / itemsPerPage);
+  const paginatedLearningCenters = filteredLearningCenters.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -147,10 +133,10 @@ const NewsList = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          <FaNewspaper className="mr-2" /> Quản Lý Tin Tức
+          <FaBlog className="mr-2" /> Quản Lý Learning Centers
         </h2>
-        <Link to="/news/add" className="btn btn-primary">
-          <FaPlus className="mr-1" /> Thêm Tin Tức
+        <Link to="/learning-centers/add" className="btn btn-primary">
+          <FaPlus className="mr-1" /> Thêm Learning Center
         </Link>
       </div>
 
@@ -184,9 +170,9 @@ const NewsList = () => {
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
                 <option value="">Tất cả danh mục</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.nameVi}>
-                    {cat.nameVi} / {cat.nameEn}
+                {categories.map((cat, i) => (
+                  <option key={i} value={cat}>
+                    {cat}
                   </option>
                 ))}
               </select>
@@ -213,7 +199,7 @@ const NewsList = () => {
 
             <div className="col-md-2 mb-2">
               <button
-                onClick={fetchNews}
+                onClick={fetchLearningCenters}
                 className="btn btn-outline-secondary btn-sm btn-block"
               >
                 <FaSyncAlt className="mr-1" /> Làm mới
@@ -223,7 +209,7 @@ const NewsList = () => {
         </div>
       </div>
 
-      {/* NEWS TABLE */}
+      {/* LEARNING CENTERS TABLE */}
       <div className="card">
         <div className="table-responsive">
           <table className="table table-hover mb-0">
@@ -234,6 +220,7 @@ const NewsList = () => {
                 <th>Tiêu đề (VI)</th>
                 <th>Tiêu đề (EN)</th>
                 <th>Danh mục</th>
+                <th>Tác giả</th>
                 <th>Ngày đăng</th>
                 <th>Trạng thái</th>
                 <th>Nổi bật</th>
@@ -241,14 +228,14 @@ const NewsList = () => {
               </tr>
             </thead>
             <tbody>
-              {paginatedNews.length === 0 ? (
+              {paginatedLearningCenters.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="text-center text-muted py-4">
-                    Không tìm thấy tin tức nào
+                  <td colSpan="10" className="text-center text-muted py-4">
+                    Không tìm thấy learning center nào
                   </td>
                 </tr>
               ) : (
-                paginatedNews.map((item) => (
+                paginatedLearningCenters.map((item) => (
                   <tr key={item.id}>
                     <td className="font-weight-bold text-primary">
                       {item.id}
@@ -281,6 +268,9 @@ const NewsList = () => {
                       <span className="badge badge-info">{item.category}</span>
                     </td>
                     <td className="text-muted small">
+                      {item.authorEn || "DJI Enterprise"}
+                    </td>
+                    <td className="text-muted small">
                       {item.publishDate
                         ? formatDate(item.publishDate)
                         : formatDate(item.createdAt)}
@@ -307,7 +297,7 @@ const NewsList = () => {
                     </td>
                     <td className="text-center" style={{ whiteSpace: "nowrap" }}>
                       <Link
-                        to={`/news/edit/${item.id}`}
+                        to={`/learning-centers/edit/${item.id}`}
                         className="btn btn-sm btn-outline-primary mr-1"
                         title="Sửa"
                       >
@@ -377,7 +367,7 @@ const NewsList = () => {
       {/* DELETE CONFIRMATION */}
       {deleteId && (
         <ConfirmDeleteDialog
-          message="Bạn có chắc muốn xóa tin tức này? Hành động này không thể hoàn tác."
+          message="Bạn có chắc muốn xóa learning center này? Hành động này không thể hoàn tác."
           onConfirm={() => handleDelete(deleteId)}
           onCancel={() => setDeleteId(null)}
         />
@@ -386,4 +376,4 @@ const NewsList = () => {
   );
 };
 
-export default NewsList;
+export default LearningCentersList;
