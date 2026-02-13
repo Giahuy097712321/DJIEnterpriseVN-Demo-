@@ -5,9 +5,7 @@ import { eventsText } from "../../locales/events";
 import {
   IoCalendarOutline,
   IoLocationOutline,
-  IoStorefrontOutline,
-  IoBusinessOutline,
-  IoGlobeOutline
+  IoTimeOutline,
 } from "react-icons/io5";
 
 import "./events.css";
@@ -24,7 +22,6 @@ export default function Events() {
   const [selectedEventType, setSelectedEventType] = useState("");
   const [selectedIndustry, setSelectedIndustry] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("");
-  const [selectedLanguage, setSelectedLanguage] = useState("");
   const [selectedOrganizer, setSelectedOrganizer] = useState("");
   const [displayCount, setDisplayCount] = useState(6);
 
@@ -48,13 +45,6 @@ export default function Events() {
     { label: t.regionAsiaPacific, value: "Asia Pacific" },
     { label: t.regionEurope, value: "Europe" },
     { label: t.regionMiddleEast, value: "Middle East" },
-  ];
-
-  const languageOptions = [
-    { label: t.langEnglish, value: "English" },
-    { label: t.langSpanish, value: "Spanish" },
-    { label: t.langGerman, value: "German" },
-    { label: t.langItalian, value: "Italian" },
   ];
 
   const organizerOptions = [
@@ -96,7 +86,7 @@ export default function Events() {
 
     setLoading(true);
     fetchEvents();
-  }, [selectedSort, selectedEventType, selectedIndustry, selectedRegion, selectedLanguage, selectedOrganizer, lang]);
+  }, [selectedSort, selectedEventType, selectedIndustry, selectedRegion, selectedOrganizer, lang]);
 
   const displayedEvents = events.slice(0, displayCount);
 
@@ -203,25 +193,6 @@ export default function Events() {
               </div>
             </div>
 
-            {/* LANGUAGE */}
-            <div className="filter-group">
-              <h3 className="filter-title">{t.filterLanguage}</h3>
-              <div className="filter-options">
-                {languageOptions.map((option) => (
-                  <label key={option.value} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedLanguage === option.value}
-                      onChange={(e) =>
-                        setSelectedLanguage(e.target.checked ? option.value : "")
-                      }
-                    />
-                    <span>{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
             {/* ORGANIZER */}
             <div className="filter-group">
               <h3 className="filter-title">{t.filterOrganizer}</h3>
@@ -292,12 +263,13 @@ export default function Events() {
                         <div className="event-date">
                           <IoCalendarOutline className="meta-icon" />
                           {formatDate(event.startDate)}
-                          {event.endDate && event.startDate !== event.endDate && (
-                            <>
-                              {" - "}
-                              {formatDate(event.endDate)}
-                            </>
-                          )}
+                        </div>
+                      )}
+
+                      {event.startTime && (
+                        <div className="event-time">
+                          <IoTimeOutline className="meta-icon" />
+                          {event.startTime}
                         </div>
                       )}
 
@@ -305,27 +277,6 @@ export default function Events() {
                         <div className="event-location">
                           <IoLocationOutline className="meta-icon" />
                           {event.location}
-                        </div>
-                      )}
-
-                      {event.venue && (
-                        <div className="event-venue">
-                          <IoStorefrontOutline className="meta-icon" />
-                          {event.venue}
-                        </div>
-                      )}
-
-                      {event.industry && (
-                        <div className="event-industry">
-                          <IoBusinessOutline className="meta-icon" />
-                          {event.industry}
-                        </div>
-                      )}
-
-                      {event.region && (
-                        <div className="event-region">
-                          <IoGlobeOutline className="meta-icon" />
-                          {event.region}
                         </div>
                       )}
                     </div>
