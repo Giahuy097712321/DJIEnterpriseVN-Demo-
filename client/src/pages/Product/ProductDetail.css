@@ -1,36 +1,168 @@
 /* --- CẤU HÌNH MÀU SẮC (DJI DARK STYLE) --- */
 :root {
-  --dji-bg: #000000; /* Đen tuyền */
+  --dji-bg: #000000;
   --dji-text-main: #ffffff;
-  --dji-text-sub: #dcdcdc;
-  --dji-border: #333333;
-  --dji-accent: #ffca05; /* Vàng thương hiệu */
+  --dji-text-sub: #888888;
+  --dji-accent: #ffffff; /* Màu trắng tối giản cho các phần nhấn mạnh */
 }
 
-/* Container chính */
+/* Wrapper toàn màn hình */
 .product-detail-wrapper {
   background-color: var(--dji-bg);
   color: var(--dji-text-main);
   min-height: 100vh;
-  font-family: "Open Sans", sans-serif;
-  padding: 80px 0;
+  font-family:
+    "Open Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  padding-top: 60px;
   overflow-x: hidden;
 }
 
-.pd-container {
+/* --- SIDEBAR NAV (NHỎ GỌN & HIỆN TÊN THÔNG MINH) --- */
+.pd-sidebar-nav {
+  position: fixed;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+
+  /* Kích thước nhỏ gọn (giảm ~5%) */
+  padding: 10px 0;
+  width: 38px;
+
+  /* Cho phép tên (text) hiển thị ra ngoài vùng width của container */
+  overflow: visible;
+  transition: width 0.3s ease;
+}
+
+/* KHI HOVER: MỞ RỘNG VÙNG KÍCH HOẠT (KHÔNG HIỆN HỘP NỀN) */
+.pd-sidebar-nav:hover {
+  background-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: none;
+  width: 250px; /* Mở rộng vùng ảo để chuột có thể di tới phần chữ */
+}
+
+.pd-nav-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid rgba(255, 255, 255, 0.15); /* Trục dọc mờ */
+  padding-left: 0;
+  margin-left: 10px;
+}
+
+/* Item Navigation */
+.pd-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding-left: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* Thanh chỉ dẫn active/hover */
+.pd-nav-item::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 0;
+  background-color: var(--dji-text-sub);
+  transition: all 0.3s ease;
+  opacity: 0;
+}
+
+/* Tên nhóm */
+.pd-nav-text {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dji-text-sub);
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events: none; /* Chỉ cho phép click khi text hiện lên */
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Logic hiển thị tên khi hover sidebar */
+.pd-sidebar-nav:hover .pd-nav-text {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Trạng thái Active */
+.pd-nav-item.active {
+  height: 28px;
+}
+
+.pd-nav-item.active::before {
+  height: 100%;
+  width: 2px;
+  background-color: #ffffff;
+  opacity: 1;
+}
+
+/* Tên của item Active luôn hiện */
+.pd-nav-item.active .pd-nav-text {
+  color: #ffffff;
+  font-weight: 700;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.pd-nav-item:hover .pd-nav-text {
+  color: #ffffff;
+}
+
+.pd-nav-item:hover::before {
+  height: 12px;
+  background-color: var(--dji-text-sub);
+  opacity: 1;
+}
+
+/* --- LAYOUT CHÍNH --- */
+.pd-layout-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
+  padding-left: 80px; /* Chừa chỗ cho sidebar cố định bên trái */
 }
 
-/* --- KHỐI ZIGZAG --- */
+.pd-content-area {
+  width: 100%;
+  padding-bottom: 150px;
+}
+
+.pd-group-section {
+  margin-bottom: 180px;
+  scroll-margin-top: 15vh;
+}
+
+/* Ẩn tiêu đề nhóm trong nội dung theo thiết kế storytelling */
+.pd-group-title {
+  display: none;
+}
+
+/* --- CÁC KHỐI NỘI DUNG (ZIGZAG) --- */
 .pd-block {
   display: flex;
   align-items: center;
   gap: 80px;
   margin-bottom: 120px;
-  opacity: 0;
-  animation: fadeIn 0.8s ease-out forwards;
 }
 
 .pd-block.reverse {
@@ -38,35 +170,34 @@
 }
 
 .pd-image {
-  flex: 1;
-  border-radius: 4px;
+  flex: 1.2;
+  border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--dji-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid #222;
+  background: #000;
 }
 
-.pd-image img {
+.pd-image img,
+.pd-image video {
   width: 100%;
-  height: auto;
   display: block;
-  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.pd-image:hover img {
-  transform: scale(1.05);
 }
 
 .pd-content {
   flex: 1;
+  /* Căn giữa chữ theo chiều dọc so với media bên cạnh */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .pd-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: var(--dji-text-main);
+  font-size: 2rem;
   margin-bottom: 24px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
 }
 
 .pd-description {
@@ -77,76 +208,70 @@
 
 .pd-description strong {
   color: #fff;
-  font-weight: 700;
-}
-.pd-description h2,
-.pd-description h3 {
-  color: #fff;
-  margin-top: 24px;
-  margin-bottom: 12px;
-}
-.pd-description ul {
-  padding-left: 20px;
-  margin-bottom: 16px;
 }
 
-/* --- KHỐI TAB FEATURE --- */
+/* Video Replay Helpers */
+.zigzag-video-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.zigzag-replay-btn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  transition: 0.3s;
+  z-index: 10;
+}
+
+.zigzag-replay-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+/* --- TAB FEATURE BLOCK --- */
 .pd-tab-container {
-  margin-bottom: 140px;
+  margin-bottom: 120px;
   text-align: center;
-  opacity: 0;
-  animation: fadeIn 0.8s ease-out forwards;
 }
 
 .pd-tab-main-title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #fff;
   margin-bottom: 40px;
 }
 
-/* Container chứa Media */
 .pd-tab-media {
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto 40px auto;
-  border-radius: 12px;
+  max-width: 1000px;
+  margin: 0 auto 30px;
+  border-radius: 8px;
   overflow: hidden;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  position: relative;
-  display: block;
-  height: auto;
-}
-
-.pd-tab-media video,
-.pd-tab-media img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-
-.youtube-wrapper {
-  width: 100%;
-  aspect-ratio: 16/9;
-  position: relative;
-}
-
-.youtube-wrapper iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
 }
 
 .pd-tab-nav {
   display: flex;
   justify-content: center;
-  gap: 40px;
-  margin-bottom: 30px;
+  gap: 30px;
+  margin-bottom: 20px;
   border-bottom: 1px solid #333;
   max-width: 800px;
   margin-left: auto;
@@ -156,19 +281,27 @@
 .pd-tab-btn {
   background: none;
   border: none;
-  color: #888;
-  font-size: 1.1rem;
+  color: #666;
+  font-size: 16px;
   font-weight: 600;
   padding: 15px 0;
   cursor: pointer;
   position: relative;
-  transition: all 0.3s;
-  overflow: hidden;
+  transition: 0.3s;
 }
 
-.pd-tab-btn:hover,
 .pd-tab-btn.active {
-  color: #ffffff;
+  color: #fff;
+}
+
+.pd-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--dji-accent);
 }
 
 .pd-tab-progress {
@@ -176,101 +309,152 @@
   bottom: 0;
   left: 0;
   height: 2px;
-  background-color: var(--dji-accent);
+  background: var(--dji-accent);
   width: 0%;
   animation: progressRun 5s linear forwards;
 }
 
 .pd-tab-desc {
+  color: #ccc;
   max-width: 800px;
   margin: 0 auto;
-  color: #dcdcdc;
-  font-size: 1rem;
+  font-size: 16px;
   line-height: 1.6;
 }
 
-/* --- [ĐÃ SỬA] VIDEO ZIGZAG TỰ CHẠY --- */
-/* Dùng đúng tên class khớp với JSX: zigzag-video-container */
-.zigzag-video-container {
-  position: relative; /* QUAN TRỌNG: Để nút con nằm bên trong */
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #000;
+/* --- FEATURE BANNER (DJI HERO STYLE) --- */
+.pd-hero-section {
+  margin-bottom: 150px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--dji-border);
+  flex-direction: column;
 }
 
-.zigzag-video-container video {
+/* Tiêu đề nằm ngoài Media */
+.pd-hero-external {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 50px;
+  padding: 0 20px;
+}
+
+.pd-hero-main-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--dji-text-main);
+  line-height: 1.1;
+}
+
+.pd-hero-main-desc {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--dji-text-sub);
+}
+
+.pd-hero-media-wrapper {
+  position: relative;
   width: 100%;
-  height: auto;
-  display: block;
+  height: 80vh;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pd-hero-media {
+  width: 100%;
+  height: 100%;
+}
+.pd-hero-media img,
+.pd-hero-media video {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-/* Nút Replay - Nằm đè lên video ở góc phải dưới */
-.zigzag-replay-btn {
+.pd-hero-overlay {
   position: absolute;
-  bottom: 15px;
-  right: 15px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
-  /* Nền trong suốt màu đen nhẹ */
-  background-color: rgba(0, 0, 0, 0.5);
-  border: 1.5px solid #fff;
-  color: #fff;
-
+/* Các thông số đè lên media */
+.pd-hero-stat {
+  position: absolute;
+  padding: 40px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  z-index: 20; /* Đảm bảo nổi lên trên video */
-
-  /* Animation hiện dần */
-  opacity: 0;
-  animation: fadeInBtn 0.4s forwards;
+  flex-direction: column;
 }
 
-.zigzag-replay-btn:hover {
-  background-color: rgba(0, 0, 0, 0.8);
-  transform: scale(1.1);
+.stat-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
-/* Kích thước Icon Replay */
-.zigzag-replay-btn svg {
-  font-size: 24px;
-  fill: currentColor;
+.stat-desc {
+  font-size: 1rem;
+  opacity: 0.8;
+  margin-top: 5px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* HỆ THỐNG ĐỊNH VỊ 9 Ô (GRID 3x3) */
+.pos-top-left {
+  top: 0;
+  left: 0;
+  text-align: left;
+}
+.pos-top-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.pos-top-right {
+  top: 0;
+  right: 0;
+  text-align: right;
+}
+.pos-mid-left {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  text-align: left;
+}
+.pos-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.pos-mid-right {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: right;
+}
+.pos-bottom-left {
+  bottom: 0;
+  left: 0;
+  text-align: left;
+}
+.pos-bottom-center {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.pos-bottom-right {
+  bottom: 0;
+  right: 0;
+  text-align: right;
 }
 
 /* ANIMATIONS */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInBtn {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes progressRun {
   from {
     width: 0%;
@@ -281,27 +465,35 @@
 }
 
 .animate-fade {
-  animation: fadeInMedia 0.5s ease-in-out;
+  animation: fadeInMedia 0.6s ease-out;
 }
 
 @keyframes fadeInMedia {
   from {
-    opacity: 0.5;
+    opacity: 0.4;
   }
   to {
     opacity: 1;
   }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .pd-sidebar-nav {
+    display: none;
+  }
+  .pd-layout-container {
+    padding-left: 24px;
+  }
   .pd-block,
   .pd-block.reverse {
     flex-direction: column;
-    gap: 40px;
+    gap: 30px;
   }
-  .pd-tab-nav {
-    flex-wrap: wrap;
-    gap: 20px;
+  .pd-group-title {
+    display: block; /* Hiện lại tiêu đề trên mobile để dễ theo dõi */
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #333;
   }
 }

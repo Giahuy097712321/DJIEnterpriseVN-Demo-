@@ -2,121 +2,71 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
-  FaPlus,
   FaSave,
-  FaTrash,
   FaArrowLeft,
   FaLayerGroup,
-  FaImage,
-  FaCloudUploadAlt,
   FaList,
   FaHeading,
-  FaVideo,
+  FaRegSquare,
+  FaCheckSquare,
+  FaFolderPlus,
+  FaFolderOpen,
+  FaFolder,
+  FaGripVertical,
+  FaTrash,
+  FaFileAlt,
+  FaChevronRight,
+  FaChevronDown,
+  FaThLarge,
 } from "react-icons/fa";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
+
+// Import các Block con
+import ZigZagBlock from "../../components/blocks/ZigZagBlock";
+import TabFeatureBlock from "../../components/blocks/TabFeatureBlock";
+import FeatureBlock from "../../components/blocks/FeatureBlock";
 
 import "./ProductBuilder.css";
 
 const API_URL = "http://localhost:5000";
 
-// --- HELPER FUNCTIONS ---
-const getYouTubeId = (url) => {
-  if (!url) return null;
-  if (url.includes("shorts/")) return url.split("shorts/")[1].split("?")[0];
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  return match && match[2].length === 11 ? match[2] : null;
-};
-
-const getMediaType = (url) => {
-  if (!url) return "none";
-  if (url.match(/\.(mp4|webm|ogg|mov)($|\?)/i) || url.startsWith("data:video"))
-    return "video";
-  if (url.match(/(youtube\.com|youtu\.be)/i)) return "youtube";
-  return "image";
-};
-
-// --- COMPONENT PREVIEW VIDEO ---
-const PreviewVideo = ({ src }) => {
-  const videoRef = useRef(null);
-  const [showReplay, setShowReplay] = useState(false);
-
-  const handleEnded = () => setShowReplay(true);
-
-  const handleReplay = (e) => {
-    e.stopPropagation();
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play();
-      setShowReplay(false);
-    }
-  };
-
-  return (
-    <div className="pb-video-container">
-      <video
-        ref={videoRef}
-        src={src}
-        autoPlay
-        muted
-        playsInline
-        onEnded={handleEnded}
-        className="pb-media-element"
-      />
-      {showReplay && (
-        <button
-          type="button"
-          onClick={handleReplay}
-          className="pb-replay-btn"
-          title="Phát lại"
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
-};
-
-// Quill Modules
-const modules = {
-  toolbar: [
-    [{ header: [1, 2, 3, false] }],
-    ["bold", "italic", "underline"],
-    [{ list: "ordered" }, { list: "bullet" }],
-    ["link", "clean"],
-  ],
-};
-const formats = [
-  "header",
-  "bold",
-  "italic",
-  "underline",
-  "strike",
-  "list",
-  "bullet",
-  "link",
-];
-
 export default function ProductBuilder() {
   const { productId } = useParams();
   const navigate = useNavigate();
+
+  // State dữ liệu
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]); // ID các item đang được chọn để tạo nhóm
+  const [expandedGroups, setExpandedGroups] = useState({}); // Trạng thái đóng/mở của các nhóm
 
+  // Refs
   const sectionRefs = useRef({});
   const fileInputRef = useRef(null);
-  const [activeSectionIndex, setActiveSectionIndex] = useState(null);
-  const [activeTabIndex, setActiveTabIndex] = useState(null);
+  const dragItem = useRef(null);
+  const dragOverItem = useRef(null);
 
+  // Context upload file (đang upload cho block nào)
+  const [uploadContext, setUploadContext] = useState({
+    sectionIndex: null,
+    tabIndex: null,
+  });
+
+  // --- 1. DATA FETCHING ---
   useEffect(() => {
     if (!productId) return;
     fetch(`${API_URL}/api/product-manager/layout/${productId}`)
       .then((res) => res.json())
       .then((res) => {
-        if (res.success) setSections(Array.isArray(res.data) ? res.data : []);
+        if (res.success) {
+          const data = Array.isArray(res.data) ? res.data : [];
+          setSections(data);
+          // Mặc định mở tất cả các nhóm khi mới vào
+          const initialExpanded = {};
+          data.forEach((s) => {
+            if (s.type === "group") initialExpanded[s.id] = true;
+          });
+          setExpandedGroups(initialExpanded);
+        }
       })
       .catch((err) => console.error("Lỗi tải layout:", err));
   }, [productId]);
@@ -125,47 +75,177 @@ export default function ProductBuilder() {
     const element = sectionRefs.current[id];
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "center" });
-      element.style.transition = "box-shadow 0.3s";
-      element.style.boxShadow = "0 0 0 4px rgba(0, 80, 184, 0.2)";
-      setTimeout(() => {
-        element.style.boxShadow = "0 4px 6px rgba(0,0,0,0.02)";
-      }, 1000);
+      // Thêm class highlight để nháy sáng
+      element.classList.add("highlight-section");
+      setTimeout(() => element.classList.remove("highlight-section"), 1500);
     }
   };
 
-  const addSection = (type = "zigzag") => {
-    const newId = Date.now();
-    const newSection =
-      type === "tab_feature"
-        ? {
-            id: newId,
-            type: "tab_feature",
-            title: "Tính năng nổi bật",
-            tabs: [
-              {
-                id: Date.now() + 1,
-                label: "Tab 1",
-                description: "",
-                image: "",
-              },
-            ],
-          }
-        : { id: newId, type: "zigzag", title: "", description: "", image: "" };
+  // --- 2. LOGIC GROUP & TOGGLE ---
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
+  const toggleGroup = (groupId, e) => {
+    e.stopPropagation();
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const handleCreateGroup = () => {
+    // CHO PHÉP TẠO NHÓM TỪ 1 KHỐI TRỞ LÊN
+    if (selectedIds.length < 1)
+      return toast.warning("Chọn ít nhất 1 khối để tạo nhóm");
+
+    const groupTitle = prompt("Nhập tên nhóm:", "Nhóm mới");
+    if (!groupTitle) return;
+
+    const groupId = Date.now();
+    const newGroup = {
+      id: groupId,
+      type: "group",
+      title: groupTitle,
+      parent_id: null,
+      display_order: 0,
+    };
+
+    // Cập nhật parent_id cho các item được chọn
+    const updatedSections = sections.map((sec) =>
+      selectedIds.includes(sec.id) ? { ...sec, parent_id: groupId } : sec,
+    );
+
+    // Thêm nhóm mới vào đầu danh sách
+    setSections([newGroup, ...updatedSections]);
+    setSelectedIds([]);
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
+    toast.success("Đã tạo nhóm thành công!");
+  };
+
+  const ungroup = (groupId) => {
+    if (window.confirm("Hủy nhóm này? Các khối bên trong sẽ được giữ lại.")) {
+      setSections(
+        sections
+          .map((sec) =>
+            sec.parent_id === groupId ? { ...sec, parent_id: null } : sec,
+          )
+          .filter((sec) => sec.id !== groupId),
+      );
+    }
+  };
+
+  // --- 3. DRAG & DROP LOGIC (NÂNG CẤP) ---
+  const handleDragStart = (e, item) => {
+    dragItem.current = item;
+    e.dataTransfer.effectAllowed = "move";
+    // Thêm hiệu ứng mờ
+    e.target.closest(".pb-sidebar-node").classList.add("dragging");
+  };
+
+  const handleDragEnter = (e, targetItem) => {
+    e.preventDefault();
+    dragOverItem.current = targetItem;
+  };
+
+  const handleDragEnd = (e) => {
+    // Xóa hiệu ứng mờ
+    const nodes = document.querySelectorAll(".pb-sidebar-node");
+    nodes.forEach((node) => node.classList.remove("dragging"));
+
+    const source = dragItem.current;
+    const target = dragOverItem.current;
+
+    // Reset refs
+    dragItem.current = null;
+    dragOverItem.current = null;
+
+    if (!source || !target || source.id === target.id) return;
+
+    // RULE: Chỉ cho phép sắp xếp nếu cùng cấp (cùng cha)
+    // Ngăn chặn việc kéo con ra khỏi nhóm hoặc kéo từ ngoài vào trong nhóm
+    if (source.parent_id !== target.parent_id) {
+      return;
+    }
+
+    // Hoán đổi vị trí trong mảng
+    const copySections = [...sections];
+    const sourceIndex = copySections.findIndex((s) => s.id === source.id);
+    const targetIndex = copySections.findIndex((s) => s.id === target.id);
+
+    if (sourceIndex !== -1 && targetIndex !== -1) {
+      const [removed] = copySections.splice(sourceIndex, 1);
+      copySections.splice(targetIndex, 0, removed);
+      setSections(copySections);
+    }
+  };
+
+  // --- 4. CRUD & UPLOAD ---
+  const addSection = (type) => {
+    const newId = Date.now();
+    let newSection;
+
+    if (type === "tab_feature") {
+      newSection = {
+        id: newId,
+        type: "tab_feature",
+        title: "Tính năng nổi bật",
+        parent_id: null,
+        tabs: [
+          {
+            id: Date.now() + 1,
+            label: "Tab 1",
+            description: "",
+            image: "",
+          },
+        ],
+      };
+    } else if (type === "hero_feature") {
+      newSection = {
+        id: newId,
+        type: "hero_feature",
+        title: "Banner thông số",
+        image: "",
+        parent_id: null,
+        items: [
+          {
+            id: Date.now() + 2,
+            title: "Tiêu đề lớn",
+            description: "Mô tả ngắn gọn",
+            position: "center",
+            color: "#ffffff",
+          },
+        ],
+      };
+    } else {
+      newSection = {
+        id: newId,
+        type: "zigzag",
+        title: "",
+        description: "",
+        image: "",
+        parent_id: null,
+      };
+    }
     setSections([...sections, newSection]);
     setTimeout(() => scrollToSection(newId), 100);
   };
-
   const updateSection = (index, field, value) => {
     const newSections = [...sections];
     newSections[index][field] = value;
     setSections(newSections);
   };
-
   const removeSection = (index) => {
-    if (window.confirm("Bạn có chắc muốn xóa khối này?")) {
-      delete sectionRefs.current[sections[index].id];
-      setSections(sections.filter((_, i) => i !== index));
+    if (window.confirm("Xóa khối này?")) {
+      const target = sections[index];
+      if (target.type === "group") {
+        const newSections = sections.map((s) =>
+          s.parent_id === target.id ? { ...s, parent_id: null } : s,
+        );
+        setSections(newSections.filter((_, i) => i !== index));
+      } else {
+        delete sectionRefs.current[target.id];
+        setSections(sections.filter((_, i) => i !== index));
+      }
     }
   };
 
@@ -190,96 +270,215 @@ export default function ProductBuilder() {
     if (newSections[sIdx].tabs.length > 1) {
       newSections[sIdx].tabs.splice(tIdx, 1);
       setSections(newSections);
-    } else toast.warning("Cần ít nhất 1 tab!");
+    }
   };
 
-  // File Upload
+  // Upload Logic
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      if (activeTabIndex !== null)
-        updateTab(activeSectionIndex, activeTabIndex, "image", reader.result);
-      else updateSection(activeSectionIndex, "image", reader.result);
-      toast.success("Tải ảnh thành công!");
+      const { sectionIndex, tabIndex } = uploadContext;
+      if (tabIndex !== null)
+        updateTab(sectionIndex, tabIndex, "image", reader.result);
+      else updateSection(sectionIndex, "image", reader.result);
       e.target.value = null;
-      setActiveTabIndex(null);
+      setUploadContext({ sectionIndex: null, tabIndex: null });
     };
     reader.readAsDataURL(file);
   };
-
-  const triggerFileUpload = (sIdx, tIdx = null) => {
-    setActiveSectionIndex(sIdx);
-    setActiveTabIndex(tIdx);
+  const triggerFileUpload = (sectionIndex, tabIndex = null) => {
+    setUploadContext({ sectionIndex, tabIndex });
     fileInputRef.current.click();
   };
 
   const handleSave = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_URL}/api/product-manager/layout/${productId}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ layout_data: sections }),
-        },
-      );
-      const data = await res.json();
-      if (data.success) toast.success("Đã lưu thiết kế!");
-      else toast.error("Lỗi khi lưu");
+      await fetch(`${API_URL}/api/product-manager/layout/${productId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ layout_data: sections }),
+      });
+      toast.success("Đã lưu thiết kế!");
     } catch {
       toast.error("Lỗi kết nối server");
     }
     setLoading(false);
   };
 
-  // --- RENDER PREVIEW ---
-  const renderMediaPreview = (url, onDelete) => {
-    const type = getMediaType(url);
-    const ytId = type === "youtube" ? getYouTubeId(url) : null;
-    let previewClass = "pb-media-preview-box";
-    if (type === "image") previewClass += " is-image";
-    if (type === "video") previewClass += " is-video";
+  // --- 5. RENDER HELPER ---
+
+  // Render Item Sidebar (Đệ quy 2 cấp)
+  const renderSidebarItem = (sec) => {
+    const isSelected = selectedIds.includes(sec.id);
+    const isGroup = sec.type === "group";
+    const isExpanded = expandedGroups[sec.id];
+    const children = isGroup
+      ? sections.filter((child) => child.parent_id === sec.id)
+      : [];
 
     return (
-      <div className={previewClass}>
-        {type === "video" && <PreviewVideo src={url} />}
-        {type === "youtube" && ytId && (
-          <div className="pb-youtube-wrapper">
-            <iframe
-              src={`https://www.youtube.com/embed/${ytId}`}
-              frameBorder="0"
-              allowFullScreen
-              title="Preview"
-              className="pb-youtube-iframe"
-            ></iframe>
+      <div
+        key={sec.id}
+        className={`pb-sidebar-node ${isGroup ? "is-group" : ""}`}
+        draggable
+        onDragStart={(e) => handleDragStart(e, sec)}
+        onDragEnter={(e) => handleDragEnter(e, sec)}
+        onDragEnd={handleDragEnd}
+        onDragOver={(e) => e.preventDefault()}
+      >
+        <div
+          className={`pb-item-row ${isSelected ? "selected" : ""}`}
+          onClick={() => scrollToSection(sec.id)}
+        >
+          {/* Drag Handle */}
+          <div className="pb-drag-handle" title="Kéo để sắp xếp">
+            <FaGripVertical />
           </div>
-        )}
-        {type === "image" && (
-          <img
-            src={url}
-            className="pb-media-image"
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = "https://via.placeholder.com/300?text=Lỗi+Ảnh";
-            }}
-          />
-        )}
-        {type === "none" && (
-          <div className="pb-media-empty">
-            <FaImage size={30} />
-            <p>Chưa có file</p>
+
+          {/* Checkbox (Chỉ cho Root Items) */}
+          {!sec.parent_id && (
+            <div
+              className="pb-checkbox"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleSelect(sec.id);
+              }}
+            >
+              {isSelected ? (
+                <FaCheckSquare className="text-blue" />
+              ) : (
+                <FaRegSquare className="text-gray" />
+              )}
+            </div>
+          )}
+
+          {/* Toggle Icon (Chỉ cho Group) */}
+          {isGroup && (
+            <div
+              className="pb-toggle-icon"
+              onClick={(e) => toggleGroup(sec.id, e)}
+            >
+              {isExpanded ? (
+                <FaChevronDown size={10} />
+              ) : (
+                <FaChevronRight size={10} />
+              )}
+            </div>
+          )}
+
+          {/* Icon & Title */}
+          <div className="pb-node-info">
+            <div className="pb-node-icon">
+              {isGroup ? (
+                isExpanded ? (
+                  <FaFolderOpen color="#f39c12" />
+                ) : (
+                  <FaFolder color="#f39c12" />
+                )
+              ) : (
+                sec.type === "hero_feature" ? (
+                  <FaThLarge color="#e74c3c" size={14} />
+                ) : (
+                  <FaFileAlt
+                    color={sec.type === "tab_feature" ? "#2ecc71" : "#3498db"}
+                    size={14}
+                  />
+                )
+              )}
+            </div>
+            <span className="pb-node-title-text">
+              {sec.title || (isGroup ? "Nhóm mới" : "Không tiêu đề")}
+            </span>
           </div>
-        )}
-        {type !== "none" && (
-          <button onClick={onDelete} className="pb-remove-media-btn">
-            ✕
-          </button>
+
+          {/* Ungroup Button */}
+          {isGroup && (
+            <button
+              className="pb-mini-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                ungroup(sec.id);
+              }}
+              title="Hủy nhóm"
+            >
+              Rời
+            </button>
+          )}
+        </div>
+
+        {/* Render Children */}
+        {isGroup && isExpanded && (
+          <div className="pb-group-children-list">
+            {children.length === 0 && (
+              <div className="pb-empty-group">Trống</div>
+            )}
+            {children.map((child) => (
+              <div
+                key={child.id}
+                className="pb-sidebar-node is-child"
+                draggable
+                onDragStart={(e) => handleDragStart(e, child)}
+                onDragEnter={(e) => handleDragEnter(e, child)}
+                onDragEnd={handleDragEnd}
+                onDragOver={(e) => e.preventDefault()}
+              >
+                <div
+                  className="pb-item-row child-row"
+                  onClick={() => scrollToSection(child.id)}
+                >
+                  <div className="pb-drag-handle">
+                    <FaGripVertical />
+                  </div>
+                  <div className="pb-node-info">
+                    <div className="pb-node-icon">
+                      <FaFileAlt
+                        color={
+                          child.type === "tab_feature" ? "#2ecc71" : "#3498db"
+                        }
+                        size={12}
+                      />
+                    </div>
+                    <span className="pb-node-title-text small">
+                      {child.title || "Không tiêu đề"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     );
+  };
+
+  const renderEditorBlock = (section) => {
+    const index = sections.findIndex((s) => s.id === section.id);
+    const commonProps = {
+      key: section.id,
+      section,
+      index,
+      onUpdate: updateSection,
+      onDelete: removeSection,
+      onUpload: triggerFileUpload,
+    };
+
+    if (section.type === "tab_feature") {
+      return (
+        <TabFeatureBlock
+          {...commonProps}
+          onAddTab={addTab}
+          onUpdateTab={updateTab}
+          onRemoveTab={removeTab}
+        />
+      );
+    }
+    if (section.type === "hero_feature") {
+      return <FeatureBlock {...commonProps} />;
+    }
+    return <ZigZagBlock {...commonProps} />;
   };
 
   return (
@@ -291,7 +490,7 @@ export default function ProductBuilder() {
         onChange={handleFileUpload}
       />
 
-      {/* HEADER */}
+      {/* HEADER (Sticky) */}
       <div className="pb-header">
         <div className="pb-header-left">
           <button onClick={() => navigate(-1)} className="pb-back-btn">
@@ -307,36 +506,41 @@ export default function ProductBuilder() {
       <div className="pb-main-content">
         {/* SIDEBAR */}
         <div className="pb-sidebar">
-          <div className="pb-btn-group">
-            <button onClick={() => addSection("zigzag")} className="pb-add-btn">
-              <FaList /> Zigzag
-            </button>
-            <button
-              onClick={() => addSection("tab_feature")}
-              className="pb-add-btn"
-            >
-              <FaHeading /> Tab AR
-            </button>
-          </div>
-          <div style={{ flex: 1 }}>
-            {sections.map((sec, idx) => (
-              <div
-                key={sec.id}
-                className="pb-section-item"
-                onClick={() => scrollToSection(sec.id)}
-                style={{
-                  borderLeft:
-                    sec.type === "tab_feature"
-                      ? "4px solid #FFCA05"
-                      : "4px solid #0050b8",
-                }}
+          <div className="pb-sidebar-toolbar">
+            <div className="pb-btn-group-mini">
+              <button
+                onClick={() => addSection("zigzag")}
+                className="pb-tool-btn"
               >
-                <div className="pb-section-type">
-                  {sec.type === "tab_feature" ? "TAB FEATURE" : "ZIGZAG"}
-                </div>
-                <strong>#{idx + 1}</strong> {sec.title || "(Chưa nhập tiêu đề)"}
-              </div>
-            ))}
+                <FaList /> Zigzag
+              </button>
+              <button
+                onClick={() => addSection("tab_feature")}
+                className="pb-tool-btn"
+              >
+                <FaHeading /> Tab
+              </button>
+              <button
+                onClick={() => addSection("hero_feature")}
+                className="pb-tool-btn"
+              >
+                <FaThLarge /> Feature
+              </button>
+            </div>
+            {selectedIds.length > 0 && (
+              <button
+                onClick={handleCreateGroup}
+                className="pb-tool-btn highlight"
+              >
+                <FaFolderPlus /> Tạo Nhóm ({selectedIds.length})
+              </button>
+            )}
+          </div>
+
+          <div className="pb-sidebar-list">
+            {sections
+              .filter((sec) => !sec.parent_id)
+              .map((sec) => renderSidebarItem(sec))}
           </div>
         </div>
 
@@ -349,178 +553,52 @@ export default function ProductBuilder() {
                 <h3>Bắt đầu thiết kế</h3>
               </div>
             ) : (
-              sections.map((section, index) => (
-                <div
-                  key={section.id}
-                  ref={(el) => (sectionRefs.current[section.id] = el)}
-                  className="pb-section-card"
-                >
-                  <div className="pb-card-header">
-                    <span className="pb-card-title">
-                      KHỐI #{index + 1}:{" "}
-                      {section.type === "tab_feature"
-                        ? "GIAO DIỆN TAB"
-                        : "ZIGZAG"}
-                    </span>
-                    <button
-                      onClick={() => removeSection(index)}
-                      className="pb-delete-btn"
-                    >
-                      <FaTrash /> Xóa khối
-                    </button>
-                  </div>
-
-                  {/* ZIGZAG FORM */}
-                  {(!section.type || section.type === "zigzag") && (
-                    <div className="pb-grid-2">
-                      <div>
-                        <label className="pb-label">TIÊU ĐỀ</label>
-                        <input
-                          className="pb-input"
-                          value={section.title}
-                          onChange={(e) =>
-                            updateSection(index, "title", e.target.value)
-                          }
-                          placeholder="Tiêu đề..."
-                        />
-                        <label className="pb-label">NỘI DUNG</label>
-                        <div className="pb-quill-wrapper">
-                          <ReactQuill
-                            theme="snow"
-                            value={section.description}
-                            onChange={(val) =>
-                              updateSection(index, "description", val)
-                            }
-                            modules={modules}
-                            formats={formats}
-                            style={{ height: "200px", marginBottom: "50px" }}
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="pb-label">HÌNH ẢNH / VIDEO</label>
-                        {renderMediaPreview(section.image, () =>
-                          updateSection(index, "image", ""),
-                        )}
-                        <div className="pb-upload-area">
-                          <button
-                            className="pb-upload-btn-block"
-                            onClick={() => triggerFileUpload(index)}
-                          >
-                            <FaCloudUploadAlt /> Upload File
-                          </button>
-                          <input
-                            className="pb-url-input"
-                            value={section.image}
-                            onChange={(e) =>
-                              updateSection(index, "image", e.target.value)
-                            }
-                            placeholder="Dán URL YouTube/Ảnh..."
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* TAB FEATURE FORM */}
-                  {section.type === "tab_feature" && (
-                    <div>
-                      <div style={{ marginBottom: "30px" }}>
-                        <label className="pb-label">TIÊU ĐỀ LỚN</label>
-                        <input
-                          className="pb-input large"
-                          value={section.title}
-                          onChange={(e) =>
-                            updateSection(index, "title", e.target.value)
-                          }
-                        />
-                      </div>
-                      <label className="pb-label">QUẢN LÝ CÁC TAB</label>
-                      {section.tabs.map((tab, tIndex) => (
-                        <div key={tab.id} className="pb-tab-card">
-                          <div className="pb-tab-header">
-                            <strong style={{ color: "#0050b8" }}>
-                              TAB #{tIndex + 1}
-                            </strong>
-                            <button
-                              onClick={() => removeTab(index, tIndex)}
-                              className="pb-delete-btn"
-                            >
-                              <FaTrash /> Xóa
-                            </button>
-                          </div>
-                          <div className="pb-grid-2">
-                            <div>
-                              <label className="pb-label">TÊN NÚT TAB</label>
-                              <input
-                                className="pb-input"
-                                value={tab.label}
-                                onChange={(e) =>
-                                  updateTab(
-                                    index,
-                                    tIndex,
-                                    "label",
-                                    e.target.value,
-                                  )
-                                }
-                              />
-                              <label className="pb-label">MÔ TẢ NGẮN</label>
-                              <textarea
-                                className="pb-textarea"
-                                rows="4"
-                                value={tab.description}
-                                onChange={(e) =>
-                                  updateTab(
-                                    index,
-                                    tIndex,
-                                    "description",
-                                    e.target.value,
-                                  )
-                                }
-                              />
-                            </div>
-                            <div>
-                              <label className="pb-label">MEDIA</label>
-                              {renderMediaPreview(tab.image, () =>
-                                updateTab(index, tIndex, "image", ""),
-                              )}
-                              <div className="pb-upload-area">
-                                <button
-                                  className="pb-upload-btn-block"
-                                  onClick={() =>
-                                    triggerFileUpload(index, tIndex)
-                                  }
-                                >
-                                  <FaCloudUploadAlt /> Upload File
-                                </button>
-                                <input
-                                  className="pb-url-input"
-                                  value={tab.image}
-                                  onChange={(e) =>
-                                    updateTab(
-                                      index,
-                                      tIndex,
-                                      "image",
-                                      e.target.value,
-                                    )
-                                  }
-                                  placeholder="Dán URL YouTube/Ảnh..."
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                      <button
-                        onClick={() => addTab(index)}
-                        className="pb-add-tab-btn"
+              sections
+                .filter((sec) => !sec.parent_id)
+                .map((section) => {
+                  if (section.type === "group") {
+                    const idx = sections.findIndex((s) => s.id === section.id);
+                    return (
+                      <div
+                        key={section.id}
+                        className="pb-group-container"
+                        ref={(el) => (sectionRefs.current[section.id] = el)}
                       >
-                        <FaPlus /> Thêm Tab Mới
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))
+                        <div className="pb-group-header-editor">
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                            }}
+                          >
+                            <FaFolderOpen size={24} color="#0050b8" />
+                            <input
+                              className="pb-group-title-input"
+                              value={section.title}
+                              onChange={(e) =>
+                                updateSection(idx, "title", e.target.value)
+                              }
+                              placeholder="Tên nhóm..."
+                            />
+                          </div>
+                          <button
+                            onClick={() => removeSection(idx)}
+                            className="pb-delete-btn"
+                          >
+                            <FaTrash /> Xóa nhóm
+                          </button>
+                        </div>
+                        <div className="pb-group-body">
+                          {sections
+                            .filter((child) => child.parent_id === section.id)
+                            .map((child) => renderEditorBlock(child))}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return renderEditorBlock(section);
+                })
             )}
           </div>
         </div>
