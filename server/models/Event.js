@@ -101,6 +101,14 @@ const Event = sequelize.define('Event', {
     field: 'end_date'
   },
 
+  // GIỜ BẮT ĐẦU / START TIME
+  startTime: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    comment: 'Time in HH:MM format',
+    field: 'start_time'
+  },
+
   // ĐỊA ĐIỂM / LOCATION
   locationEn: {
     type: DataTypes.STRING,

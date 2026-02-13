@@ -25,7 +25,7 @@ const AddEditEvents = ({ isEdit = false }) => {
     regionEn: "",
     regionVi: "",
     startDate: "",
-    endDate: "",
+    startTime: "",
     locationEn: "",
     locationVi: "",
     venueEn: "",
@@ -59,7 +59,7 @@ const AddEditEvents = ({ isEdit = false }) => {
               regionEn: event.regionEn || "",
               regionVi: event.regionVi || "",
               startDate: event.startDate ? event.startDate.split("T")[0] : "",
-              endDate: event.endDate ? event.endDate.split("T")[0] : "",
+              startTime: event.startTime || "",
               locationEn: event.locationEn || "",
               locationVi: event.locationVi || "",
               venueEn: event.venueEn || "",
@@ -298,12 +298,12 @@ const AddEditEvents = ({ isEdit = false }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="endDate">End Date</label>
+              <label htmlFor="startTime">Start Time</label>
               <input
-                type="date"
-                id="endDate"
-                name="endDate"
-                value={formData.endDate}
+                type="time"
+                id="startTime"
+                name="startTime"
+                value={formData.startTime}
                 onChange={handleChange}
               />
             </div>
