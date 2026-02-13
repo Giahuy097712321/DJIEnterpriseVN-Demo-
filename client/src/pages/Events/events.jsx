@@ -115,6 +115,13 @@ export default function Events() {
   return (
     <div className="events">
 
+      {/* SUB NAV - tách rời khỏi hero */}
+      <div className="events-sub-nav">
+        <Link to="/blog">Blog</Link>
+        <Link to="/user-stories">User Stories</Link>
+        <Link to="/learning-center">Learning Center</Link>
+      </div>
+
       {/* HERO */}
       <div className="events-hero">
         <img
@@ -122,13 +129,6 @@ export default function Events() {
           alt="Events banner"
           className="events-hero-bg"
         />
-
-        {/* NAV nằm trong banner */}
-        <div className="events-top-nav">
-          <Link to="/blog">Blog</Link>
-          <Link to="/user-stories">User Stories</Link>
-          <Link to="/learning-center">Learning Center</Link>
-        </div>
 
         <div className="events-hero-content">
           <h1>

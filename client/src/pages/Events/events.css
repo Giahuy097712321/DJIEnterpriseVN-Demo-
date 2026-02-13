@@ -10,6 +10,27 @@
 /* ============================================
    HERO SECTION
    ============================================ */
+.events-sub-nav {
+  background-color: #2a2a2a;
+  padding: 16px 30px;  padding-left: 340px;  display: flex;
+  justify-content: 100px;
+  gap: 30px;
+  border-bottom: 1px solid #3a3a3a;
+}
+
+.events-sub-nav a {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+}
+
+.events-sub-nav a:hover {
+  color: #0099ff;
+}
+
 .events-hero {
   position: relative;
   height: 380px;
@@ -812,45 +833,4 @@
     font-size: 1rem;
   }
 }
-/* =========================
-   TOP NAV
-========================= */
-/* NAV overlay */
-.events-top-nav {
-  position: absolute;
-  top: 24px;
-  left: 350px; /* 👈 cách lề trái */
 
-  display: flex;
-  gap: 40px;
-
-  padding: 10px 24px;
-
-  background: rgba(255, 255, 255, 0.12); /* 👈 sáng hơn hero */
-  backdrop-filter: blur(8px); /* kính mờ xịn xò */
-  border-radius: 12px;
-
-  z-index: 10;
-}
-
-/* text */
-.events-top-nav a {
-  color: #fff;
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 15px;
-  transition: opacity 0.2s ease;
-}
-
-/* hover nhẹ cho xịn */
-.events-top-nav a:hover {
-  opacity: 0.7;
-}
-
-/* nếu bạn muốn bỏ hover thì KHÔNG thêm :hover */
-/* nếu muốn hover nhẹ thì dùng cái này */
-/*
-.top-link:hover {
-  opacity: 0.7;
-}
-*/
