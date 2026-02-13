@@ -40,6 +40,12 @@ import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
 import Care from "./pages/Support/Care/care";
 import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
+import Blog from "./pages/Insights/Blog/Blog";
+import BlogDetail from "./pages/Insights/Blog/BlogDetail";
+import UserStores from "./pages/UserStores/UserStores";
+import UserStoresDetail from "./pages/UserStores/UserStoresDetail";
+import LearningCenter from "./pages/LearningCenter/LearningCenter";
+import LearningCenterDetail from "./pages/LearningCenter/LearningCenterDetail";
 import Events from "./pages/Events/events";
 import EventDetail from "./pages/Events/eventDetail";
 import Comparison from "./pages/Comparison/comparison";
@@ -124,6 +130,12 @@ function App() {
           {/* Insights / Tin tức */}
           <Route path="/insights/news" element={<News />} />
           <Route path="/insights/news/:id" element={<NewsDetail />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
+          <Route path="/user-stores" element={<UserStores />} />
+          <Route path="/user-stores/:id" element={<UserStoresDetail />} />
+          <Route path="/learning-center" element={<LearningCenter />} />
+          <Route path="/learning-center/:id" element={<LearningCenterDetail />} />
 
           {/* Hệ sinh thái */}
           <Route path="/ecosystem" element={<Ecosystem />} />

@@ -10,7 +10,7 @@ import {
   FaTags,
 } from "react-icons/fa";
 import "../News/news-admin.css";
-import ConfirmDeleteDialog from "../../components/ConfirmDeleteDialog";
+import ConfirmDeleteDialog from "@/components/ConfirmDeleteDialog";
 
 const API_URL = import.meta.env.VITE_API_URL;
 

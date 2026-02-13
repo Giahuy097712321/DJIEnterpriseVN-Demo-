@@ -108,7 +108,7 @@ export default function Events() {
       {/* SUB NAV - tách rời khỏi hero */}
       <div className="events-sub-nav">
         <Link to="/blog">Blog</Link>
-        <Link to="/user-stories">User Stories</Link>
+        <Link to="/user-stores">User Stories</Link>
         <Link to="/learning-center">Learning Center</Link>
       </div>
 

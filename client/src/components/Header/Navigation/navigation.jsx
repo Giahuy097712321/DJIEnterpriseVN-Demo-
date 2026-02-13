@@ -31,7 +31,7 @@ const INITIAL_MENU_DATA = {
   "Tin tức": {
     type: 'simple',
     columns: [
-      { title: 'Blog', desc: 'Thông tin mới nhất về drone doanh nghiệp' },
+      { title: 'Blog', desc: 'Thông tin mới nhất về drone doanh nghiệp', link: '/blog' },
       { title: 'Câu chuyện người dùng', desc: 'Các nhà lãnh đạo ngành ứng dụng drone như thế nào' },
       { title: 'Tin tức', desc: 'Cập nhật xu hướng drone mới nhất', link: '/insights/news' },
       { title: 'Bản đồ cứu hộ', desc: 'Drone đã giúp cứu người trên khắp thế giới' }
