@@ -4,6 +4,9 @@ const Banner = require('./Banner');
 const Ecosystem = require('./Ecosystem');
 const ProductCategory = require('./ProductCategory');
 const ProductItem = require('./ProductItem');
+const Blog = require('./Blog');
+const UserStore = require('./UserStore');
+const LearningCenter = require('./LearningCenter');
 
 // Thiết lập mối quan hệ (Associations)
 ProductCategory.hasMany(ProductItem, { foreignKey: 'categoryId', as: 'items' });
@@ -15,5 +18,8 @@ module.exports = {
   Banner,
   Ecosystem,
   ProductCategory,
-  ProductItem
+  ProductItem,
+  Blog,
+  UserStore,
+  LearningCenter
 };

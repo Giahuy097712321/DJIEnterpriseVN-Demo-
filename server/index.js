@@ -14,6 +14,9 @@ const newsRoutes = require("./routes/newsRoutes");
 const newsCategoryRoutes = require("./routes/newsCategoryRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const productRoutes = require("./routes/productRoutes");
+const blogRoutes = require("./routes/blogRoutes");
+const userStoreRoutes = require("./routes/userStoreRoutes");
+const learningCenterRoutes = require("./routes/learningCenterRoutes");
 // (Nếu có route applications thì import ở đây, nếu không thì bỏ qua)
 // const applicationRoutes = require('./routes/applications');
 
@@ -36,6 +39,9 @@ app.use("/api/news", newsRoutes);
 app.use("/api/news-categories", newsCategoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/blogs", blogRoutes);
+app.use("/api/user-stores", userStoreRoutes);
+app.use("/api/learning-centers", learningCenterRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---
