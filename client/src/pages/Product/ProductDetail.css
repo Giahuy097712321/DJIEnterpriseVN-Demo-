@@ -1,83 +1,307 @@
-.mining-page {
-  padding: 60px 0;
-  background-color: #f9f9f9;
-  min-height: 80vh;
+/* --- CẤU HÌNH MÀU SẮC (DJI DARK STYLE) --- */
+:root {
+  --dji-bg: #000000; /* Đen tuyền */
+  --dji-text-main: #ffffff;
+  --dji-text-sub: #dcdcdc;
+  --dji-border: #333333;
+  --dji-accent: #ffca05; /* Vàng thương hiệu */
 }
 
-.container {
+/* Container chính */
+.product-detail-wrapper {
+  background-color: var(--dji-bg);
+  color: var(--dji-text-main);
+  min-height: 100vh;
+  font-family: "Open Sans", sans-serif;
+  padding: 80px 0;
+  overflow-x: hidden;
+}
+
+.pd-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
-.services-container {
-  display: flex;
-  flex-direction: column;
-  gap: 60px;
-}
-
-.service-block {
+/* --- KHỐI ZIGZAG --- */
+.pd-block {
   display: flex;
   align-items: center;
-  gap: 40px;
-  background: #fff;
-  padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  gap: 80px;
+  margin-bottom: 120px;
+  opacity: 0;
+  animation: fadeIn 0.8s ease-out forwards;
 }
 
-.service-block-reverse {
+.pd-block.reverse {
   flex-direction: row-reverse;
 }
 
-.service-single-image {
+.pd-image {
+  flex: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--dji-border);
+}
+
+.pd-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.pd-image:hover img {
+  transform: scale(1.05);
+}
+
+.pd-content {
   flex: 1;
 }
 
-.service-single-image img {
+.pd-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--dji-text-main);
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pd-description {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--dji-text-sub);
+}
+
+.pd-description strong {
+  color: #fff;
+  font-weight: 700;
+}
+.pd-description h2,
+.pd-description h3 {
+  color: #fff;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+.pd-description ul {
+  padding-left: 20px;
+  margin-bottom: 16px;
+}
+
+/* --- KHỐI TAB FEATURE --- */
+.pd-tab-container {
+  margin-bottom: 140px;
+  text-align: center;
+  opacity: 0;
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.pd-tab-main-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 40px;
+}
+
+/* Container chứa Media */
+.pd-tab-media {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 40px auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  position: relative;
+  display: block;
+  height: auto;
+}
+
+.pd-tab-media video,
+.pd-tab-media img {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  display: block;
   object-fit: cover;
 }
 
-.service-content {
-  flex: 1;
-}
-
-.service-title {
-  font-size: 2rem;
-  margin-bottom: 20px;
-  color: #333;
-}
-
-.service-list {
-  list-style: none;
-  padding: 0;
-}
-
-.service-list li {
+.youtube-wrapper {
+  width: 100%;
+  aspect-ratio: 16/9;
   position: relative;
-  padding-left: 25px;
-  margin-bottom: 10px;
-  line-height: 1.6;
-  color: #555;
 }
 
-.service-list li::before {
-  content: "✔";
+.youtube-wrapper iframe {
   position: absolute;
+  top: 0;
   left: 0;
-  color: #0070f0;
-  font-weight: bold;
+  width: 100%;
+  height: 100%;
 }
 
-@media (max-width: 768px) {
-  .service-block, .service-block-reverse {
-    flex-direction: column;
+.pd-tab-nav {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #333;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pd-tab-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 15px 0;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s;
+  overflow: hidden;
+}
+
+.pd-tab-btn:hover,
+.pd-tab-btn.active {
+  color: #ffffff;
+}
+
+.pd-tab-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--dji-accent);
+  width: 0%;
+  animation: progressRun 5s linear forwards;
+}
+
+.pd-tab-desc {
+  max-width: 800px;
+  margin: 0 auto;
+  color: #dcdcdc;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* --- [ĐÃ SỬA] VIDEO ZIGZAG TỰ CHẠY --- */
+/* Dùng đúng tên class khớp với JSX: zigzag-video-container */
+.zigzag-video-container {
+  position: relative; /* QUAN TRỌNG: Để nút con nằm bên trong */
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dji-border);
+}
+
+.zigzag-video-container video {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+/* Nút Replay - Nằm đè lên video ở góc phải dưới */
+.zigzag-replay-btn {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+
+  /* Nền trong suốt màu đen nhẹ */
+  background-color: rgba(0, 0, 0, 0.5);
+  border: 1.5px solid #fff;
+  color: #fff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 20; /* Đảm bảo nổi lên trên video */
+
+  /* Animation hiện dần */
+  opacity: 0;
+  animation: fadeInBtn 0.4s forwards;
+}
+
+.zigzag-replay-btn:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+/* Kích thước Icon Replay */
+.zigzag-replay-btn svg {
+  font-size: 24px;
+  fill: currentColor;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
-  
-  .service-title {
-    font-size: 1.5rem;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInBtn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes progressRun {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-fade {
+  animation: fadeInMedia 0.5s ease-in-out;
+}
+
+@keyframes fadeInMedia {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pd-block,
+  .pd-block.reverse {
+    flex-direction: column;
+    gap: 40px;
+  }
+  .pd-tab-nav {
+    flex-wrap: wrap;
+    gap: 20px;
   }
 }

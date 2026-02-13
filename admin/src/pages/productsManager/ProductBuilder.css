@@ -1,16 +1,16 @@
 /* ProductBuilder.css */
 
-/* Container tổng: Đẩy sang phải 250px để tránh Sidebar */
+/* --- LAYOUT CHÍNH --- */
 .pb-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 64px); /* Trừ đi chiều cao Header nếu có */
+  height: calc(100vh - 64px);
   background-color: #f4f6f8;
-  margin-left: 250px; /* QUAN TRỌNG: Khắc phục lỗi bị Sidebar đè */
+  margin-left: 250px; /* Tránh Sidebar đè */
   transition: all 0.3s ease;
 }
 
-/* Header của trang Builder */
+/* Header */
 .pb-header {
   height: 60px;
   background-color: #ffffff;
@@ -19,7 +19,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 25px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  flex-shrink: 0; /* Không bị co lại */
 }
 
 .pb-header-left {
@@ -68,20 +69,19 @@
 .pb-save-btn:hover {
   background-color: #003d8f;
 }
-
 .pb-save-btn:disabled {
   background-color: #ccc;
   cursor: not-allowed;
 }
 
-/* Khu vực nội dung chính (2 cột) */
+/* --- NỘI DUNG CHÍNH (2 CỘT) --- */
 .pb-main-content {
   flex: 1;
   display: flex;
-  overflow: hidden;
+  overflow: hidden; /* Để scroll bên trong từng cột */
 }
 
-/* Cột Trái: Danh sách & Tool */
+/* Cột Trái: Sidebar công cụ */
 .pb-sidebar {
   width: 320px;
   background-color: #ffffff;
@@ -92,20 +92,26 @@
   overflow-y: auto;
 }
 
-.pb-add-btn {
-  width: 100%;
-  padding: 15px;
+.pb-btn-group {
+  display: flex;
+  gap: 10px;
   margin-bottom: 20px;
+}
+
+.pb-add-btn {
+  flex: 1;
+  padding: 10px 5px;
   background-color: #f0f9ff;
   border: 1px dashed #0050b8;
   color: #0050b8;
   font-weight: bold;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
+  font-size: 11px;
   transition: all 0.2s;
 }
 
@@ -129,13 +135,27 @@
 .pb-section-item:hover {
   border-color: #0050b8;
   background-color: #fff;
+  transform: translateX(2px);
 }
 
-/* Cột Phải: Form chỉnh sửa */
+.pb-section-type {
+  font-size: 10px;
+  color: #999;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* Cột Phải: Editor Area */
 .pb-editor-area {
   flex: 1;
   padding: 40px;
   overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.pb-editor-container {
+  max-width: 1000px;
+  margin: 0 auto;
 }
 
 .pb-empty-state {
@@ -149,9 +169,10 @@
   padding: 25px;
   border-radius: 10px;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
   margin-bottom: 30px;
   animation: fadeIn 0.3s ease-in-out;
+  transition: box-shadow 0.3s;
 }
 
 .pb-card-header {
@@ -183,7 +204,7 @@
   text-decoration: underline;
 }
 
-/* Form inputs */
+/* Form Elements */
 .pb-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -199,7 +220,8 @@
   text-transform: uppercase;
 }
 
-.pb-input, .pb-textarea {
+.pb-input,
+.pb-textarea {
   width: 100%;
   padding: 12px;
   border: 1px solid #cbd5e1;
@@ -210,24 +232,213 @@
   transition: border 0.2s;
 }
 
-.pb-input:focus, .pb-textarea:focus {
+.pb-input.large {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.pb-input:focus,
+.pb-textarea:focus {
   outline: none;
   border-color: #0050b8;
 }
 
-.pb-image-preview {
+.pb-quill-wrapper {
+  background: #fff;
+  margin-bottom: 20px;
+}
+
+/* --- TAB FEATURE STYLES --- */
+.pb-tab-card {
+  background: #f8f9fa;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.pb-tab-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pb-add-tab-btn {
   width: 100%;
-  height: 200px;
-  border: 2px dashed #cbd5e1;
+  padding: 12px;
+  background: #e6f4ff;
+  color: #0050b8;
+  border: 1px dashed #0050b8;
   border-radius: 6px;
-  background-color: #f8fafc;
+  cursor: pointer;
+  font-weight: bold;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
+}
+
+.pb-add-tab-btn:hover {
+  background: #dbeafe;
+}
+
+/* --- MEDIA PREVIEW STYLES (NEW) --- */
+
+/* Khung chứa preview */
+.pb-media-preview-box {
+  position: relative;
+  width: 100%;
+  min-height: 150px;
+  background-color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
   overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.pb-media-preview-box.is-image {
+  height: 200px;
+}
+.pb-media-preview-box.is-video {
+  height: auto;
+}
+
+/* Nội dung bên trong (Video/Ảnh) */
+.pb-media-element {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+}
+
+.pb-media-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Youtube Iframe */
+.pb-youtube-wrapper {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+
+.pb-youtube-iframe {
+  width: 100%;
+  height: 100%;
+}
+
+/* Trạng thái chưa có file */
+.pb-media-empty {
+  text-align: center;
+  color: #ccc;
+  padding: 20px;
+}
+
+.pb-media-empty p {
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+/* Nút xóa media */
+.pb-remove-media-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: #ff4d4f;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.pb-remove-media-btn:hover {
+  background-color: #d9363e;
+}
+
+/* --- CUSTOM VIDEO PLAYER --- */
+.pb-video-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  background-color: #000;
+}
+
+.pb-replay-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: all 0.2s;
+}
+
+.pb-replay-btn:hover {
+  background-color: rgba(0, 0, 0, 0.9);
+  transform: scale(1.1);
+}
+
+/* --- UPLOAD SECTION --- */
+.pb-upload-area {
+  margin-top: 5px;
+}
+
+.pb-upload-btn-block {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+  background-color: #0050b8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.2s;
+}
+
+.pb-upload-btn-block:hover {
+  background-color: #003d8f;
+}
+
+.pb-url-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 0 !important; /* Ghi đè margin mặc định */
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
