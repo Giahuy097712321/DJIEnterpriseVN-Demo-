@@ -13,7 +13,7 @@ import {
 // Import file CSS vừa tạo
 import "./ProductBuilder.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export default function ProductBuilder() {
   const { productId } = useParams();

@@ -21,6 +21,7 @@ import AddEditNewsCategory from "./pages/NewsCategories/addEditNewsCategory";
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
 import ListProducts from "./pages/productsManager/ListProducts";
+import ProductBuilder from "./pages/productsManager/ProductBuilder";
 
 import EcosystemList from "./pages/Ecosystem/ecosystemList";
 import AddEcosystem from "./pages/Ecosystem/addEcosystem";
@@ -98,6 +99,9 @@ function Layout() {
 
             {/* --- [BỔ SUNG] 2. Thêm Route cho danh sách sản phẩm --- */}
             <Route path="/products/list" element={<ListProducts />} />
+
+            {/* --- [MỚI] 3. Route cho trang thiết kế chi tiết sản phẩm (Zigzag) --- */}
+            <Route path="/admin/builder/:productId" element={<ProductBuilder />} />
 
             {/* --- [MỚI] 2. Thêm Route cho trang chỉnh sửa chi tiết --- */}
             {/* :subSlug là tham số động để API biết cần lấy dữ liệu nào */}
