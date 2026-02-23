@@ -14,7 +14,8 @@ import {
   FaLayerGroup,
   FaCompressAlt,
   FaExpandAlt,
-  FaMagic, // <--- [QUAN TRỌNG 2] Thêm icon cây đũa thần
+  FaMagic,
+  FaCogs, // Icon cho trang Thông số kỹ thuật
 } from "react-icons/fa";
 import "./ListProducts.css";
 
@@ -684,7 +685,22 @@ export default function ListProducts() {
                                 </div>
                               </div>
                               <div className="item-actions">
-                                {/* --- [NÚT CÂY ĐŨA THẦN MỚI] --- */}
+                                {/* --- NÚT THÔNG SỐ KỸ THUẬT --- */}
+                                <button
+                                  className="btn-icon-s"
+                                  style={{
+                                    color: "#0ea5e9",
+                                    borderColor: "#0ea5e9",
+                                    marginRight: "5px",
+                                  }}
+                                  title="Quản lý Thông số kỹ thuật"
+                                  onClick={() =>
+                                    navigate(`/admin/specs/${item.id}`)
+                                  }
+                                >
+                                  <FaCogs />
+                                </button>
+                                {/* --- NÚT THIẾT KẾ PAGE --- */}
                                 <button
                                   className="btn-icon-s"
                                   style={{

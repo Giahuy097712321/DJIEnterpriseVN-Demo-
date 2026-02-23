@@ -2,15 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import './ProductSpecs.css';
 import ProductHeader from './ProductHeader';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ProductSpecs = () => {
   const { productId } = useParams();
+  const { lang } = useLanguage();
   const [specGroups, setSpecGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // API base URL
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+  // Helper: lấy giá trị theo ngôn ngữ, fallback sang ngôn ngữ còn lại
+  const t = (vi, en) => {
+    if (lang === 'en') return en || vi || '';
+    return vi || en || '';
+  };
 
   // Fetch specs từ API
   useEffect(() => {
@@ -40,22 +48,24 @@ const ProductSpecs = () => {
       fetchSpecs();
     }
   }, [productId, API_BASE_URL]);
-  const SpecItem = ({ spec }) => (
-    <div className="spec-item">
-      <dt className="spec-title">{spec.spec_title}</dt>
-      <dd className="spec-value">
-        {spec.spec_value && <span className="main-value">{spec.spec_value}</span>}
-        {spec.details && (
-          <ul className="spec-details">
-            {spec.details.map((detail, idx) => (
-              <li key={idx}>{detail}</li>
-            ))}
-          </ul>
-        )}
-        {spec.note && <p className="spec-note">{spec.note}</p>}
-      </dd>
-    </div>
-  );
+
+  const SpecItem = ({ spec }) => {
+    const title = t(spec.spec_title_vi, spec.spec_title_en);
+    const value = t(spec.spec_value_vi, spec.spec_value_en);
+    
+    return (
+      <div className="spec-item">
+        <dt className="spec-title">{title}</dt>
+        <dd className="spec-value">
+          {value ? (
+            <span className="main-value" style={{ whiteSpace: 'pre-wrap' }}>
+              {value}
+            </span>
+          ) : null}
+        </dd>
+      </div>
+    );
+  };
 
   // Render loading state
   if (loading) {
@@ -101,7 +111,7 @@ const ProductSpecs = () => {
         {specGroups && specGroups.length > 0 ? (
           specGroups.map((group) => (
             <section key={group.group_id} className="specs-section">
-              <h3 className="section-title">{group.group_title}</h3>
+              <h3 className="section-title">{t(group.group_title_vi, group.group_title_en)}</h3>
               <dl className="specs-list">
                 {group.items && group.items.map((item) => (
                   <SpecItem 

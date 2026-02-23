@@ -50,6 +50,7 @@ import AddEditEvents from "./pages/Events/addEditEvents";
 // --- PRODUCTS MANAGEMENT ---
 import ListProducts from "./pages/productsManager/ListProducts";
 import ProductBuilder from "./pages/productsManager/ProductBuilder";
+import SpecsManager from "./pages/productsManager/SpecsManager";
 
 import "./App.css";
 
@@ -176,6 +177,10 @@ function Layout() {
             <Route
               path="/admin/builder/:productId"
               element={<ProductBuilder />}
+            />
+            <Route
+              path="/admin/specs/:productId"
+              element={<SpecsManager />}
             />
           </Routes>
         </div>
