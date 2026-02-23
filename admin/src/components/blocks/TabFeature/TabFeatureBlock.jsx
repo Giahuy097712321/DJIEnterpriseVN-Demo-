@@ -1,6 +1,6 @@
 import React from "react";
 import { FaTrash, FaPlus, FaCloudUploadAlt } from "react-icons/fa";
-import { MediaPreview } from "./MediaHelper";
+import { MediaPreview } from "../MediaHelper";
 
 const TabFeatureBlock = ({
   section,

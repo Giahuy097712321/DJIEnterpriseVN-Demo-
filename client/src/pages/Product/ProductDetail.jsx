@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { MdOutlineReplay } from "react-icons/md";
 import "./ProductDetail.css";
 
-// --- CÁC HÀM HELPER (Giữ nguyên) ---
+// --- CÁC HÀM HELPER ---
 const getYouTubeId = (url) => {
   if (!url) return null;
   if (url.includes("shorts/")) return url.split("shorts/")[1].split("?")[0];
@@ -25,7 +25,7 @@ const isHTML = (str) => {
   return Array.from(doc.body.childNodes).some((node) => node.nodeType === 1);
 };
 
-// --- COMPONENT VIDEO ZIGZAG (Giữ nguyên) ---
+// --- COMPONENT VIDEO ZIGZAG ---
 const ZigzagVideo = ({ src }) => {
   const videoRef = useRef(null);
   const [showReplay, setShowReplay] = useState(false);
@@ -41,19 +41,17 @@ const ZigzagVideo = ({ src }) => {
   );
 };
 
-// --- COMPONENT FEATURE BANNER (ĐÃ SỬA LOGIC HIỂN THỊ HEADER) ---
+// --- COMPONENT FEATURE BANNER (DJI HERO STYLE) ---
 const FeatureBanner = ({ section }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
-
-  // Xác định vị trí header, mặc định là 'top' nếu không có dữ liệu
   const headerPos = section.headerPos || 'top';
+  
+  const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
+  const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
 
-  // Hàm render header bên ngoài
   const renderHeader = () => {
-    // Nếu không có tiêu đề VÀ không có mô tả thì không render gì cả
     if (!section.headerTitle && !section.headerDesc) return null;
-
     return (
       <div className="pd-hero-external">
           {section.headerTitle && <h2 className="pd-hero-main-title">{section.headerTitle}</h2>}
@@ -64,36 +62,41 @@ const FeatureBanner = ({ section }) => {
 
   return (
     <div className={`pd-hero-section pos-${headerPos}`}>
-      {/* Hiển thị ở trên nếu vị trí là 'top' */}
       {headerPos === 'top' && renderHeader()}
-
       <div className="pd-hero-media-wrapper">
         <div className="pd-hero-media">
             {mediaType === "video" && <video src={section.image} autoPlay muted loop playsInline />}
             {mediaType === "youtube" && ytId && (
-                <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}`} frameBorder="0" allowFullScreen></iframe>
+                <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>
             )}
             {mediaType === "image" && <img src={section.image} alt="" />}
         </div>
-        
-        {/* Lớp thông số đè lên media */}
         <div className="pd-hero-overlay">
-            {section.items?.map((item) => (
-            <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={{ color: item.color }}>
-                <span className="stat-title">{item.title}</span>
-                <span className="stat-desc">{item.description}</span>
+            <div 
+              style={{
+                position: "absolute",
+                top: `${gapY}%`,
+                bottom: `${gapY}%`,
+                left: `${gapX}%`,
+                right: `${gapX}%`,
+                pointerEvents: "none"
+              }}
+            >
+              {section.items?.map((item) => (
+              <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={{ color: item.color || "#ffffff" }}>
+                  <span className="stat-title">{item.title}</span>
+                  <span className="stat-desc">{item.description}</span>
+              </div>
+              ))}
             </div>
-            ))}
         </div>
       </div>
-
-      {/* Hiển thị ở dưới nếu vị trí là 'bottom' */}
       {headerPos === 'bottom' && renderHeader()}
     </div>
   );
 };
 
-// --- CÁC COMPONENT KHÁC (Giữ nguyên) ---
+// --- COMPONENT TAB SECTION ---
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
   const tabs = data.tabs || [];
@@ -130,6 +133,53 @@ const TabSection = ({ data }) => {
   );
 };
 
+// --- COMPONENT ACCESSORY (MASTER-DETAIL) ---
+const AccessorySection = ({ data }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const accessories = data.items || data.accessories || [];
+  const activeAcc = accessories[activeIndex];
+
+  if (!activeAcc || accessories.length === 0) return null;
+
+  return (
+    <div className="pd-accessory-container">
+      <h2 className="pd-accessory-main-title">{data.title}</h2>
+      
+      <div className="pd-accessory-grid">
+        {/* Cột Master (Bên trái) - Luôn hiển thị ảnh chính */}
+        <div className="pd-acc-master animate-fade" key={activeAcc.id}>
+          <div className="pd-acc-image-wrapper">
+            {activeAcc.image && <img src={activeAcc.image} alt={activeAcc.title} />}
+          </div>
+          <h3 className="pd-acc-title">{activeAcc.title}</h3>
+          <p className="pd-acc-desc">{activeAcc.description}</p>
+          {activeAcc.buttonText && (
+            <a href={activeAcc.buttonLink || "#"} className="pd-acc-btn">
+              {activeAcc.buttonText}
+            </a>
+          )}
+        </div>
+
+        {/* Cột Thumbnails (Bên phải) */}
+        <div className="pd-acc-thumbnails">
+          {accessories.map((acc, index) => (
+            <div 
+              key={acc.id} 
+              className={`pd-acc-thumb-card ${activeIndex === index ? 'active' : ''}`}
+              onClick={() => setActiveIndex(index)}
+            >
+              <h4 className="pd-acc-thumb-title">{acc.title}</h4>
+              <div className="pd-acc-thumb-img">
+                {/* SỬA LẠI: Ưu tiên ảnh thumbImage, nếu không có mới dùng image */}
+                {(acc.thumbImage || acc.image) && <img src={acc.thumbImage || acc.image} alt={acc.title} />}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 const ZigzagItem = ({ section, isReverse }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
@@ -154,7 +204,7 @@ const ZigzagItem = ({ section, isReverse }) => {
   );
 };
 
-// --- MAIN COMPONENT (Giữ nguyên logic) ---
+// --- MAIN COMPONENT ---
 const ProductDetail = () => {
   const { id } = useParams();
   const [sections, setSections] = useState([]);
@@ -215,6 +265,8 @@ const ProductDetail = () => {
                 {group.children.map((child, index) => {
                   if (child.type === "tab_feature") return <TabSection key={child.id} data={child} />;
                   if (child.type === "hero_feature") return <FeatureBanner key={child.id} section={child} />;
+                  /* Render Accessory Block */
+                  if (child.type === "accessory_block") return <AccessorySection key={child.id} data={child} />;
                   return <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />;
                 })}
               </div>

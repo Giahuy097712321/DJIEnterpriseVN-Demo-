@@ -5,9 +5,8 @@ import {
   FaPlus,
   FaVideo,
   FaImage,
-  FaArrowsAltV,
 } from "react-icons/fa";
-import { MediaPreview, getMediaType } from "./MediaHelper";
+import { getMediaType } from "../MediaHelper";
 
 const POSITIONS = [
   { id: "top-left", label: "↖" },
@@ -20,6 +19,14 @@ const POSITIONS = [
   { id: "bottom-center", label: "↓" },
   { id: "bottom-right", label: "↘" },
 ];
+
+// Helper lấy ID Youtube nếu link là Youtube
+const getYouTubeId = (url) => {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? match[2] : null;
+};
 
 const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
   const mediaType = getMediaType(section.image);
@@ -43,6 +50,10 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
     onUpdate(index, "items", newItems);
   };
 
+  // Lấy giá trị khoảng cách căn lề (Mặc định là 8% nếu chưa nhập)
+  const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
+  const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
+
   return (
     <div className="pb-section-card feature-block">
       <div className="pb-card-header">
@@ -54,7 +65,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         </button>
       </div>
 
-      {/* --- PHẦN 1: NỘI DUNG BÊN NGOÀI (Tiêu đề & Đoạn văn) --- */}
+      {/* --- PHẦN 1: NỘI DUNG BÊN NGOÀI --- */}
       <div className="fb-external-content">
         <div className="fb-section-header-tool">
           <label className="pb-label">NỘI DUNG NGOÀI MEDIA</label>
@@ -88,10 +99,12 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         )}
       </div>
 
-      {/* --- PHẦN 2: MEDIA (Video/Ảnh) --- */}
+      {/* --- PHẦN 2: TÍCH HỢP LIVE PREVIEW VÀO MEDIA NỀN --- */}
       <div className="fb-media-control">
         <div className="fb-media-label-group">
-          <label className="pb-label">MEDIA NỀN</label>
+          <label className="pb-label" style={{ margin: 0 }}>
+            MEDIA NỀN & PREVIEW TRỰC TIẾP
+          </label>
           <span className={`media-badge ${mediaType}`}>
             {mediaType === "video" || mediaType === "youtube" ? (
               <FaVideo />
@@ -101,11 +114,83 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             {mediaType.toUpperCase()}
           </span>
         </div>
+
         <div className="fb-bg-wrapper">
-          <MediaPreview
-            url={section.image}
-            onDelete={() => onUpdate(index, "image", "")}
-          />
+          {/* VÙNG CHỨA PREVIEW KẾT HỢP */}
+          <div className="fb-live-preview-container">
+            {/* Nút xóa Media */}
+            {section.image && (
+              <button
+                className="fb-remove-media-btn"
+                onClick={() => onUpdate(index, "image", "")}
+                title="Xóa Media"
+              >
+                <FaTrash size={12} />
+              </button>
+            )}
+
+            {/* Render Video/Image trực tiếp ép full khung */}
+            <div className="fb-media-render">
+              {mediaType === "video" && (
+                <video
+                  src={section.image}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls={false} /* Không dùng controls để tránh viền đen */
+                />
+              )}
+              {mediaType === "youtube" && (
+                <iframe
+                  src={`https://www.youtube.com/embed/${getYouTubeId(section.image)}?autoplay=1&mute=1&loop=1&playlist=${getYouTubeId(section.image)}&controls=0`}
+                  frameBorder="0"
+                  allowFullScreen
+                  title="youtube-preview"
+                />
+              )}
+              {mediaType === "image" && (
+                <img src={section.image} alt="Preview" />
+              )}
+              {!section.image && (
+                <div className="fb-empty-state-media">
+                  Chưa có ảnh/video nền
+                </div>
+              )}
+            </div>
+
+            {/* Lớp thông số đè thẳng lên Media */}
+            <div className="fb-preview-overlay">
+              <div
+                style={{
+                  position: "absolute",
+                  top: `${gapY}%`,
+                  bottom: `${gapY}%`,
+                  left: `${gapX}%`,
+                  right: `${gapX}%`,
+                  pointerEvents: "none",
+                  border:
+                    "1px dashed rgba(255,255,255,0.4)" /* Viền đứt nét mờ */,
+                }}
+              >
+                {section.items?.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`fb-preview-item pos-${item.position}`}
+                    style={{ color: item.color || "#ffffff" }}
+                  >
+                    <div className="fb-preview-title">
+                      {item.title || "Tiêu đề"}
+                    </div>
+                    <div className="fb-preview-desc">
+                      {item.description || "Mô tả"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="fb-upload-actions">
             <button
               className="pb-upload-btn-block"
@@ -123,9 +208,63 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         </div>
       </div>
 
-      {/* --- PHẦN 3: THÔNG SỐ ĐÈ LÊN (Overlay Items) --- */}
+      {/* --- PHẦN 3: ĐIỀU KHIỂN THÔNG SỐ & CĂN LỀ --- */}
       <div className="fb-overlay-control">
-        <label className="pb-label">THÔNG SỐ ĐÈ LÊN MEDIA</label>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "15px",
+          }}
+        >
+          <label className="pb-label" style={{ margin: 0 }}>
+            THÔNG SỐ ĐÈ LÊN MEDIA
+          </label>
+
+          {/* Công cụ căn lề */}
+          <div
+            style={{
+              display: "flex",
+              gap: "15px",
+              alignItems: "center",
+              background: "#f1f5f9",
+              padding: "6px 12px",
+              borderRadius: "8px",
+            }}
+          >
+            <span
+              style={{ fontSize: "11px", fontWeight: "bold", color: "#64748b" }}
+            >
+              CĂN LỀ (%):
+            </span>
+            <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <span style={{ fontSize: "11px", color: "#64748b" }}>Ngang</span>
+              <input
+                type="number"
+                className="pb-input-sm"
+                style={{ width: "60px", margin: 0, padding: "4px 8px" }}
+                value={gapX}
+                onChange={(e) =>
+                  onUpdate(index, "overlayGapX", Number(e.target.value))
+                }
+              />
+            </div>
+            <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
+              <span style={{ fontSize: "11px", color: "#64748b" }}>Dọc</span>
+              <input
+                type="number"
+                className="pb-input-sm"
+                style={{ width: "60px", margin: 0, padding: "4px 8px" }}
+                value={gapY}
+                onChange={(e) =>
+                  onUpdate(index, "overlayGapY", Number(e.target.value))
+                }
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="fb-items-grid">
           {section.items?.map((item, i) => (
             <div key={item.id} className="fb-item-card">
