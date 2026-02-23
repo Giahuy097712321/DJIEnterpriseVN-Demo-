@@ -1,0 +1,317 @@
+/* ============================================================
+   FEATURE BLOCK (HERO STYLE) - DÀNH CHO ADMIN BUILDER
+   ============================================================ */
+
+/* Khung bọc ngoài của khối Feature */
+.pb-section-card.feature-block {
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  background: #ffffff;
+}
+
+/* --- 1. NỘI DUNG NGOÀI MEDIA --- */
+.fb-external-content {
+  margin-bottom: 25px;
+  padding: 15px;
+  background: #fcfcfc;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+}
+
+.fb-section-header-tool {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* --- 2. MEDIA NỀN VÀ LIVE PREVIEW --- */
+.fb-media-control {
+  margin-bottom: 25px;
+}
+
+.fb-media-label-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fb-bg-wrapper {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Wrapper mới bọc cả Media Render và Chữ Overlay */
+.fb-live-preview-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9; /* Cố định chuẩn 16:9 */
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #0f172a;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tự render media để lấp kín 100% khung */
+.fb-media-render {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.fb-media-render video,
+.fb-media-render img,
+.fb-media-render iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important; /* Quan trọng nhất: ép video nở ra lấp sạch viền đen */
+  pointer-events: none; /* Không cho click bậy bạ làm video dừng */
+  display: block;
+}
+
+.fb-empty-state-media {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.fb-remove-media-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  transition: 0.2s;
+}
+.fb-remove-media-btn:hover {
+  background-color: #ef4444;
+}
+
+/* Các lớp overlay chữ đè lên video */
+.fb-preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.fb-preview-item {
+  position: absolute;
+  padding: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Font size nhỏ lại để vừa với khung 16:9 thu nhỏ trên Admin */
+.fb-preview-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 2px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.fb-preview-desc {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* --- 3. THÔNG SỐ ĐÈ LÊN MEDIA (STAT CARDS) --- */
+.fb-overlay-control {
+  margin-top: 20px;
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+
+.fb-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.fb-item-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-item-card:hover {
+  border-color: #0050b8;
+  box-shadow: 0 4px 12px rgba(0, 80, 184, 0.08);
+}
+
+.fb-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* --- 4. BỘ CHỌN VỊ TRÍ 3X3 (9-BUTTON GRID) --- */
+.fb-position-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+.pos-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  color: #94a3b8;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.pos-btn:hover {
+  background: #f8fafc;
+  color: #0050b8;
+  border-color: #0050b8;
+}
+
+.pos-btn.active {
+  background: #0050b8;
+  color: #fff;
+  border-color: #0050b8;
+  box-shadow: 0 2px 4px rgba(0, 80, 184, 0.3);
+}
+
+/* --- 5. NÚT THÊM THÔNG SỐ (DASHED BOX) --- */
+.fb-add-item-btn-container {
+  margin-top: 15px;
+}
+
+.fb-add-item-mini {
+  width: 100%;
+  border: 2px dashed #cbd5e1;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  color: #64748b;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s;
+  min-height: 140px;
+}
+
+.fb-add-item-mini:hover {
+  border-color: #0050b8;
+  color: #0050b8;
+  background: #eff6ff;
+}
+
+.fb-remove-btn {
+  color: #94a3b8;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  transition: 0.2s;
+}
+
+.fb-remove-btn:hover {
+  color: #ef4444;
+  transform: scale(1.1);
+}
+
+/* --- 6. CLASS VỊ TRÍ 9 Ô --- */
+.pos-top-left {
+  top: 0;
+  left: 0;
+  text-align: left;
+}
+.pos-top-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.pos-top-right {
+  top: 0;
+  right: 0;
+  text-align: right;
+}
+.pos-mid-left {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  text-align: left;
+}
+.pos-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.pos-mid-right {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: right;
+}
+.pos-bottom-left {
+  bottom: 0;
+  left: 0;
+  text-align: left;
+}
+.pos-bottom-center {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.pos-bottom-right {
+  bottom: 0;
+  right: 0;
+  text-align: right;
+}

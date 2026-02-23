@@ -21,13 +21,35 @@ import {
 } from "react-icons/fa";
 
 // Import các Block con
-import ZigZagBlock from "../../components/blocks/ZigZagBlock";
-import TabFeatureBlock from "../../components/blocks/TabFeatureBlock";
-import FeatureBlock from "../../components/blocks/FeatureBlock";
+import ZigZagBlock from "../../components/blocks/ZigZag/ZigZagBlock";
+import TabFeatureBlock from "../../components/blocks/TabFeature/TabFeatureBlock";
+import FeatureBlock from "../../components/blocks/FeatureBlock/FeatureBlock";
+import AccessoryBlock from "../../components/blocks/AccessoryBlock/AccessoryBlock";
 
 import "./ProductBuilder.css";
+import "../../components/blocks/TabFeature/TabFeatureBlock.css";
+import "../../components/blocks/FeatureBlock/FeatureBlock.css";
+import "../../components/blocks/ZigZag/ZigZagBlock.css";
 
 const API_URL = "http://localhost:5000";
+
+// --- HÀM HELPER ĐỂ ĐỒNG BỘ ICON CHO CẢ NÚT BẤM VÀ DANH SÁCH ---
+const getBlockIcon = (type, isExpanded = false) => {
+  switch (type) {
+    case "group":
+      return isExpanded ? <FaFolderOpen color="#f39c12" size={15} /> : <FaFolder color="#f39c12" size={15} />;
+    case "zigzag":
+      return <FaList color="#3498db" size={13} />; // Xanh dương
+    case "tab_feature":
+      return <FaHeading color="#2ecc71" size={13} />; // Xanh lá
+    case "hero_feature":
+      return <FaThLarge color="#e67e22" size={13} />; // Cam
+    case "accessory_block":
+      return <FaLayerGroup color="#9b59b6" size={13} />; // Tím
+    default:
+      return <FaFileAlt color="#95a5a6" size={13} />; // Xám mặc định
+  }
+};
 
 export default function ProductBuilder() {
   const { productId } = useParams();
@@ -216,6 +238,24 @@ export default function ProductBuilder() {
           },
         ],
       };
+    } else if (type === "accessory_block") {
+      // QUAN TRỌNG: Lưu mảng bằng tên 'items' để DB không bị lỗi mất dữ liệu
+      newSection = {
+        id: newId,
+        type: "accessory_block",
+        title: "Comprehensive Accessory Upgrades",
+        parent_id: null,
+        items: [
+          {
+            id: Date.now() + 3,
+            title: "Accessory 1",
+            description: "Mô tả chi tiết phụ kiện...",
+            image: "",
+            buttonText: "Buy Now",
+            buttonLink: "#"
+          }
+        ],
+      };
     } else {
       newSection = {
         id: newId,
@@ -229,11 +269,13 @@ export default function ProductBuilder() {
     setSections([...sections, newSection]);
     setTimeout(() => scrollToSection(newId), 100);
   };
+
   const updateSection = (index, field, value) => {
     const newSections = [...sections];
     newSections[index][field] = value;
     setSections(newSections);
   };
+
   const removeSection = (index) => {
     if (window.confirm("Xóa khối này?")) {
       const target = sections[index];
@@ -372,22 +414,8 @@ export default function ProductBuilder() {
           {/* Icon & Title */}
           <div className="pb-node-info">
             <div className="pb-node-icon">
-              {isGroup ? (
-                isExpanded ? (
-                  <FaFolderOpen color="#f39c12" />
-                ) : (
-                  <FaFolder color="#f39c12" />
-                )
-              ) : (
-                sec.type === "hero_feature" ? (
-                  <FaThLarge color="#e74c3c" size={14} />
-                ) : (
-                  <FaFileAlt
-                    color={sec.type === "tab_feature" ? "#2ecc71" : "#3498db"}
-                    size={14}
-                  />
-                )
-              )}
+              {/* SỬ DỤNG HÀM HELPER ĐỂ LẤY ICON ĐỒNG BỘ */}
+              {getBlockIcon(isGroup ? "group" : sec.type, isExpanded)}
             </div>
             <span className="pb-node-title-text">
               {sec.title || (isGroup ? "Nhóm mới" : "Không tiêu đề")}
@@ -434,12 +462,8 @@ export default function ProductBuilder() {
                   </div>
                   <div className="pb-node-info">
                     <div className="pb-node-icon">
-                      <FaFileAlt
-                        color={
-                          child.type === "tab_feature" ? "#2ecc71" : "#3498db"
-                        }
-                        size={12}
-                      />
+                      {/* SỬ DỤNG HÀM HELPER CHO KHỐI CON */}
+                      {getBlockIcon(child.type)}
                     </div>
                     <span className="pb-node-title-text small">
                       {child.title || "Không tiêu đề"}
@@ -478,6 +502,9 @@ export default function ProductBuilder() {
     if (section.type === "hero_feature") {
       return <FeatureBlock {...commonProps} />;
     }
+    if (section.type === "accessory_block") {
+      return <AccessoryBlock {...commonProps} />;
+    }
     return <ZigZagBlock {...commonProps} />;
   };
 
@@ -490,7 +517,7 @@ export default function ProductBuilder() {
         onChange={handleFileUpload}
       />
 
-      {/* HEADER (Sticky) */}
+      {/* HEADER */}
       <div className="pb-header">
         <div className="pb-header-left">
           <button onClick={() => navigate(-1)} className="pb-back-btn">
@@ -507,30 +534,28 @@ export default function ProductBuilder() {
         {/* SIDEBAR */}
         <div className="pb-sidebar">
           <div className="pb-sidebar-toolbar">
-            <div className="pb-btn-group-mini">
-              <button
-                onClick={() => addSection("zigzag")}
-                className="pb-tool-btn"
-              >
+            
+            {/* TOOLBAR VỚI FLEX-WRAP ĐỂ CÁC NÚT KHÔNG BỊ BÓP MÉO */}
+            <div className="pb-btn-group-mini" style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "space-between" }}>
+              <button onClick={() => addSection("zigzag")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
                 <FaList /> Zigzag
               </button>
-              <button
-                onClick={() => addSection("tab_feature")}
-                className="pb-tool-btn"
-              >
+              <button onClick={() => addSection("tab_feature")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
                 <FaHeading /> Tab
               </button>
-              <button
-                onClick={() => addSection("hero_feature")}
-                className="pb-tool-btn"
-              >
+              <button onClick={() => addSection("hero_feature")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
                 <FaThLarge /> Feature
               </button>
+              <button onClick={() => addSection("accessory_block")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
+                <FaLayerGroup /> Accessory
+              </button>
             </div>
+
             {selectedIds.length > 0 && (
               <button
                 onClick={handleCreateGroup}
                 className="pb-tool-btn highlight"
+                style={{ marginTop: "10px" }}
               >
                 <FaFolderPlus /> Tạo Nhóm ({selectedIds.length})
               </button>

@@ -2,7 +2,7 @@ import React from "react";
 import { FaTrash, FaCloudUploadAlt } from "react-icons/fa";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { MediaPreview } from "./MediaHelper";
+import { MediaPreview } from "../MediaHelper";
 
 const modules = {
   toolbar: [

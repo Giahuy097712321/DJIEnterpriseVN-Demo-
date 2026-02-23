@@ -1,0 +1,18 @@
+/* Quill Editor Wrapper */
+.pb-quill-wrapper {
+  background: #fff;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pb-quill-wrapper .ql-toolbar {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  border-color: #cbd5e1;
+}
+.pb-quill-wrapper .ql-container {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  border-color: #cbd5e1;
+  font-family: inherit;
+}
