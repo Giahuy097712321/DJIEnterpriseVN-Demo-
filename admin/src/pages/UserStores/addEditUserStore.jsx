@@ -49,6 +49,8 @@ const AddEditUserStore = ({ isEdit = false }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
 
   const [formData, setFormData] = useState({
     titleEn: "",
@@ -65,6 +67,24 @@ const AddEditUserStore = ({ isEdit = false }) => {
     isFeatured: false,
     isActive: true,
   });
+
+  // Fetch categories
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/user-store-categories`);
+        const data = await res.json();
+        if (data.success) {
+          setCategories(data.data || []);
+        }
+      } catch (err) {
+        console.error("Failed to load categories:", err);
+      } finally {
+        setCategoriesLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   // Fetch userStore if editing
   useEffect(() => {
@@ -242,11 +262,14 @@ const AddEditUserStore = ({ isEdit = false }) => {
                     value={formData.category}
                     onChange={handleChange}
                     required
+                    disabled={categoriesLoading}
                   >
                     <option value="">-- Chọn danh mục --</option>
-                    <option value="Blog">Blog</option>
-                    <option value="User Stories">User Stories</option>
-                    <option value="Learning Center">Learning Center</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.nameEn}>
+                        {cat.nameVi}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import {
   FaPlus,
   FaEdit,
   FaTrash,
-  FaSyncAlt,
+  FaRedo,
   FaSearch,
   FaFilter,
   FaStar,
@@ -22,6 +22,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 const BlogList = () => {
   const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,8 +31,19 @@ const BlogList = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const itemsPerPage = 10;
 
-  // Static categories
-  const categories = ["Blog", "User Stories", "Learning Center"];
+  // ================= FETCH CATEGORIES =================
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/blog-categories`);
+      const data = await res.json();
+
+      if (data.success) {
+        setCategories(data.data || []);
+      }
+    } catch (err) {
+      console.error("Failed to load categories:", err);
+    }
+  };
 
   // ================= FETCH =================
   const fetchBlogs = async () => {
@@ -57,6 +69,7 @@ const BlogList = () => {
   };
 
   useEffect(() => {
+    fetchCategories();
     fetchBlogs();
   }, [categoryFilter]);
 
@@ -170,9 +183,9 @@ const BlogList = () => {
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
                 <option value="">Tất cả danh mục</option>
-                {categories.map((cat, i) => (
-                  <option key={i} value={cat}>
-                    {cat}
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.nameVi}>
+                    {cat.nameVi}
                   </option>
                 ))}
               </select>
@@ -202,7 +215,7 @@ const BlogList = () => {
                 onClick={fetchBlogs}
                 className="btn btn-outline-secondary btn-sm btn-block"
               >
-                <FaSyncAlt className="mr-1" /> Làm mới
+                <FaRedo className="mr-1" /> Làm mới
               </button>
             </div>
           </div>

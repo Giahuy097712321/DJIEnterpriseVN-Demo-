@@ -18,13 +18,21 @@ import ListCategoriesLevel2 from "./pages/Categories/2ndCategories/2ndCategories
 import ListCategoriesLevel3 from "./pages/Categories/3rdCategories/3rdCategories";
 import ListCategoriesLevel4 from "./pages/Categories/4thCategories/4thCategories";
 
-// Insights (News, News Categories, Blog)
+// Insights (News, News Categories, Blog, Blog Categories)
 import NewsList from "./pages/Insights/News/listNews";
 import AddEditNews from "./pages/Insights/News/addEditNews";
 import NewsCategoriesList from "./pages/Insights/NewsCategories/listNewsCategories";
 import AddEditNewsCategory from "./pages/Insights/NewsCategories/addEditNewsCategory";
 import BlogList from "./pages/Insights/Blog/listBlog";
 import AddEditBlog from "./pages/Insights/Blog/addEditBlog";
+import BlogCategoriesList from "./pages/Insights/BlogCategories/listBlogCategories";
+import AddEditBlogCategory from "./pages/Insights/BlogCategories/addEditBlogCategory";
+
+// User Store & Learning Center Categories
+import UserStoreCategoriesList from "./pages/UserStoreCategories/listUserStoreCategories";
+import AddEditUserStoreCategory from "./pages/UserStoreCategories/addEditUserStoreCategory";
+import LearningCenterCategoriesList from "./pages/LearningCenterCategories/listLearningCenterCategories";
+import AddEditLearningCenterCategory from "./pages/LearningCenterCategories/addEditLearningCenterCategory";
 
 // Industries
 import AddIndustries from "./pages/Industries/addIndustries";
@@ -101,6 +109,35 @@ function Layout() {
             <Route
               path="/blogs/edit/:id"
               element={<AddEditBlog isEdit={true} />}
+            />
+            <Route path="/blog-categories" element={<BlogCategoriesList />} />
+            <Route
+              path="/blog-categories/add"
+              element={<AddEditBlogCategory />}
+            />
+            <Route
+              path="/blog-categories/edit/:id"
+              element={<AddEditBlogCategory isEdit={true} />}
+            />
+
+            {/* User Store & Learning Center Categories */}
+            <Route path="/user-store-categories" element={<UserStoreCategoriesList />} />
+            <Route
+              path="/user-store-categories/add"
+              element={<AddEditUserStoreCategory />}
+            />
+            <Route
+              path="/user-store-categories/edit/:id"
+              element={<AddEditUserStoreCategory />}
+            />
+            <Route path="/learning-center-categories" element={<LearningCenterCategoriesList />} />
+            <Route
+              path="/learning-center-categories/add"
+              element={<AddEditLearningCenterCategory />}
+            />
+            <Route
+              path="/learning-center-categories/edit/:id"
+              element={<AddEditLearningCenterCategory />}
             />
 
             {/* Industries */}
