@@ -9,12 +9,12 @@ import {
   FaSearch,
   FaTags,
 } from "react-icons/fa";
-import "../Insights/News/news-admin.css";
+import "../News/news-admin.css";
 import ConfirmDeleteDialog from "@/components/ConfirmDeleteDialog";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const UserStoreCategoriesList = () => {
+const LearningCenterCategoriesList = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState(null);
@@ -23,7 +23,7 @@ const UserStoreCategoriesList = () => {
   // ================= FETCH =================
   const fetchCategories = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/user-store-categories/admin/list`);
+      const res = await fetch(`${API_URL}/api/learning-center-categories/admin/list`);
       const data = await res.json();
 
       if (!data.success) {
@@ -32,7 +32,7 @@ const UserStoreCategoriesList = () => {
 
       setCategories(data.data || []);
     } catch (err) {
-      toast.error("Failed to load user store categories");
+      toast.error("Failed to load learning center categories");
       console.error(err);
     } finally {
       setLoading(false);
@@ -46,7 +46,7 @@ const UserStoreCategoriesList = () => {
   // ================= DELETE =================
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/user-store-categories/admin/${id}`, {
+      const res = await fetch(`${API_URL}/api/learning-center-categories/admin/${id}`, {
         method: "DELETE",
       });
 
@@ -90,9 +90,9 @@ const UserStoreCategoriesList = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          <FaTags className="mr-2" /> Quản Lý Danh Mục User Stories
+          <FaTags className="mr-2" /> Quản Lý Danh Mục Learning Center
         </h2>
-        <Link to="/user-store-categories/add" className="btn btn-primary">
+        <Link to="/learning-center-categories/add" className="btn btn-primary">
           <FaPlus className="mr-1" /> Thêm Danh Mục
         </Link>
       </div>
@@ -159,7 +159,7 @@ const UserStoreCategoriesList = () => {
                     </td>
                     <td className="text-center" style={{ whiteSpace: "nowrap" }}>
                       <Link
-                        to={`/user-store-categories/edit/${cat.id}`}
+                        to={`/learning-center-categories/edit/${cat.id}`}
                         className="btn btn-sm btn-outline-primary mr-1"
                         title="Sửa"
                       >
@@ -193,4 +193,4 @@ const UserStoreCategoriesList = () => {
   );
 };
 
-export default UserStoreCategoriesList;
+export default LearningCenterCategoriesList;

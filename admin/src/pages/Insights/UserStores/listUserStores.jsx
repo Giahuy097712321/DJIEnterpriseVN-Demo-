@@ -15,13 +15,13 @@ import {
   FaChevronRight,
   FaBlog,
 } from "react-icons/fa";
-import "../Insights/News/news-admin.css";
+import "../News/news-admin.css";
 import ConfirmDeleteDialog from "@/components/ConfirmDeleteDialog";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const LearningCentersList = () => {
-  const [learningCenters, setLearningCenters] = useState([]);
+const UserStoresList = () => {
+  const [userStores, setUserStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,22 +34,22 @@ const LearningCentersList = () => {
   const categories = ["Blog", "User Stories", "Learning Center"];
 
   // ================= FETCH =================
-  const fetchLearningCenters = async () => {
+  const fetchUserStores = async () => {
     try {
-      let url = `${API_URL}/api/learning-centers/admin/list?limit=1000`;
+      let url = `${API_URL}/api/user-stores/admin/list?limit=1000`;
       if (categoryFilter) url += `&category=${categoryFilter}`;
 
       const res = await fetch(url);
       const data = await res.json();
 
       if (!data.success) {
-        throw new Error(data.message || "Failed to fetch learningCenters");
+        throw new Error(data.message || "Failed to fetch userStores");
       }
 
-      setLearningCenters(data.data || []);
+      setUserStores(data.data || []);
       setCurrentPage(1);
     } catch (err) {
-      toast.error("Failed to load learningCenters");
+      toast.error("Failed to load userStores");
       console.error(err);
     } finally {
       setLoading(false);
@@ -57,13 +57,13 @@ const LearningCentersList = () => {
   };
 
   useEffect(() => {
-    fetchLearningCenters();
+    fetchUserStores();
   }, [categoryFilter]);
 
   // ================= DELETE =================
   const handleDelete = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/api/learning-centers/admin/${id}`, {
+      const res = await fetch(`${API_URL}/api/user-stores/admin/${id}`, {
         method: "DELETE",
       });
 
@@ -73,10 +73,10 @@ const LearningCentersList = () => {
         throw new Error(data.message || "Delete failed");
       }
 
-      setLearningCenters((prev) => prev.filter((b) => b.id !== id));
-      toast.success("Learning Center deleted successfully");
+      setUserStores((prev) => prev.filter((b) => b.id !== id));
+      toast.success("User Store deleted successfully");
     } catch (err) {
-      toast.error("Failed to delete learningCenter");
+      toast.error("Failed to delete userStore");
       console.error(err);
     } finally {
       setDeleteId(null);
@@ -84,10 +84,10 @@ const LearningCentersList = () => {
   };
 
   // ================= FILTER & PAGINATION =================
-  let filteredLearningCenters = learningCenters;
+  let filteredUserStores = userStores;
 
   if (searchTerm) {
-    filteredLearningCenters = filteredLearningCenters.filter(
+    filteredUserStores = filteredUserStores.filter(
       (b) =>
         (b.titleEn || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
         (b.titleVi || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -97,15 +97,15 @@ const LearningCentersList = () => {
   }
 
   if (statusFilter === "active") {
-    filteredLearningCenters = filteredLearningCenters.filter((b) => b.isActive);
+    filteredUserStores = filteredUserStores.filter((b) => b.isActive);
   } else if (statusFilter === "inactive") {
-    filteredLearningCenters = filteredLearningCenters.filter((b) => !b.isActive);
+    filteredUserStores = filteredUserStores.filter((b) => !b.isActive);
   } else if (statusFilter === "featured") {
-    filteredLearningCenters = filteredLearningCenters.filter((b) => b.isFeatured);
+    filteredUserStores = filteredUserStores.filter((b) => b.isFeatured);
   }
 
-  const totalPages = Math.ceil(filteredLearningCenters.length / itemsPerPage);
-  const paginatedLearningCenters = filteredLearningCenters.slice(
+  const totalPages = Math.ceil(filteredUserStores.length / itemsPerPage);
+  const paginatedUserStores = filteredUserStores.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -133,10 +133,10 @@ const LearningCentersList = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          <FaBlog className="mr-2" /> Quản Lý Learning Centers
+          <FaBlog className="mr-2" /> Quản Lý User Stories
         </h2>
-        <Link to="/learning-centers/add" className="btn btn-primary">
-          <FaPlus className="mr-1" /> Thêm Learning Center
+        <Link to="/user-stores/add" className="btn btn-primary">
+          <FaPlus className="mr-1" /> Thêm User Store
         </Link>
       </div>
 
@@ -199,7 +199,7 @@ const LearningCentersList = () => {
 
             <div className="col-md-2 mb-2">
               <button
-                onClick={fetchLearningCenters}
+                onClick={fetchUserStores}
                 className="btn btn-outline-secondary btn-sm btn-block"
               >
                 <FaRedo className="mr-1" /> Làm mới
@@ -209,7 +209,7 @@ const LearningCentersList = () => {
         </div>
       </div>
 
-      {/* LEARNING CENTERS TABLE */}
+      {/* USER STORES TABLE */}
       <div className="card">
         <div className="table-responsive">
           <table className="table table-hover mb-0">
@@ -228,14 +228,14 @@ const LearningCentersList = () => {
               </tr>
             </thead>
             <tbody>
-              {paginatedLearningCenters.length === 0 ? (
+              {paginatedUserStores.length === 0 ? (
                 <tr>
                   <td colSpan="10" className="text-center text-muted py-4">
-                    Không tìm thấy learning center nào
+                    Không tìm thấy user store nào
                   </td>
                 </tr>
               ) : (
-                paginatedLearningCenters.map((item) => (
+                paginatedUserStores.map((item) => (
                   <tr key={item.id}>
                     <td className="font-weight-bold text-primary">
                       {item.id}
@@ -297,7 +297,7 @@ const LearningCentersList = () => {
                     </td>
                     <td className="text-center" style={{ whiteSpace: "nowrap" }}>
                       <Link
-                        to={`/learning-centers/edit/${item.id}`}
+                        to={`/user-stores/edit/${item.id}`}
                         className="btn btn-sm btn-outline-primary mr-1"
                         title="Sửa"
                       >
@@ -367,7 +367,7 @@ const LearningCentersList = () => {
       {/* DELETE CONFIRMATION */}
       {deleteId && (
         <ConfirmDeleteDialog
-          message="Bạn có chắc muốn xóa learning center này? Hành động này không thể hoàn tác."
+          message="Bạn có chắc muốn xóa user store này? Hành động này không thể hoàn tác."
           onConfirm={() => handleDelete(deleteId)}
           onCancel={() => setDeleteId(null)}
         />
@@ -376,4 +376,4 @@ const LearningCentersList = () => {
   );
 };
 
-export default LearningCentersList;
+export default UserStoresList;

@@ -17,7 +17,7 @@ import {
   FaSpinner,
   FaUser,
 } from "react-icons/fa";
-import "../Insights/News/news-admin.css";
+import "../News/news-admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -44,7 +44,7 @@ const quillFormats = [
   "image",
 ];
 
-const AddEditLearningCenter = ({ isEdit = false }) => {
+const AddEditUserStore = ({ isEdit = false }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(isEdit);
@@ -72,7 +72,7 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/learning-center-categories`);
+        const res = await fetch(`${API_URL}/api/user-store-categories`);
         const data = await res.json();
         if (data.success) {
           setCategories(data.data || []);
@@ -86,47 +86,47 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
     fetchCategories();
   }, []);
 
-  // Fetch learningCenter if editing
+  // Fetch userStore if editing
   useEffect(() => {
     if (isEdit && id) {
-      const fetchLearningCenter = async () => {
+      const fetchUserStore = async () => {
         try {
-          const res = await fetch(`${API_URL}/api/learning-centers/admin/detail/${id}`);
+          const res = await fetch(`${API_URL}/api/user-stores/admin/detail/${id}`);
           const data = await res.json();
 
           if (data.success && data.data) {
-            const learningCenter = data.data;
+            const userStore = data.data;
             setFormData({
-              titleEn: learningCenter.titleEn || "",
-              titleVi: learningCenter.titleVi || "",
-              descriptionEn: learningCenter.descriptionEn || "",
-              descriptionVi: learningCenter.descriptionVi || "",
-              contentEn: learningCenter.contentEn || "",
-              contentVi: learningCenter.contentVi || "",
-              image: learningCenter.image || "",
-              category: learningCenter.category || "",
-              authorEn: learningCenter.authorEn || "DJI Enterprise",
-              authorVi: learningCenter.authorVi || "DJI Enterprise",
-              publishDate: learningCenter.publishDate
-                ? learningCenter.publishDate.split("T")[0]
+              titleEn: userStore.titleEn || "",
+              titleVi: userStore.titleVi || "",
+              descriptionEn: userStore.descriptionEn || "",
+              descriptionVi: userStore.descriptionVi || "",
+              contentEn: userStore.contentEn || "",
+              contentVi: userStore.contentVi || "",
+              image: userStore.image || "",
+              category: userStore.category || "",
+              authorEn: userStore.authorEn || "DJI Enterprise",
+              authorVi: userStore.authorVi || "DJI Enterprise",
+              publishDate: userStore.publishDate
+                ? userStore.publishDate.split("T")[0]
                 : "",
-              isFeatured: learningCenter.isFeatured || false,
-              isActive: learningCenter.isActive !== undefined ? learningCenter.isActive : true,
+              isFeatured: userStore.isFeatured || false,
+              isActive: userStore.isActive !== undefined ? userStore.isActive : true,
             });
           } else {
-            toast.error("Learning Center not found");
-            navigate("/learning-centers");
+            toast.error("User Store not found");
+            navigate("/user-stores");
           }
         } catch (err) {
-          toast.error("Failed to load learningCenter");
+          toast.error("Failed to load userStore");
           console.error(err);
-          navigate("/learning-centers");
+          navigate("/user-stores");
         } finally {
           setLoading(false);
         }
       };
 
-      fetchLearningCenter();
+      fetchUserStore();
     } else {
       setLoading(false);
     }
@@ -159,8 +159,8 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
 
     try {
       const url = isEdit
-        ? `${API_URL}/api/learning-centers/admin/${id}`
-        : `${API_URL}/api/learning-centers/admin`;
+        ? `${API_URL}/api/user-stores/admin/${id}`
+        : `${API_URL}/api/user-stores/admin`;
       const method = isEdit ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -176,11 +176,11 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
       }
 
       toast.success(
-        isEdit ? "Cập nhật learning center thành công" : "Tạo learning center thành công"
+        isEdit ? "Cập nhật user store thành công" : "Tạo user store thành công"
       );
-      navigate("/learning-centers");
+      navigate("/user-stores");
     } catch (err) {
-      toast.error(err.message || "Lỗi khi lưu learning center");
+      toast.error(err.message || "Lỗi khi lưu user store");
       console.error(err);
     } finally {
       setSubmitting(false);
@@ -203,9 +203,9 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
           <FaBlog className="mr-2" />
-          {isEdit ? "Chỉnh Sửa Learning Center" : "Thêm Learning Center Mới"}
+          {isEdit ? "Chỉnh Sửa User Store" : "Thêm User Store Mới"}
         </h2>
-        <Link to="/learning-centers" className="btn btn-outline-secondary">
+        <Link to="/user-stores" className="btn btn-outline-secondary">
           <FaArrowLeft className="mr-1" /> Quay lại
         </Link>
       </div>
@@ -461,7 +461,7 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
                   onChange={handleChange}
                 />
                 <label className="custom-control-label" htmlFor="isFeatured">
-                  Learning Center nổi bật
+                  User Store nổi bật
                 </label>
               </div>
             </div>
@@ -470,7 +470,7 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
 
         {/* ============ ACTIONS ============ */}
         <div className="d-flex justify-content-end" style={{ gap: 10 }}>
-          <Link to="/learning-centers" className="btn btn-outline-secondary">
+          <Link to="/user-stores" className="btn btn-outline-secondary">
             <FaTimes className="mr-1" /> Hủy
           </Link>
           <button
@@ -494,4 +494,4 @@ const AddEditLearningCenter = ({ isEdit = false }) => {
   );
 };
 
-export default AddEditLearningCenter;
+export default AddEditUserStore;
