@@ -13,11 +13,19 @@ const SpecItem = sequelize.define(
       type: DataTypes.INTEGER, 
       allowNull: false 
     },
-    spec_title: { 
+    spec_title_vi: { 
       type: DataTypes.STRING(255), 
       allowNull: false 
     },
-    spec_value: { 
+    spec_title_en: { 
+      type: DataTypes.STRING(255), 
+      allowNull: true 
+    },
+    spec_value_vi: { 
+      type: DataTypes.TEXT, 
+      allowNull: true 
+    },
+    spec_value_en: { 
       type: DataTypes.TEXT, 
       allowNull: true 
     },

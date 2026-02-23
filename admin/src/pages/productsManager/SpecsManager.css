@@ -1,0 +1,626 @@
+/* =====================================================
+   SPECS MANAGER - QUẢN LÝ THÔNG SỐ KỸ THUẬT
+   Sử dụng cùng hệ thống biến màu từ ListProducts.css
+   ===================================================== */
+
+/* ─── LAYOUT CHÍNH ────────────────────────────────────── */
+.spec-container {
+  display: flex;
+  gap: 24px;
+  margin-left: 260px;
+  padding: 24px;
+  background-color: var(--bg-main);
+  min-height: 100vh;
+  box-sizing: border-box;
+  transition: background-color 0.3s ease;
+}
+
+/* ─── CỘT TRÁI: FORM PANEL (Sticky) ─────────────────── */
+.spec-panel-form {
+  flex: 0 0 340px;
+  position: sticky;
+  top: 80px;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.spec-form-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+}
+
+.spec-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-header);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.spec-back-btn:hover {
+  background: var(--primary-blue);
+  color: #fff;
+  border-color: var(--primary-blue);
+}
+
+.spec-form-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.spec-form-subtitle {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-weight: 500;
+}
+
+/* ─── STATS BAR ──────────────────────────────────────── */
+.spec-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.spec-stat-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.spec-stat-item svg {
+  color: var(--primary-blue);
+  font-size: 14px;
+}
+
+/* ─── NÚT THÊM NHÓM ─────────────────────────────────── */
+.spec-btn-add-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px dashed var(--border-color);
+  background: var(--bg-card);
+  color: var(--primary-blue);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spec-btn-add-group:hover {
+  border-color: var(--primary-blue);
+  background: rgba(0, 80, 184, 0.04);
+}
+
+/* ─── FORM CARD (Thêm/Sửa) ──────────────────────────── */
+.spec-form-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.spec-form-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary-blue);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.spec-btn-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.spec-btn-close:hover {
+  background: var(--primary-red);
+  color: #fff;
+}
+
+/* ─── BILINGUAL GROUP ────────────────────────────────── */
+.spec-bilingual-group {
+  padding: 14px 18px 6px;
+}
+
+.spec-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-sub);
+  margin: 0 0 8px;
+  letter-spacing: 0.5px;
+}
+
+.spec-input-row {
+  padding: 0 18px 12px;
+}
+
+.spec-bilingual-group .spec-input-row {
+  padding: 0 0 12px;
+}
+
+.spec-input-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 5px;
+}
+
+.spec-input-row .required {
+  color: var(--primary-red);
+  font-weight: 700;
+}
+
+.lang-icon {
+  font-size: 11px;
+}
+
+.lang-icon.vi {
+  color: #e53935;
+}
+
+.lang-icon.en {
+  color: #1565c0;
+}
+
+.spec-input-row input,
+.spec-input-row textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-main);
+  background: var(--bg-main);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.spec-input-row input:focus,
+.spec-input-row textarea:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(0, 80, 184, 0.1);
+}
+
+.spec-input-row input::placeholder,
+.spec-input-row textarea::placeholder {
+  color: var(--text-sub);
+  opacity: 0.5;
+}
+
+/* ─── NÚT BẤM ───────────────────────────────────────── */
+.spec-btn-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 36px);
+  margin: 4px 18px 18px;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.spec-btn-save:hover {
+  background: #003d8f;
+  box-shadow: 0 4px 12px rgba(0, 80, 184, 0.3);
+}
+
+/* ─── CỘT PHẢI: DANH SÁCH ───────────────────────────── */
+.spec-panel-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ─── LOADING & EMPTY ────────────────────────────────── */
+.spec-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+  color: var(--text-sub);
+}
+
+.spec-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-blue);
+  border-radius: 50%;
+  animation: spec-spin 0.8s linear infinite;
+}
+
+@keyframes spec-spin {
+  to { transform: rotate(360deg); }
+}
+
+.spec-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: var(--text-sub);
+  text-align: center;
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.spec-empty svg {
+  color: var(--border-color);
+  margin-bottom: 12px;
+}
+
+.spec-empty h3 {
+  margin: 0 0 6px;
+  color: var(--text-main);
+  font-size: 16px;
+}
+
+.spec-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ─── GROUP CARD ─────────────────────────────────────── */
+.spec-group-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.spec-group-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Group Header */
+.spec-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.spec-group-header:hover {
+  background: var(--bg-header);
+}
+
+.spec-group-header.expanded {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.spec-group-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.spec-group-left > svg:first-child {
+  font-size: 11px;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+
+.spec-group-icon {
+  color: var(--primary-blue);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.spec-group-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.spec-group-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spec-group-name-en {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spec-group-count {
+  background: var(--bg-header);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+}
+
+/* Group Actions */
+.spec-group-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.spec-group-header:hover .spec-group-actions {
+  opacity: 1;
+}
+
+.spec-btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-main);
+  color: var(--text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 12px;
+}
+
+.spec-btn-icon:hover {
+  background: var(--primary-blue);
+  color: #fff;
+  border-color: var(--primary-blue);
+}
+
+.spec-btn-icon.danger:hover {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+}
+
+/* ─── GROUP BODY ─────────────────────────────────────── */
+.spec-group-body {
+  padding: 0;
+}
+
+.spec-items-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.spec-link-btn {
+  border: none;
+  background: none;
+  color: var(--primary-blue);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 13px;
+  padding: 0;
+}
+
+.spec-link-btn:hover {
+  color: #003d8f;
+}
+
+/* ─── TABLE ──────────────────────────────────────────── */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.spec-table thead th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-sub);
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-color);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.spec-table thead th svg {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.spec-table tbody tr {
+  transition: background 0.1s;
+}
+
+.spec-table tbody tr:hover {
+  background: var(--bg-header);
+}
+
+.spec-table tbody tr.spec-row-editing {
+  background: rgba(0, 80, 184, 0.05);
+}
+
+.spec-table tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.spec-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-td-order {
+  color: var(--text-sub);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.grip-icon {
+  color: var(--border-color);
+  margin-right: 5px;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+.spec-td-title {
+  font-weight: 600;
+  max-width: 200px;
+  word-break: break-word;
+}
+
+.spec-td-title.en {
+  font-weight: 500;
+  color: var(--text-sub);
+  font-style: italic;
+}
+
+.spec-td-value {
+  max-width: 220px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.spec-td-value.en {
+  color: var(--text-sub);
+  font-style: italic;
+}
+
+.spec-empty-text {
+  color: var(--border-color);
+}
+
+/* Item Actions */
+.spec-td-actions {
+  white-space: nowrap;
+}
+
+.spec-btn-icon-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.spec-btn-icon-sm:hover {
+  background: var(--primary-blue);
+  color: #fff;
+  border-color: var(--primary-blue);
+}
+
+.spec-btn-icon-sm.danger:hover {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .spec-container {
+    flex-direction: column;
+    margin-left: 0;
+  }
+
+  .spec-panel-form {
+    flex: none;
+    position: static;
+    width: 100%;
+  }
+
+  .spec-table {
+    font-size: 12px;
+  }
+
+  .spec-table thead th,
+  .spec-table tbody td {
+    padding: 8px 10px;
+  }
+}

@@ -1,0 +1,634 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import {
+  FaArrowLeft,
+  FaSave,
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaTimes,
+  FaChevronDown,
+  FaChevronRight,
+  FaLayerGroup,
+  FaListUl,
+  FaGripVertical,
+  FaFlag,
+  FaGlobe,
+} from "react-icons/fa";
+import "./SpecsManager.css";
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+// ─── COMPONENT CHÍNH ────────────────────────────────────────
+export default function SpecsManager() {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+
+  // Data
+  const [groups, setGroups] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // UI State
+  const [expandedGroups, setExpandedGroups] = useState({});
+  const [editingGroupId, setEditingGroupId] = useState(null);
+  const [editingItemId, setEditingItemId] = useState(null);
+  const [addingItemToGroup, setAddingItemToGroup] = useState(null);
+  const [showAddGroup, setShowAddGroup] = useState(false);
+
+  // Form State - Group
+  const [groupForm, setGroupForm] = useState({
+    group_title_vi: "",
+    group_title_en: "",
+    sort_order: 0,
+  });
+
+  // Form State - Item
+  const [itemForm, setItemForm] = useState({
+    spec_title_vi: "",
+    spec_title_en: "",
+    spec_value_vi: "",
+    spec_value_en: "",
+    sort_order: 0,
+  });
+
+  // ─── FETCH DATA ─────────────────────────────────────────────
+  const fetchSpecs = useCallback(async () => {
+    if (!productId) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/api/specs/products/${productId}`);
+      const data = await res.json();
+      setGroups(data);
+      // Auto-expand all groups on first load
+      const expanded = {};
+      data.forEach((g) => (expanded[g.group_id] = true));
+      setExpandedGroups(expanded);
+    } catch (err) {
+      console.error("Lỗi tải specs:", err);
+      toast.error("Không thể tải thông số kỹ thuật");
+    } finally {
+      setLoading(false);
+    }
+  }, [productId]);
+
+  useEffect(() => {
+    fetchSpecs();
+  }, [fetchSpecs]);
+
+  // ─── GROUP ACTIONS ──────────────────────────────────────────
+  const toggleGroup = (groupId) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const resetGroupForm = () => {
+    setGroupForm({ group_title_vi: "", group_title_en: "", sort_order: 0 });
+    setEditingGroupId(null);
+    setShowAddGroup(false);
+  };
+
+  const handleEditGroup = (group) => {
+    setEditingGroupId(group.group_id);
+    setGroupForm({
+      group_title_vi: group.group_title_vi || "",
+      group_title_en: group.group_title_en || "",
+      sort_order: group.sort_order || 0,
+    });
+    setShowAddGroup(true);
+    setAddingItemToGroup(null);
+    setEditingItemId(null);
+    // Scroll to form
+    document
+      .querySelector(".spec-panel-form")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSaveGroup = async (e) => {
+    e.preventDefault();
+    if (!groupForm.group_title_vi.trim()) {
+      toast.warning("Tên nhóm (Tiếng Việt) là bắt buộc!");
+      return;
+    }
+
+    try {
+      const payload = {
+        product_id: parseInt(productId),
+        group_title_vi: groupForm.group_title_vi.trim(),
+        group_title_en: groupForm.group_title_en.trim() || null,
+        sort_order: parseInt(groupForm.sort_order) || 0,
+      };
+
+      let res;
+      if (editingGroupId) {
+        res = await fetch(`${API_URL}/api/specs/groups/${editingGroupId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } else {
+        res = await fetch(`${API_URL}/api/specs/groups`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
+
+      if (!res.ok) throw new Error("Lưu thất bại");
+
+      toast.success(editingGroupId ? "Cập nhật nhóm thành công!" : "Thêm nhóm thành công!");
+      resetGroupForm();
+      fetchSpecs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi lưu nhóm thông số");
+    }
+  };
+
+  const handleDeleteGroup = async (groupId) => {
+    if (!window.confirm("Xóa nhóm này sẽ xóa toàn bộ thông số bên trong. Bạn có chắc chắn?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/specs/groups/${groupId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Xóa thất bại");
+      toast.success("Đã xóa nhóm thông số!");
+      fetchSpecs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi xóa nhóm");
+    }
+  };
+
+  // ─── ITEM ACTIONS ──────────────────────────────────────────
+  const resetItemForm = () => {
+    setItemForm({
+      spec_title_vi: "",
+      spec_title_en: "",
+      spec_value_vi: "",
+      spec_value_en: "",
+      sort_order: 0,
+    });
+    setEditingItemId(null);
+    setAddingItemToGroup(null);
+  };
+
+  const handleAddItemClick = (groupId) => {
+    resetItemForm();
+    setAddingItemToGroup(groupId);
+    setEditingItemId(null);
+    setShowAddGroup(false);
+    setEditingGroupId(null);
+    // Ensure the group is expanded
+    setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
+  };
+
+  const handleEditItem = (item) => {
+    setEditingItemId(item.spec_id);
+    setAddingItemToGroup(item.group_id);
+    setItemForm({
+      spec_title_vi: item.spec_title_vi || "",
+      spec_title_en: item.spec_title_en || "",
+      spec_value_vi: item.spec_value_vi || "",
+      spec_value_en: item.spec_value_en || "",
+      sort_order: item.sort_order || 0,
+    });
+    setShowAddGroup(false);
+    setEditingGroupId(null);
+  };
+
+  const handleSaveItem = async (groupId) => {
+    if (!itemForm.spec_title_vi.trim()) {
+      toast.warning("Tiêu đề thông số (Tiếng Việt) là bắt buộc!");
+      return;
+    }
+
+    try {
+      const payload = {
+        group_id: groupId,
+        spec_title_vi: itemForm.spec_title_vi.trim(),
+        spec_title_en: itemForm.spec_title_en.trim() || null,
+        spec_value_vi: itemForm.spec_value_vi.trim() || null,
+        spec_value_en: itemForm.spec_value_en.trim() || null,
+        sort_order: parseInt(itemForm.sort_order) || 0,
+      };
+
+      let res;
+      if (editingItemId) {
+        res = await fetch(`${API_URL}/api/specs/items/${editingItemId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } else {
+        res = await fetch(`${API_URL}/api/specs/items`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
+
+      if (!res.ok) throw new Error("Lưu thất bại");
+
+      toast.success(editingItemId ? "Cập nhật thông số thành công!" : "Thêm thông số thành công!");
+      resetItemForm();
+      fetchSpecs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi lưu thông số");
+    }
+  };
+
+  const handleDeleteItem = async (specId) => {
+    if (!window.confirm("Xóa thông số này?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/specs/items/${specId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Xóa thất bại");
+      toast.success("Đã xóa thông số!");
+      fetchSpecs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi xóa thông số");
+    }
+  };
+
+  // ─── HELPERS ───────────────────────────────────────────────
+  const totalSpecs = groups.reduce((sum, g) => sum + (g.items?.length || 0), 0);
+
+  // ─── RENDER ────────────────────────────────────────────────
+  return (
+    <div className="spec-container">
+      {/* ═══ CỘT TRÁI: FORM PANEL ═══ */}
+      <div className="spec-panel-form">
+        {/* Header */}
+        <div className="spec-form-header">
+          <button className="spec-back-btn" onClick={() => navigate(-1)}>
+            <FaArrowLeft />
+          </button>
+          <div>
+            <h3 className="spec-form-title">Thông Số Kỹ Thuật</h3>
+            <span className="spec-form-subtitle">Sản phẩm #{productId}</span>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="spec-stats">
+          <div className="spec-stat-item">
+            <FaLayerGroup />
+            <span>{groups.length} nhóm</span>
+          </div>
+          <div className="spec-stat-item">
+            <FaListUl />
+            <span>{totalSpecs} thông số</span>
+          </div>
+        </div>
+
+        {/* Add Group Button */}
+        {!showAddGroup && (
+          <button
+            className="spec-btn-add-group"
+            onClick={() => {
+              resetGroupForm();
+              setShowAddGroup(true);
+              setAddingItemToGroup(null);
+              setEditingItemId(null);
+            }}
+          >
+            <FaPlus /> Thêm Nhóm Thông Số
+          </button>
+        )}
+
+        {/* Group Form */}
+        {showAddGroup && (
+          <form className="spec-form-card" onSubmit={handleSaveGroup}>
+            <div className="spec-form-card-header">
+              <span>{editingGroupId ? "SỬA NHÓM" : "THÊM NHÓM MỚI"}</span>
+              <button
+                type="button"
+                className="spec-btn-close"
+                onClick={resetGroupForm}
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="spec-bilingual-group">
+              <div className="spec-input-row">
+                <label>
+                  <FaFlag className="lang-icon vi" /> Tên nhóm (VI)
+                  <span className="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={groupForm.group_title_vi}
+                  onChange={(e) =>
+                    setGroupForm({ ...groupForm, group_title_vi: e.target.value })
+                  }
+                  placeholder="VD: Máy bay"
+                />
+              </div>
+              <div className="spec-input-row">
+                <label>
+                  <FaGlobe className="lang-icon en" /> Tên nhóm (EN)
+                </label>
+                <input
+                  type="text"
+                  value={groupForm.group_title_en}
+                  onChange={(e) =>
+                    setGroupForm({ ...groupForm, group_title_en: e.target.value })
+                  }
+                  placeholder="VD: Aircraft"
+                />
+              </div>
+            </div>
+
+            <div className="spec-input-row">
+              <label>Thứ tự</label>
+              <input
+                type="number"
+                value={groupForm.sort_order}
+                onChange={(e) =>
+                  setGroupForm({ ...groupForm, sort_order: e.target.value })
+                }
+                min="0"
+                style={{ width: "100px" }}
+              />
+            </div>
+
+            <button type="submit" className="spec-btn-save">
+              <FaSave /> {editingGroupId ? "Cập Nhật Nhóm" : "Lưu Nhóm"}
+            </button>
+          </form>
+        )}
+
+        {/* Item Form */}
+        {addingItemToGroup && (
+          <div className="spec-form-card">
+            <div className="spec-form-card-header">
+              <span>{editingItemId ? "SỬA THÔNG SỐ" : "THÊM THÔNG SỐ"}</span>
+              <button
+                type="button"
+                className="spec-btn-close"
+                onClick={resetItemForm}
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="spec-bilingual-group">
+              <p className="spec-section-label">Tiêu đề thông số</p>
+              <div className="spec-input-row">
+                <label>
+                  <FaFlag className="lang-icon vi" /> Tiêu đề (VI)
+                  <span className="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={itemForm.spec_title_vi}
+                  onChange={(e) =>
+                    setItemForm({ ...itemForm, spec_title_vi: e.target.value })
+                  }
+                  placeholder="VD: Trọng lượng cất cánh"
+                />
+              </div>
+              <div className="spec-input-row">
+                <label>
+                  <FaGlobe className="lang-icon en" /> Tiêu đề (EN)
+                </label>
+                <input
+                  type="text"
+                  value={itemForm.spec_title_en}
+                  onChange={(e) =>
+                    setItemForm({ ...itemForm, spec_title_en: e.target.value })
+                  }
+                  placeholder="VD: Max Takeoff Weight"
+                />
+              </div>
+            </div>
+
+            <div className="spec-bilingual-group">
+              <p className="spec-section-label">Giá trị thông số</p>
+              <div className="spec-input-row">
+                <label>
+                  <FaFlag className="lang-icon vi" /> Giá trị (VI)
+                </label>
+                <textarea
+                  value={itemForm.spec_value_vi}
+                  onChange={(e) =>
+                    setItemForm({ ...itemForm, spec_value_vi: e.target.value })
+                  }
+                  placeholder="VD: Khoảng 249 g"
+                  rows={2}
+                />
+              </div>
+              <div className="spec-input-row">
+                <label>
+                  <FaGlobe className="lang-icon en" /> Giá trị (EN)
+                </label>
+                <textarea
+                  value={itemForm.spec_value_en}
+                  onChange={(e) =>
+                    setItemForm({ ...itemForm, spec_value_en: e.target.value })
+                  }
+                  placeholder="VD: Approx. 249 g"
+                  rows={2}
+                />
+              </div>
+            </div>
+
+            <div className="spec-input-row">
+              <label>Thứ tự</label>
+              <input
+                type="number"
+                value={itemForm.sort_order}
+                onChange={(e) =>
+                  setItemForm({ ...itemForm, sort_order: e.target.value })
+                }
+                min="0"
+                style={{ width: "100px" }}
+              />
+            </div>
+
+            <button
+              type="button"
+              className="spec-btn-save"
+              onClick={() => handleSaveItem(addingItemToGroup)}
+            >
+              <FaSave /> {editingItemId ? "Cập Nhật Thông Số" : "Lưu Thông Số"}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ═══ CỘT PHẢI: DANH SÁCH ═══ */}
+      <div className="spec-panel-list">
+        {loading && (
+          <div className="spec-loading">
+            <div className="spec-spinner" />
+            <span>Đang tải dữ liệu...</span>
+          </div>
+        )}
+
+        {!loading && groups.length === 0 && (
+          <div className="spec-empty">
+            <FaLayerGroup size={48} />
+            <h3>Chưa có nhóm thông số nào</h3>
+            <p>Bấm "Thêm Nhóm Thông Số" ở cột trái để bắt đầu.</p>
+          </div>
+        )}
+
+        {groups.map((group) => {
+          const isExpanded = expandedGroups[group.group_id];
+          const items = group.items || [];
+
+          return (
+            <div key={group.group_id} className="spec-group-card">
+              {/* Group Header */}
+              <div
+                className={`spec-group-header ${isExpanded ? "expanded" : ""}`}
+                onClick={() => toggleGroup(group.group_id)}
+              >
+                <div className="spec-group-left">
+                  {isExpanded ? <FaChevronDown /> : <FaChevronRight />}
+                  <FaLayerGroup className="spec-group-icon" />
+                  <div className="spec-group-titles">
+                    <span className="spec-group-name">
+                      {group.group_title_vi}
+                    </span>
+                    {group.group_title_en && (
+                      <span className="spec-group-name-en">
+                        {group.group_title_en}
+                      </span>
+                    )}
+                  </div>
+                  <span className="spec-group-count">{items.length}</span>
+                </div>
+
+                <div
+                  className="spec-group-actions"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    className="spec-btn-icon"
+                    onClick={() => handleAddItemClick(group.group_id)}
+                    title="Thêm thông số"
+                  >
+                    <FaPlus />
+                  </button>
+                  <button
+                    className="spec-btn-icon"
+                    onClick={() => handleEditGroup(group)}
+                    title="Sửa nhóm"
+                  >
+                    <FaEdit />
+                  </button>
+                  <button
+                    className="spec-btn-icon danger"
+                    onClick={() => handleDeleteGroup(group.group_id)}
+                    title="Xóa nhóm"
+                  >
+                    <FaTrash />
+                  </button>
+                </div>
+              </div>
+
+              {/* Group Body - Items */}
+              {isExpanded && (
+                <div className="spec-group-body">
+                  {items.length === 0 && (
+                    <div className="spec-items-empty">
+                      <span>Chưa có thông số. </span>
+                      <button
+                        className="spec-link-btn"
+                        onClick={() => handleAddItemClick(group.group_id)}
+                      >
+                        Thêm thông số đầu tiên
+                      </button>
+                    </div>
+                  )}
+
+                  {items.length > 0 && (
+                    <table className="spec-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: "40px" }}>#</th>
+                          <th>
+                            <FaFlag className="lang-icon vi" /> Tiêu đề (VI)
+                          </th>
+                          <th>
+                            <FaGlobe className="lang-icon en" /> Tiêu đề (EN)
+                          </th>
+                          <th>
+                            <FaFlag className="lang-icon vi" /> Giá trị (VI)
+                          </th>
+                          <th>
+                            <FaGlobe className="lang-icon en" /> Giá trị (EN)
+                          </th>
+                          <th style={{ width: "100px" }}>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {items.map((item, idx) => (
+                          <tr
+                            key={item.spec_id}
+                            className={
+                              editingItemId === item.spec_id
+                                ? "spec-row-editing"
+                                : ""
+                            }
+                          >
+                            <td className="spec-td-order">
+                              <FaGripVertical className="grip-icon" />
+                              {idx + 1}
+                            </td>
+                            <td className="spec-td-title">
+                              {item.spec_title_vi || "—"}
+                            </td>
+                            <td className="spec-td-title en">
+                              {item.spec_title_en || (
+                                <span className="spec-empty-text">—</span>
+                              )}
+                            </td>
+                            <td className="spec-td-value">
+                              {item.spec_value_vi || (
+                                <span className="spec-empty-text">—</span>
+                              )}
+                            </td>
+                            <td className="spec-td-value en">
+                              {item.spec_value_en || (
+                                <span className="spec-empty-text">—</span>
+                              )}
+                            </td>
+                            <td className="spec-td-actions">
+                              <button
+                                className="spec-btn-icon-sm"
+                                onClick={() => handleEditItem(item)}
+                                title="Sửa"
+                              >
+                                <FaEdit />
+                              </button>
+                              <button
+                                className="spec-btn-icon-sm danger"
+                                onClick={() => handleDeleteItem(item.spec_id)}
+                                title="Xóa"
+                              >
+                                <FaTrash />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

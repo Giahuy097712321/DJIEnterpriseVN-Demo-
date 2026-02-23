@@ -5,12 +5,13 @@ const SpecGroup = require('../models/SpecGroup');
 const SpecItem = require('../models/SpecItem');
 const { Op } = require('sequelize');
 
-// 1. API lấy các nhóm spec theo product_id
-// URL: /api/specs/groups?product_id=1
+// ============================================================
+// 1. LẤY CÁC NHÓM SPEC THEO product_id
+//    GET /api/specs/groups?product_id=1
+// ============================================================
 router.get('/groups', async (req, res) => {
     try {
         const { product_id } = req.query;
-        
         if (!product_id) {
             return res.status(400).json({ message: "product_id là bắt buộc" });
         }
@@ -18,7 +19,6 @@ router.get('/groups', async (req, res) => {
         const groups = await SpecGroup.findAll({
             where: { product_id },
             order: [['sort_order', 'ASC']],
-            attributes: ['group_id', 'product_id', 'group_title', 'sort_order']
         });
 
         res.json(groups);
@@ -28,12 +28,13 @@ router.get('/groups', async (req, res) => {
     }
 });
 
-// 2. API lấy các item spec theo group_id
-// URL: /api/specs/items?group_id=1
+// ============================================================
+// 2. LẤY CÁC ITEM SPEC THEO group_id
+//    GET /api/specs/items?group_id=1
+// ============================================================
 router.get('/items', async (req, res) => {
     try {
         const { group_id } = req.query;
-        
         if (!group_id) {
             return res.status(400).json({ message: "group_id là bắt buộc" });
         }
@@ -41,7 +42,6 @@ router.get('/items', async (req, res) => {
         const items = await SpecItem.findAll({
             where: { group_id },
             order: [['sort_order', 'ASC']],
-            attributes: ['spec_id', 'group_id', 'spec_title', 'spec_value', 'sort_order']
         });
 
         res.json(items);
@@ -51,8 +51,10 @@ router.get('/items', async (req, res) => {
     }
 });
 
-// 3. API lấy toàn bộ specs của một sản phẩm (groups + items)
-// URL: /api/specs/products/1
+// ============================================================
+// 3. LẤY TOÀN BỘ SPECS CỦA MỘT SẢN PHẨM (groups + items)
+//    GET /api/specs/products/:product_id
+// ============================================================
 router.get('/products/:product_id', async (req, res) => {
     try {
         const { product_id } = req.params;
@@ -62,19 +64,15 @@ router.get('/products/:product_id', async (req, res) => {
             order: [['sort_order', 'ASC']]
         });
 
-        // Lấy tất cả group_id từ groups vừa tìm
         const groupIds = groups.map(g => g.group_id);
 
-        const items = await SpecItem.findAll({
-            where: {
-                group_id: {
-                    [Op.in]: groupIds
-                }
-            },
-            order: [['sort_order', 'ASC']]
-        });
+        const items = groupIds.length > 0
+            ? await SpecItem.findAll({
+                where: { group_id: { [Op.in]: groupIds } },
+                order: [['sort_order', 'ASC']]
+            })
+            : [];
 
-        // Cấu trúc dữ liệu trả về
         const result = groups.map(group => ({
             ...group.toJSON(),
             items: items.filter(item => item.group_id === group.group_id)
@@ -87,16 +85,15 @@ router.get('/products/:product_id', async (req, res) => {
     }
 });
 
-// 4. API lấy một nhóm spec cụ thể với các item của nó
-// URL: /api/specs/groups/1/items
+// ============================================================
+// 4. LẤY MỘT NHÓM SPEC CỤ THỂ VỚI CÁC ITEM CỦA NÓ
+//    GET /api/specs/groups/:group_id/items
+// ============================================================
 router.get('/groups/:group_id/items', async (req, res) => {
     try {
         const { group_id } = req.params;
 
-        const group = await SpecGroup.findOne({
-            where: { group_id }
-        });
-
+        const group = await SpecGroup.findOne({ where: { group_id } });
         if (!group) {
             return res.status(404).json({ message: "Không tìm thấy nhóm spec" });
         }
@@ -106,29 +103,29 @@ router.get('/groups/:group_id/items', async (req, res) => {
             order: [['sort_order', 'ASC']]
         });
 
-        res.json({
-            group,
-            items
-        });
+        res.json({ group, items });
     } catch (error) {
         console.error("Lỗi lấy group spec:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });
 
-// 5. API thêm nhóm spec mới (Admin)
-// URL: POST /api/specs/groups
+// ============================================================
+// 5. THÊM NHÓM SPEC MỚI
+//    POST /api/specs/groups
+// ============================================================
 router.post('/groups', async (req, res) => {
     try {
-        const { product_id, group_title, sort_order } = req.body;
+        const { product_id, group_title_vi, group_title_en, sort_order } = req.body;
 
-        if (!product_id || !group_title) {
-            return res.status(400).json({ message: "product_id và group_title là bắt buộc" });
+        if (!product_id || !group_title_vi) {
+            return res.status(400).json({ message: "product_id và group_title_vi là bắt buộc" });
         }
 
         const newGroup = await SpecGroup.create({
             product_id,
-            group_title,
+            group_title_vi,
+            group_title_en: group_title_en || null,
             sort_order: sort_order || 0
         });
 
@@ -139,20 +136,24 @@ router.post('/groups', async (req, res) => {
     }
 });
 
-// 6. API thêm item spec mới (Admin)
-// URL: POST /api/specs/items
+// ============================================================
+// 6. THÊM ITEM SPEC MỚI
+//    POST /api/specs/items
+// ============================================================
 router.post('/items', async (req, res) => {
     try {
-        const { group_id, spec_title, spec_value, sort_order } = req.body;
+        const { group_id, spec_title_vi, spec_title_en, spec_value_vi, spec_value_en, sort_order } = req.body;
 
-        if (!group_id || !spec_title) {
-            return res.status(400).json({ message: "group_id và spec_title là bắt buộc" });
+        if (!group_id || !spec_title_vi) {
+            return res.status(400).json({ message: "group_id và spec_title_vi là bắt buộc" });
         }
 
         const newItem = await SpecItem.create({
             group_id,
-            spec_title,
-            spec_value: spec_value || null,
+            spec_title_vi,
+            spec_title_en: spec_title_en || null,
+            spec_value_vi: spec_value_vi || null,
+            spec_value_en: spec_value_en || null,
             sort_order: sort_order || 0
         });
 
@@ -163,23 +164,23 @@ router.post('/items', async (req, res) => {
     }
 });
 
-// 7. API cập nhật nhóm spec (Admin)
-// URL: PUT /api/specs/groups/1
+// ============================================================
+// 7. CẬP NHẬT NHÓM SPEC
+//    PUT /api/specs/groups/:group_id
+// ============================================================
 router.put('/groups/:group_id', async (req, res) => {
     try {
         const { group_id } = req.params;
-        const { group_title, sort_order } = req.body;
+        const { group_title_vi, group_title_en, sort_order } = req.body;
 
-        const group = await SpecGroup.findOne({
-            where: { group_id }
-        });
-
+        const group = await SpecGroup.findOne({ where: { group_id } });
         if (!group) {
             return res.status(404).json({ message: "Không tìm thấy nhóm spec" });
         }
 
         await group.update({
-            group_title: group_title || group.group_title,
+            group_title_vi: group_title_vi !== undefined ? group_title_vi : group.group_title_vi,
+            group_title_en: group_title_en !== undefined ? group_title_en : group.group_title_en,
             sort_order: sort_order !== undefined ? sort_order : group.sort_order
         });
 
@@ -190,24 +191,25 @@ router.put('/groups/:group_id', async (req, res) => {
     }
 });
 
-// 8. API cập nhật item spec (Admin)
-// URL: PUT /api/specs/items/1
+// ============================================================
+// 8. CẬP NHẬT ITEM SPEC
+//    PUT /api/specs/items/:spec_id
+// ============================================================
 router.put('/items/:spec_id', async (req, res) => {
     try {
         const { spec_id } = req.params;
-        const { spec_title, spec_value, sort_order } = req.body;
+        const { spec_title_vi, spec_title_en, spec_value_vi, spec_value_en, sort_order } = req.body;
 
-        const item = await SpecItem.findOne({
-            where: { spec_id }
-        });
-
+        const item = await SpecItem.findOne({ where: { spec_id } });
         if (!item) {
             return res.status(404).json({ message: "Không tìm thấy item spec" });
         }
 
         await item.update({
-            spec_title: spec_title || item.spec_title,
-            spec_value: spec_value !== undefined ? spec_value : item.spec_value,
+            spec_title_vi: spec_title_vi !== undefined ? spec_title_vi : item.spec_title_vi,
+            spec_title_en: spec_title_en !== undefined ? spec_title_en : item.spec_title_en,
+            spec_value_vi: spec_value_vi !== undefined ? spec_value_vi : item.spec_value_vi,
+            spec_value_en: spec_value_en !== undefined ? spec_value_en : item.spec_value_en,
             sort_order: sort_order !== undefined ? sort_order : item.sort_order
         });
 
@@ -218,26 +220,20 @@ router.put('/items/:spec_id', async (req, res) => {
     }
 });
 
-// 9. API xóa nhóm spec (Admin)
-// URL: DELETE /api/specs/groups/1
+// ============================================================
+// 9. XÓA NHÓM SPEC (xóa kèm tất cả items)
+//    DELETE /api/specs/groups/:group_id
+// ============================================================
 router.delete('/groups/:group_id', async (req, res) => {
     try {
         const { group_id } = req.params;
 
-        const group = await SpecGroup.findOne({
-            where: { group_id }
-        });
-
+        const group = await SpecGroup.findOne({ where: { group_id } });
         if (!group) {
             return res.status(404).json({ message: "Không tìm thấy nhóm spec" });
         }
 
-        // Xóa tất cả items của nhóm này trước
-        await SpecItem.destroy({
-            where: { group_id }
-        });
-
-        // Xóa nhóm
+        await SpecItem.destroy({ where: { group_id } });
         await group.destroy();
 
         res.json({ message: "Xóa nhóm spec thành công" });
@@ -247,16 +243,15 @@ router.delete('/groups/:group_id', async (req, res) => {
     }
 });
 
-// 10. API xóa item spec (Admin)
-// URL: DELETE /api/specs/items/1
+// ============================================================
+// 10. XÓA ITEM SPEC
+//     DELETE /api/specs/items/:spec_id
+// ============================================================
 router.delete('/items/:spec_id', async (req, res) => {
     try {
         const { spec_id } = req.params;
 
-        const item = await SpecItem.findOne({
-            where: { spec_id }
-        });
-
+        const item = await SpecItem.findOne({ where: { spec_id } });
         if (!item) {
             return res.status(404).json({ message: "Không tìm thấy item spec" });
         }
@@ -265,6 +260,39 @@ router.delete('/items/:spec_id', async (req, res) => {
         res.json({ message: "Xóa item spec thành công" });
     } catch (error) {
         console.error("Lỗi xóa item spec:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 11. CẬP NHẬT THỨ TỰ HÀNG LOẠT (Bulk reorder)
+//     PUT /api/specs/reorder
+// ============================================================
+router.put('/reorder', async (req, res) => {
+    try {
+        const { groups, items } = req.body;
+
+        if (groups && Array.isArray(groups)) {
+            for (const g of groups) {
+                await SpecGroup.update(
+                    { sort_order: g.sort_order },
+                    { where: { group_id: g.group_id } }
+                );
+            }
+        }
+
+        if (items && Array.isArray(items)) {
+            for (const i of items) {
+                await SpecItem.update(
+                    { sort_order: i.sort_order },
+                    { where: { spec_id: i.spec_id } }
+                );
+            }
+        }
+
+        res.json({ message: "Cập nhật thứ tự thành công" });
+    } catch (error) {
+        console.error("Lỗi cập nhật thứ tự:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });
