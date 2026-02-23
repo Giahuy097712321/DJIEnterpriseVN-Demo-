@@ -18,6 +18,7 @@ import {
   FaChevronRight,
   FaChevronDown,
   FaThLarge,
+  FaPlayCircle, // ICON MỚI CHO MAIN HERO
 } from "react-icons/fa";
 
 // Import các Block con
@@ -25,6 +26,7 @@ import ZigZagBlock from "../../components/blocks/ZigZag/ZigZagBlock";
 import TabFeatureBlock from "../../components/blocks/TabFeature/TabFeatureBlock";
 import FeatureBlock from "../../components/blocks/FeatureBlock/FeatureBlock";
 import AccessoryBlock from "../../components/blocks/AccessoryBlock/AccessoryBlock";
+import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock"; // IMPORT BLOCK MỚI
 
 import "./ProductBuilder.css";
 import "../../components/blocks/TabFeature/TabFeatureBlock.css";
@@ -33,21 +35,27 @@ import "../../components/blocks/ZigZag/ZigZagBlock.css";
 
 const API_URL = "http://localhost:5000";
 
-// --- HÀM HELPER ĐỂ ĐỒNG BỘ ICON CHO CẢ NÚT BẤM VÀ DANH SÁCH ---
+// --- HÀM HELPER ĐỂ ĐỒNG BỘ ICON ---
 const getBlockIcon = (type, isExpanded = false) => {
   switch (type) {
     case "group":
-      return isExpanded ? <FaFolderOpen color="#f39c12" size={15} /> : <FaFolder color="#f39c12" size={15} />;
+      return isExpanded ? (
+        <FaFolderOpen color="#f39c12" size={15} />
+      ) : (
+        <FaFolder color="#f39c12" size={15} />
+      );
     case "zigzag":
-      return <FaList color="#3498db" size={13} />; // Xanh dương
+      return <FaList color="#3498db" size={13} />;
     case "tab_feature":
-      return <FaHeading color="#2ecc71" size={13} />; // Xanh lá
+      return <FaHeading color="#2ecc71" size={13} />;
     case "hero_feature":
-      return <FaThLarge color="#e67e22" size={13} />; // Cam
+      return <FaThLarge color="#e67e22" size={13} />;
     case "accessory_block":
-      return <FaLayerGroup color="#9b59b6" size={13} />; // Tím
+      return <FaLayerGroup color="#9b59b6" size={13} />;
+    case "main_hero":
+      return <FaPlayCircle color="#e74c3c" size={13} />; // MÀU ĐỎ CHO NỔI BẬT
     default:
-      return <FaFileAlt color="#95a5a6" size={13} />; // Xám mặc định
+      return <FaFileAlt color="#95a5a6" size={13} />;
   }
 };
 
@@ -55,25 +63,21 @@ export default function ProductBuilder() {
   const { productId } = useParams();
   const navigate = useNavigate();
 
-  // State dữ liệu
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]); // ID các item đang được chọn để tạo nhóm
-  const [expandedGroups, setExpandedGroups] = useState({}); // Trạng thái đóng/mở của các nhóm
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [expandedGroups, setExpandedGroups] = useState({});
 
-  // Refs
   const sectionRefs = useRef({});
   const fileInputRef = useRef(null);
   const dragItem = useRef(null);
   const dragOverItem = useRef(null);
 
-  // Context upload file (đang upload cho block nào)
   const [uploadContext, setUploadContext] = useState({
     sectionIndex: null,
     tabIndex: null,
   });
 
-  // --- 1. DATA FETCHING ---
   useEffect(() => {
     if (!productId) return;
     fetch(`${API_URL}/api/product-manager/layout/${productId}`)
@@ -82,7 +86,6 @@ export default function ProductBuilder() {
         if (res.success) {
           const data = Array.isArray(res.data) ? res.data : [];
           setSections(data);
-          // Mặc định mở tất cả các nhóm khi mới vào
           const initialExpanded = {};
           data.forEach((s) => {
             if (s.type === "group") initialExpanded[s.id] = true;
@@ -97,13 +100,11 @@ export default function ProductBuilder() {
     const element = sectionRefs.current[id];
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "center" });
-      // Thêm class highlight để nháy sáng
       element.classList.add("highlight-section");
       setTimeout(() => element.classList.remove("highlight-section"), 1500);
     }
   };
 
-  // --- 2. LOGIC GROUP & TOGGLE ---
   const toggleSelect = (id) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -116,10 +117,8 @@ export default function ProductBuilder() {
   };
 
   const handleCreateGroup = () => {
-    // CHO PHÉP TẠO NHÓM TỪ 1 KHỐI TRỞ LÊN
     if (selectedIds.length < 1)
       return toast.warning("Chọn ít nhất 1 khối để tạo nhóm");
-
     const groupTitle = prompt("Nhập tên nhóm:", "Nhóm mới");
     if (!groupTitle) return;
 
@@ -131,13 +130,9 @@ export default function ProductBuilder() {
       parent_id: null,
       display_order: 0,
     };
-
-    // Cập nhật parent_id cho các item được chọn
     const updatedSections = sections.map((sec) =>
       selectedIds.includes(sec.id) ? { ...sec, parent_id: groupId } : sec,
     );
-
-    // Thêm nhóm mới vào đầu danh sách
     setSections([newGroup, ...updatedSections]);
     setSelectedIds([]);
     setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
@@ -156,11 +151,9 @@ export default function ProductBuilder() {
     }
   };
 
-  // --- 3. DRAG & DROP LOGIC (NÂNG CẤP) ---
   const handleDragStart = (e, item) => {
     dragItem.current = item;
     e.dataTransfer.effectAllowed = "move";
-    // Thêm hiệu ứng mờ
     e.target.closest(".pb-sidebar-node").classList.add("dragging");
   };
 
@@ -170,26 +163,15 @@ export default function ProductBuilder() {
   };
 
   const handleDragEnd = (e) => {
-    // Xóa hiệu ứng mờ
     const nodes = document.querySelectorAll(".pb-sidebar-node");
     nodes.forEach((node) => node.classList.remove("dragging"));
-
     const source = dragItem.current;
     const target = dragOverItem.current;
-
-    // Reset refs
     dragItem.current = null;
     dragOverItem.current = null;
-
     if (!source || !target || source.id === target.id) return;
+    if (source.parent_id !== target.parent_id) return;
 
-    // RULE: Chỉ cho phép sắp xếp nếu cùng cấp (cùng cha)
-    // Ngăn chặn việc kéo con ra khỏi nhóm hoặc kéo từ ngoài vào trong nhóm
-    if (source.parent_id !== target.parent_id) {
-      return;
-    }
-
-    // Hoán đổi vị trí trong mảng
     const copySections = [...sections];
     const sourceIndex = copySections.findIndex((s) => s.id === source.id);
     const targetIndex = copySections.findIndex((s) => s.id === target.id);
@@ -201,7 +183,6 @@ export default function ProductBuilder() {
     }
   };
 
-  // --- 4. CRUD & UPLOAD ---
   const addSection = (type) => {
     const newId = Date.now();
     let newSection;
@@ -213,12 +194,7 @@ export default function ProductBuilder() {
         title: "Tính năng nổi bật",
         parent_id: null,
         tabs: [
-          {
-            id: Date.now() + 1,
-            label: "Tab 1",
-            description: "",
-            image: "",
-          },
+          { id: Date.now() + 1, label: "Tab 1", description: "", image: "" },
         ],
       };
     } else if (type === "hero_feature") {
@@ -232,14 +208,13 @@ export default function ProductBuilder() {
           {
             id: Date.now() + 2,
             title: "Tiêu đề lớn",
-            description: "Mô tả ngắn gọn",
+            description: "Mô tả ngắn",
             position: "center",
             color: "#ffffff",
           },
         ],
       };
     } else if (type === "accessory_block") {
-      // QUAN TRỌNG: Lưu mảng bằng tên 'items' để DB không bị lỗi mất dữ liệu
       newSection = {
         id: newId,
         type: "accessory_block",
@@ -249,12 +224,27 @@ export default function ProductBuilder() {
           {
             id: Date.now() + 3,
             title: "Accessory 1",
-            description: "Mô tả chi tiết phụ kiện...",
+            description: "Mô tả...",
             image: "",
             buttonText: "Buy Now",
-            buttonLink: "#"
-          }
+            buttonLink: "#",
+          },
         ],
+      };
+    } else if (type === "main_hero") {
+      // KHỞI TẠO DỮ LIỆU MẶC ĐỊNH CHO MAIN HERO
+      newSection = {
+        id: newId,
+        type: "main_hero",
+        title: "Main Hero Banner",
+        parent_id: null,
+        subtitle:
+          "Long-Endurance Drone Platform With Power-Line-Level Obstacle Sensing",
+        mainTitle: "DJI MATRICE 400",
+        description: "Engineered for Excellence, Designed for Versatility",
+        buttonText: "Watch Video ►",
+        buttonLink: "#",
+        image: "",
       };
     } else {
       newSection = {
@@ -280,10 +270,13 @@ export default function ProductBuilder() {
     if (window.confirm("Xóa khối này?")) {
       const target = sections[index];
       if (target.type === "group") {
-        const newSections = sections.map((s) =>
-          s.parent_id === target.id ? { ...s, parent_id: null } : s,
+        setSections(
+          sections
+            .map((s) =>
+              s.parent_id === target.id ? { ...s, parent_id: null } : s,
+            )
+            .filter((_, i) => i !== index),
         );
-        setSections(newSections.filter((_, i) => i !== index));
       } else {
         delete sectionRefs.current[target.id];
         setSections(sections.filter((_, i) => i !== index));
@@ -291,7 +284,6 @@ export default function ProductBuilder() {
     }
   };
 
-  // Tab Logic
   const addTab = (idx) => {
     const newSections = [...sections];
     newSections[idx].tabs.push({
@@ -315,7 +307,6 @@ export default function ProductBuilder() {
     }
   };
 
-  // Upload Logic
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -350,9 +341,6 @@ export default function ProductBuilder() {
     setLoading(false);
   };
 
-  // --- 5. RENDER HELPER ---
-
-  // Render Item Sidebar (Đệ quy 2 cấp)
   const renderSidebarItem = (sec) => {
     const isSelected = selectedIds.includes(sec.id);
     const isGroup = sec.type === "group";
@@ -375,12 +363,9 @@ export default function ProductBuilder() {
           className={`pb-item-row ${isSelected ? "selected" : ""}`}
           onClick={() => scrollToSection(sec.id)}
         >
-          {/* Drag Handle */}
           <div className="pb-drag-handle" title="Kéo để sắp xếp">
             <FaGripVertical />
           </div>
-
-          {/* Checkbox (Chỉ cho Root Items) */}
           {!sec.parent_id && (
             <div
               className="pb-checkbox"
@@ -396,8 +381,6 @@ export default function ProductBuilder() {
               )}
             </div>
           )}
-
-          {/* Toggle Icon (Chỉ cho Group) */}
           {isGroup && (
             <div
               className="pb-toggle-icon"
@@ -410,19 +393,14 @@ export default function ProductBuilder() {
               )}
             </div>
           )}
-
-          {/* Icon & Title */}
           <div className="pb-node-info">
             <div className="pb-node-icon">
-              {/* SỬ DỤNG HÀM HELPER ĐỂ LẤY ICON ĐỒNG BỘ */}
               {getBlockIcon(isGroup ? "group" : sec.type, isExpanded)}
             </div>
             <span className="pb-node-title-text">
               {sec.title || (isGroup ? "Nhóm mới" : "Không tiêu đề")}
             </span>
           </div>
-
-          {/* Ungroup Button */}
           {isGroup && (
             <button
               className="pb-mini-btn"
@@ -437,7 +415,6 @@ export default function ProductBuilder() {
           )}
         </div>
 
-        {/* Render Children */}
         {isGroup && isExpanded && (
           <div className="pb-group-children-list">
             {children.length === 0 && (
@@ -462,7 +439,6 @@ export default function ProductBuilder() {
                   </div>
                   <div className="pb-node-info">
                     <div className="pb-node-icon">
-                      {/* SỬ DỤNG HÀM HELPER CHO KHỐI CON */}
                       {getBlockIcon(child.type)}
                     </div>
                     <span className="pb-node-title-text small">
@@ -489,7 +465,7 @@ export default function ProductBuilder() {
       onUpload: triggerFileUpload,
     };
 
-    if (section.type === "tab_feature") {
+    if (section.type === "tab_feature")
       return (
         <TabFeatureBlock
           {...commonProps}
@@ -498,13 +474,11 @@ export default function ProductBuilder() {
           onRemoveTab={removeTab}
         />
       );
-    }
-    if (section.type === "hero_feature") {
+    if (section.type === "hero_feature")
       return <FeatureBlock {...commonProps} />;
-    }
-    if (section.type === "accessory_block") {
+    if (section.type === "accessory_block")
       return <AccessoryBlock {...commonProps} />;
-    }
+    if (section.type === "main_hero") return <MainHeroBlock {...commonProps} />; // RENDER BLOCK MỚI
     return <ZigZagBlock {...commonProps} />;
   };
 
@@ -517,7 +491,6 @@ export default function ProductBuilder() {
         onChange={handleFileUpload}
       />
 
-      {/* HEADER */}
       <div className="pb-header">
         <div className="pb-header-left">
           <button onClick={() => navigate(-1)} className="pb-back-btn">
@@ -531,26 +504,54 @@ export default function ProductBuilder() {
       </div>
 
       <div className="pb-main-content">
-        {/* SIDEBAR */}
         <div className="pb-sidebar">
           <div className="pb-sidebar-toolbar">
-            
-            {/* TOOLBAR VỚI FLEX-WRAP ĐỂ CÁC NÚT KHÔNG BỊ BÓP MÉO */}
-            <div className="pb-btn-group-mini" style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "space-between" }}>
-              <button onClick={() => addSection("zigzag")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
+            <div
+              className="pb-btn-group-mini"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "8px",
+                justifyContent: "space-between",
+              }}
+            >
+              {/* THÊM NÚT MAIN HERO VÀO TOOLBAR */}
+              <button
+                onClick={() => addSection("main_hero")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 30%" }}
+              >
+                <FaPlayCircle /> Hero
+              </button>
+              <button
+                onClick={() => addSection("zigzag")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 30%" }}
+              >
                 <FaList /> Zigzag
               </button>
-              <button onClick={() => addSection("tab_feature")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
+              <button
+                onClick={() => addSection("tab_feature")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 30%" }}
+              >
                 <FaHeading /> Tab
               </button>
-              <button onClick={() => addSection("hero_feature")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
+              <button
+                onClick={() => addSection("hero_feature")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 45%" }}
+              >
                 <FaThLarge /> Feature
               </button>
-              <button onClick={() => addSection("accessory_block")} className="pb-tool-btn" style={{ flex: "1 0 45%" }}>
+              <button
+                onClick={() => addSection("accessory_block")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 45%" }}
+              >
                 <FaLayerGroup /> Accessory
               </button>
             </div>
-
             {selectedIds.length > 0 && (
               <button
                 onClick={handleCreateGroup}
@@ -561,7 +562,6 @@ export default function ProductBuilder() {
               </button>
             )}
           </div>
-
           <div className="pb-sidebar-list">
             {sections
               .filter((sec) => !sec.parent_id)
@@ -569,7 +569,6 @@ export default function ProductBuilder() {
           </div>
         </div>
 
-        {/* EDITOR AREA */}
         <div className="pb-editor-area">
           <div className="pb-editor-container">
             {sections.length === 0 ? (

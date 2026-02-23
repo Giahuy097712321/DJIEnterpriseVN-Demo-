@@ -26,7 +26,7 @@ const isHTML = (str) => {
   return Array.from(doc.body.childNodes).some((node) => node.nodeType === 1);
 };
 
-// --- COMPONENT VIDEO ZIGZAG ---
+// --- COMPONENT CON ---
 const ZigzagVideo = ({ src }) => {
   const videoRef = useRef(null);
   const [showReplay, setShowReplay] = useState(false);
@@ -56,12 +56,52 @@ const ZigzagVideo = ({ src }) => {
   );
 };
 
-// --- COMPONENT FEATURE BANNER ---
+const MainHeroSection = ({ data }) => {
+  const mediaType = getMediaType(data.image);
+  const ytId = mediaType === "youtube" ? getYouTubeId(data.image) : null;
+
+  return (
+    <div className="pd-main-hero-container">
+      <div className="pd-main-hero-bg">
+        {mediaType === "video" && (
+          <video src={data.image} autoPlay muted loop playsInline />
+        )}
+        {mediaType === "youtube" && ytId && (
+          <iframe
+            width="100%"
+            height="100%"
+            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
+            frameBorder="0"
+            allowFullScreen
+          ></iframe>
+        )}
+        {mediaType === "image" && <img src={data.image} alt="" />}
+        <div className="pd-main-hero-overlay"></div>
+      </div>
+      <div className="pd-main-hero-content animate-fade">
+        {data.subtitle && (
+          <p className="pd-main-hero-subtitle">{data.subtitle}</p>
+        )}
+        {data.mainTitle && (
+          <h1 className="pd-main-hero-title">{data.mainTitle}</h1>
+        )}
+        {data.description && (
+          <p className="pd-main-hero-desc">{data.description}</p>
+        )}
+        {data.buttonText && (
+          <a href={data.buttonLink || "#"} className="pd-main-hero-btn">
+            {data.buttonText}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const FeatureBanner = ({ section }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
   const headerPos = section.headerPos || "top";
-
   const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
   const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
 
@@ -127,11 +167,11 @@ const FeatureBanner = ({ section }) => {
   );
 };
 
-// --- COMPONENT TAB SECTION ---
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
   const tabs = data.tabs || [];
   const currentTab = tabs[activeTab];
+
   useEffect(() => {
     let timer;
     if (currentTab && getMediaType(currentTab.image) === "image") {
@@ -197,12 +237,10 @@ const TabSection = ({ data }) => {
   );
 };
 
-// --- COMPONENT ACCESSORY ---
 const AccessorySection = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const accessories = data.items || data.accessories || [];
   const activeAcc = accessories[activeIndex];
-
   if (!activeAcc || accessories.length === 0) return null;
 
   return (
@@ -285,23 +323,15 @@ const ZigzagItem = ({ section, isReverse }) => {
   );
 };
 
-// --- MAIN COMPONENT ---
+// --- COMPONENT GỐC ---
 const ProductDetail = () => {
   const { id } = useParams();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeGroupId, setActiveGroupId] = useState(null);
-  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
-
-  // TỐI ƯU HÓA HIỆU NĂNG: Dùng useRef để tránh re-render liên tục khi scroll
-  const activeGroupRef = useRef(null);
-  const sidebarVisibleRef = useRef(true);
-
-  // Khuyến nghị dùng import.meta.env.VITE_API_URL nếu có
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const API_URL = "http://localhost:5000";
 
   useEffect(() => {
-    setLoading(true);
     fetch(`${API_URL}/api/product-manager/layout/${id}`)
       .then((res) => res.json())
       .then((result) => {
@@ -310,99 +340,58 @@ const ProductDetail = () => {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [id, API_URL]);
+  }, [id]);
 
-  const groupedSections = useMemo(() => {
-    const groups = sections.filter((s) => s.type === "group");
-    if (groups.length === 0 && sections.length > 0)
-      return [
-        {
-          id: "default",
-          title: "Tổng quan",
-          children: sections,
-          isVirtual: true,
-        },
-      ];
-    return groups.map((group) => ({
-      ...group,
-      children: sections.filter((child) => child.parent_id === group.id),
-    }));
-  }, [sections]);
+  // Lọc riêng các Item ngoài cùng (Root) và các Nhóm (Group)
+  const rootItems = useMemo(
+    () => sections.filter((s) => !s.parent_id),
+    [sections],
+  );
+  const navGroups = useMemo(
+    () => sections.filter((s) => s.type === "group"),
+    [sections],
+  );
 
-  // TỐI ƯU HÓA SỰ KIỆN CUỘN
   useEffect(() => {
-    let ticking = false;
-
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          // 1. Tính toán Section active
-          const groupElements = document.querySelectorAll(".pd-group-section");
-          let newActiveId = null;
-          const viewportHalf = window.innerHeight / 2;
-
-          groupElements.forEach((el) => {
-            const rect = el.getBoundingClientRect();
-            if (rect.top < viewportHalf && rect.bottom > 100) {
-              newActiveId = el.id;
-            }
-          });
-
-          // Chỉ cập nhật state nếu ID THỰC SỰ thay đổi
-          if (newActiveId && newActiveId !== activeGroupRef.current) {
-            activeGroupRef.current = newActiveId;
-            setActiveGroupId(newActiveId);
-          }
-
-          // 2. Tính toán ẩn hiện Sidebar
-          const layoutContainer = document.querySelector(
-            ".pd-layout-container",
-          );
-          if (layoutContainer) {
-            const rect = layoutContainer.getBoundingClientRect();
-            const shouldBeVisible = rect.bottom > window.innerHeight + 150;
-
-            // Chỉ cập nhật state nếu trạng thái ẩn/hiện bị thay đổi
-            if (shouldBeVisible !== sidebarVisibleRef.current) {
-              sidebarVisibleRef.current = shouldBeVisible;
-              setIsSidebarVisible(shouldBeVisible);
-            }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
+      const groupElements = document.querySelectorAll(".pd-group-section");
+      let currentId = null;
+      groupElements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight / 2 && rect.bottom > 100)
+          currentId = el.id;
+      });
+      if (currentId) setActiveGroupId(currentId);
     };
-
-    // Thuộc tính passive: true giúp trình duyệt cuộn mượt hơn rất nhiều
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // Kích hoạt lần đầu
+    window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [groupedSections]);
+  }, [navGroups]);
 
-  // HIỂN THỊ SPINNER KHI ĐANG LOAD DATABASE
-  if (loading)
+  // Hàm render chung để tránh lặp code
+  const renderBlock = (child, index) => {
+    if (child.type === "main_hero")
+      return <MainHeroSection key={child.id} data={child} />;
+    if (child.type === "tab_feature")
+      return <TabSection key={child.id} data={child} />;
+    if (child.type === "hero_feature")
+      return <FeatureBanner key={child.id} section={child} />;
+    if (child.type === "accessory_block")
+      return <AccessorySection key={child.id} data={child} />;
     return (
-      <div className="pd-loading-screen">
-        <div className="pd-spinner"></div>
-        <p>Đang tải dữ liệu sản phẩm...</p>
-      </div>
+      <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
     );
+  };
+
+  if (loading) return <div className="pd-loading">Đang tải...</div>;
 
   return (
     <main className="product-detail-wrapper">
       <div className="pd-layout-container">
-        {!groupedSections[0]?.isVirtual && (
-          <aside
-            className="pd-sidebar-nav"
-            style={{
-              opacity: isSidebarVisible ? 1 : 0,
-              visibility: isSidebarVisible ? "visible" : "hidden",
-              transition: "opacity 0.3s ease, visibility 0.3s ease",
-            }}
-          >
+        {/* Chỉ hiện Sidebar Navigation nếu có Nhóm */}
+        {navGroups.length > 0 && (
+          <aside className="pd-sidebar-nav">
             <div className="pd-nav-track">
-              {groupedSections.map((group) => (
+              {navGroups.map((group) => (
                 <div
                   key={group.id}
                   className={`pd-nav-item ${activeGroupId === String(group.id) ? "active" : ""}`}
@@ -421,27 +410,35 @@ const ProductDetail = () => {
         )}
 
         <div className="pd-content-area">
-          {groupedSections.map((group) => (
-            <section key={group.id} id={group.id} className="pd-group-section">
-              <div className="pd-group-content">
-                {group.children.map((child, index) => {
-                  if (child.type === "tab_feature")
-                    return <TabSection key={child.id} data={child} />;
-                  if (child.type === "hero_feature")
-                    return <FeatureBanner key={child.id} section={child} />;
-                  if (child.type === "accessory_block")
-                    return <AccessorySection key={child.id} data={child} />;
-                  return (
-                    <ZigzagItem
-                      key={child.id}
-                      section={child}
-                      isReverse={index % 2 !== 0}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+          {/* Duyệt toàn bộ các Khối ở ngoài cùng (Root) */}
+          {rootItems.map((item, index) => {
+            // Nếu là Nhóm, in ra Nhóm và các con bên trong
+            if (item.type === "group") {
+              const children = sections.filter(
+                (child) => child.parent_id === item.id,
+              );
+              return (
+                <section
+                  key={item.id}
+                  id={item.id}
+                  className="pd-group-section"
+                >
+                  <div className="pd-group-content">
+                    {children.map((child, cIdx) => renderBlock(child, cIdx))}
+                  </div>
+                </section>
+              );
+            }
+
+            // Nếu không phải nhóm (Khối chỏng chơ), in thẳng ra màn hình luôn
+            else {
+              return (
+                <div key={item.id} className="pd-standalone-block">
+                  {renderBlock(item, index)}
+                </div>
+              );
+            }
+          })}
         </div>
       </div>
     </main>

@@ -30,13 +30,14 @@
   display: flex;
   flex-direction: column;
 
-  /* Kích thước nhỏ gọn (giảm ~5%) */
   padding: 10px 0;
   width: 38px;
-
-  /* Cho phép tên (text) hiển thị ra ngoài vùng width của container */
   overflow: visible;
-  transition: width 0.3s ease;
+
+  /* --- CẬP NHẬT MỚI: ẨN ĐI MẶC ĐỊNH VÀ THÊM HIỆU ỨNG MƯỢT --- */
+  opacity: 0;
+  visibility: hidden;
+  transition: width 0.3s ease, opacity 0.5s ease, visibility 0.5s ease;
 }
 
 /* KHI HOVER: MỞ RỘNG VÙNG KÍCH HOẠT (KHÔNG HIỆN HỘP NỀN) */
@@ -45,9 +46,14 @@
   backdrop-filter: none;
   box-shadow: none;
   border: none;
-  width: 250px; /* Mở rộng vùng ảo để chuột có thể di tới phần chữ */
+  width: 250px; 
 }
 
+/* --- CLASS ĐỂ GỌI SIDEBAR HIỆN LÊN KHI CUỘN ĐÚNG CHỖ --- */
+.pd-sidebar-nav.show {
+  opacity: 1;
+  visibility: visible;
+}
 .pd-nav-track {
   position: relative;
   display: flex;
@@ -671,4 +677,117 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+/* ============================================================
+   MAIN HERO BLOCK (DJI INTRO BANNER)
+   ============================================================ */
+.pd-main-hero-container {
+  position: relative;
+  
+  /* --- BỘ MÃ ÉP TRÀN VIỀN 100% MÀN HÌNH --- */
+  width: 100vw;
+  height: 100vh;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-top: -60px; 
+  border-radius: 0;
+
+  overflow: hidden;
+  margin-bottom: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Các đoạn CSS bên dưới (của bg, overlay, content...) giữ nguyên không đổi */
+.pd-main-hero-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 1;
+  background-color: #000;
+}
+
+.pd-main-hero-bg video,
+.pd-main-hero-bg img,
+.pd-main-hero-bg iframe {
+  width: 100%; height: 100%; 
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Lớp phủ làm tối video để chữ trắng nổi bật lên */
+.pd-main-hero-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.4); 
+  z-index: 2;
+}
+
+/* Chứa các chữ và nút */
+.pd-main-hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.pd-main-hero-subtitle {
+  font-size: 0.9rem;
+  color: #eeeeee;
+  margin-bottom: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.pd-main-hero-title {
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 15px;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+
+.pd-main-hero-desc {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 40px;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+/* Nút Watch Video đặc trưng của DJI */
+.pd-main-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 30px;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 30px;
+  border: 1.5px solid #ffffff;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  backdrop-filter: blur(2px);
+}
+
+.pd-main-hero-btn:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Chỉnh nhỏ chữ lại khi dùng trên điện thoại */
+@media (max-width: 768px) {
+  .pd-main-hero-title { font-size: 2.5rem; }
+  .pd-main-hero-desc { font-size: 1rem; margin-bottom: 25px;}
+  .pd-main-hero-subtitle { font-size: 0.8rem; }
 }
