@@ -9,8 +9,8 @@ const UserStores = () => {
   const { lang } = useLanguage();
   const [userStores, setUserStores] = useState([]);
   const [filteredUserStores, setFilteredUserStores] = useState([]);
-  const [categories, setCategories] = useState(["all"]);
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -40,14 +40,14 @@ const UserStores = () => {
     setCurrentPage(1);
   }, [selectedCategory, searchTerm]);
 
-  // Fetch categories once
+  // Fetch categories once (bilingual list from admin)
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/user-stores/categories`);
+        const res = await fetch(`${API_URL}/api/user-store-categories`);
         const data = await res.json();
         if (data.success) {
-          setCategories(["all", ...(data.data || [])]);
+          setCategories(data.data || []);
         }
       } catch (err) {
         console.error("Failed to fetch userStores categories:", err);
@@ -59,6 +59,13 @@ const UserStores = () => {
   const getTitle = (userStore) => (lang === "en" ? userStore.titleEn : userStore.titleVi);
   const getDescription = (userStore) =>
     lang === "en" ? userStore.descriptionEn : userStore.descriptionVi;
+
+  const getCategoryName = (catNameVi) => {
+    if (!catNameVi) return lang === "en" ? "All Topics" : "Tất cả";
+    const found = categories.find((c) => c.nameVi === catNameVi);
+    if (!found) return catNameVi;
+    return lang === "vi" ? (found.nameVi || found.nameEn) : (found.nameEn || found.nameVi);
+  };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
@@ -104,7 +111,7 @@ const UserStores = () => {
       {/* SUB NAV */}
       <div className="blog-sub-nav">
         <a href="/blog">Blog</a>
-        <a href="/user-stores" className="active">User Stores</a>
+        <a href="/user-stores" className="active">User Stories</a>
         <a href="/learning-center">Learning Center</a>
       </div>
 
@@ -118,15 +125,17 @@ const UserStores = () => {
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === "all"
-                    ? lang === "en"
-                      ? "-- All Topics --"
-                      : "-- Tất cả --"
-                    : cat}
-                </option>
-              ))}
+              <option value="">
+                {lang === "en" ? "-- All Topics --" : "-- Tất cả --"}
+              </option>
+              {categories.map((cat) => {
+                const label = lang === "vi" ? cat.nameVi || cat.nameEn : cat.nameEn || cat.nameVi;
+                return (
+                  <option key={cat.id} value={cat.nameVi}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -179,7 +188,7 @@ const UserStores = () => {
                     <div className="post-listing-block-content-container-wrapper">
                       <div className="post-listing-block-content-container">
                         <p className="post-listing-block-topic-container">
-                          <span>{userStore.category}</span>
+                          <span>{getCategoryName(blog.category)}</span>
                         </p>
                         <h2 className="blog-card-title">{getTitle(userStore)}</h2>
                         <div className="post-listing-block-content">
@@ -205,7 +214,7 @@ const UserStores = () => {
             <div className="no-blogs">
               <p>
                 {lang === "en"
-                  ? "No user stores found matching your criteria"
+                  ? "No user stories found matching your criteria"
                   : "Không tìm thấy bài viết nào phù hợp"}
               </p>
             </div>

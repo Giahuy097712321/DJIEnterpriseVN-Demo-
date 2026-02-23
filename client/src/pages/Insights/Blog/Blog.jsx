@@ -9,8 +9,8 @@ const Blog = () => {
   const { lang } = useLanguage();
   const [blogs, setBlogs] = useState([]);
   const [filteredBlogs, setFilteredBlogs] = useState([]);
-  const [categories, setCategories] = useState(["all"]);
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ const Blog = () => {
     const fetchBlogs = async () => {
       try {
         const params = new URLSearchParams({ limit: '100' });
-        if (selectedCategory !== 'all') params.append('category', selectedCategory);
+        if (selectedCategory) params.append('category', selectedCategory);
         if (searchTerm.trim()) params.append('search', searchTerm.trim());
 
         const res = await fetch(`${API_URL}/api/blogs?${params}`);
@@ -40,14 +40,15 @@ const Blog = () => {
     setCurrentPage(1);
   }, [selectedCategory, searchTerm]);
 
-  // Fetch categories once
+  // Fetch categories once (use admin-controlled bilingual list)
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/blogs/categories`);
+        const res = await fetch(`${API_URL}/api/blog-categories`);
         const data = await res.json();
         if (data.success) {
-          setCategories(["all", ...(data.data || [])]);
+          // data.data is array of {nameVi,nameEn,...}
+          setCategories(data.data || []);
         }
       } catch (err) {
         console.error("Failed to fetch blog categories:", err);
@@ -59,6 +60,14 @@ const Blog = () => {
   const getTitle = (blog) => (lang === "en" ? blog.titleEn : blog.titleVi);
   const getDescription = (blog) =>
     lang === "en" ? blog.descriptionEn : blog.descriptionVi;
+
+  // localized category label helper
+  const getCategoryName = (catNameVi) => {
+    if (!catNameVi) return lang === "en" ? "All Topics" : "Tất cả";
+    const found = categories.find((c) => c.nameVi === catNameVi);
+    if (!found) return catNameVi;
+    return lang === "vi" ? (found.nameVi || found.nameEn) : (found.nameEn || found.nameVi);
+  };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '';
@@ -118,15 +127,17 @@ const Blog = () => {
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === "all"
-                    ? lang === "en"
-                      ? "-- All Topics --"
-                      : "-- Tất cả --"
-                    : cat}
-                </option>
-              ))}
+              <option value="">
+                {lang === "en" ? "-- All Topics --" : "-- Tất cả --"}
+              </option>
+              {categories.map((cat) => {
+                const label = lang === "vi" ? cat.nameVi || cat.nameEn : cat.nameEn || cat.nameVi;
+                return (
+                  <option key={cat.id} value={cat.nameVi}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -179,7 +190,7 @@ const Blog = () => {
                     <div className="post-listing-block-content-container-wrapper">
                       <div className="post-listing-block-content-container">
                         <p className="post-listing-block-topic-container">
-                          <span>{blog.category}</span>
+                          <span>{getCategoryName(blog.category)}</span>
                         </p>
                         <h2 className="blog-card-title">{getTitle(blog)}</h2>
                         <div className="post-listing-block-content">
