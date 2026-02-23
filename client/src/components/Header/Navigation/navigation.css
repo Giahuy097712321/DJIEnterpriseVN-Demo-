@@ -7,7 +7,7 @@
   width: 100%;
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
-  position: sticky;
+  position: relative;
   top: 0;
   z-index: 2000;
   height: 64px;

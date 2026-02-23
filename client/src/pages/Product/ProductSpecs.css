@@ -6,76 +6,6 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-.specs-header {
-  background-color: #3a3a3a;
-  color: white;
-  padding: 0;
-  border-bottom: 1px solid #2a2a2a;
-  height: 64px; /* match top header height so it sits directly below */
-  margin: 0;
-  padding-top: 0;
-}
-
-.specs-product-nav {
-  /* match the main header container width and padding */
-  max-width: 1280px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  height: 100%;
-  padding: 0 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 30px;
-}
-
-.specs-product-nav h1 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-  padding: 0;
-  color: white;
-}
-
-.specs-nav-links {
-  display: flex;
-  gap: 30px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.nav-link {
-  color: #b0b0b0;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  transition: color 0.3s ease;
-  padding: 4px 0;
-}
-
-.nav-link:hover {
-  color: white;
-}
-
-.nav-link.active {
-  color: white;
-  border-bottom: 2px solid #0066ff;
-  padding-bottom: 2px;
-}
-
-.nav-link.cta {
-  background-color: #0066ff;
-  color: white;
-  padding: 6px 16px;
-  border-radius: 3px;
-  margin-left: 10px;
-}
-
-.nav-link.cta:hover {
-  background-color: #0052cc;
-}
-
 .specs-container {
   /* match the main header container width and padding */
   max-width: 1280px;
@@ -210,17 +140,6 @@
     padding: 40px 24px;
   }
 
-  .specs-product-nav {
-    padding: 15px 30px;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .specs-nav-links {
-    width: 100%;
-    gap: 20px;
-  }
-
   .specs-main-title {
     font-size: 28px;
   }
@@ -248,29 +167,6 @@
     font-size: 24px;
     padding-left: 0;
     margin-bottom: 24px;
-  }
-
-  .specs-product-nav {
-    padding: 12px 20px;
-  }
-
-  .specs-product-nav h1 {
-    font-size: 16px;
-  }
-
-  .specs-nav-links {
-    gap: 15px;
-    font-size: 12px;
-  }
-
-  .nav-link {
-    font-size: 12px;
-    padding: 2px 0;
-  }
-
-  .nav-link.cta {
-    padding: 5px 12px;
-    font-size: 11px;
   }
 
   .section-title {
@@ -320,29 +216,6 @@
   .specs-main-title {
     font-size: 20px;
     margin-bottom: 24px;
-  }
-
-  .specs-product-nav h1 {
-    width: 100%;
-    font-size: 14px;
-    margin-bottom: 10px;
-  }
-
-  .specs-nav-links {
-    flex-wrap: wrap;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .nav-link {
-    font-size: 11px;
-    padding: 2px 0;
-  }
-
-  .nav-link.cta {
-    width: 100%;
-    text-align: center;
-    margin-left: 0;
   }
 
   .specs-section {
