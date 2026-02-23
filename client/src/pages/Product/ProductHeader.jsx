@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 const ProductHeader = () => {
-  const { id } = useParams();
+  const { id, productId } = useParams();
+  const currentId = id || productId;
   const navigate = useNavigate();
   const [productName, setProductName] = useState('Loading...');
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -10,7 +11,7 @@ const ProductHeader = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const url = `${API_BASE_URL}/api/products/items/${id}`;
+        const url = `${API_BASE_URL}/api/products/items/${currentId}`;
         console.log('Fetching product from:', url);
         
         const response = await fetch(url);
@@ -30,10 +31,10 @@ const ProductHeader = () => {
       }
     };
 
-    if (id) {
+    if (currentId) {
       fetchProduct();
     }
-  }, [id, API_BASE_URL]);
+  }, [currentId, API_BASE_URL]);
 
   return (
     <div className="specs-header">
@@ -42,8 +43,7 @@ const ProductHeader = () => {
         <div className="specs-nav-links">
           <a href="#" className="nav-link">Compare</a>
           <button 
-            onClick={() => navigate(`/product/${id}/specs`)} 
-            className="nav-link active"
+            onClick={() => navigate(`/product/${currentId}/specs`)} 
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'inherit' }}
           >
             Specs
