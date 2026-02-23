@@ -27,13 +27,15 @@ import BlogList from "./pages/Insights/Blog/listBlog";
 import AddEditBlog from "./pages/Insights/Blog/addEditBlog";
 import BlogCategoriesList from "./pages/Insights/BlogCategories/listBlogCategories";
 import AddEditBlogCategory from "./pages/Insights/BlogCategories/addEditBlogCategory";
-
+import ListUserStores from "./pages/Insights/UserStores/listUserStores";
+import AddEditUserStore from "./pages/Insights/UserStores/addEditUserStore";
+import ListLearningCenters from "./pages/Insights/LearningCenter/listLearningCenters";
+import AddEditLearningCenter from "./pages/Insights/LearningCenter/addEditLearningCenter";
 // User Store & Learning Center Categories
-import UserStoreCategoriesList from "./pages/UserStoreCategories/listUserStoreCategories";
-import AddEditUserStoreCategory from "./pages/UserStoreCategories/addEditUserStoreCategory";
-import LearningCenterCategoriesList from "./pages/LearningCenterCategories/listLearningCenterCategories";
-import AddEditLearningCenterCategory from "./pages/LearningCenterCategories/addEditLearningCenterCategory";
-
+import UserStoreCategoriesList from "./pages/Insights/UserStoreCategories/listUserStoreCategories";
+import AddEditUserStoreCategory from "./pages/Insights/UserStoreCategories/addEditUserStoreCategory";
+import LearningCenterCategoriesList from "./pages/Insights/LearningCenterCategories/listLearningCenterCategories";
+import AddEditLearningCenterCategory from "./pages/Insights/LearningCenterCategories/addEditLearningCenterCategory";
 // Industries
 import AddIndustries from "./pages/Industries/addIndustries";
 import ListIndustries from "./pages/Industries/ListIndustries";
@@ -44,12 +46,6 @@ import EcosystemList from "./pages/Ecosystem/ecosystemList";
 import AddEcosystem from "./pages/Ecosystem/addEcosystem";
 import EventsList from "./pages/Events/listEvents";
 import AddEditEvents from "./pages/Events/addEditEvents";
-
-// User Stores & Learning Center
-import ListUserStores from "./pages/UserStores/listUserStores";
-import AddEditUserStore from "./pages/UserStores/addEditUserStore";
-import ListLearningCenters from "./pages/LearningCenter/listLearningCenters";
-import AddEditLearningCenter from "./pages/LearningCenter/addEditLearningCenter";
 
 // --- PRODUCTS MANAGEMENT ---
 import ListProducts from "./pages/productsManager/ListProducts";

@@ -1,53 +1,53 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { useLanguage } from "../../context/LanguageContext";
-import "./userStores.css";
+import { useLanguage } from "../../../context/LanguageContext";
+import "./learningCenter.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-const UserStoresDetail = () => {
+const LearningCenterDetail = () => {
   const { id } = useParams();
   const { lang } = useLanguage();
-  const [userStore, setUserStore] = useState(null);
-  const [relatedUserStores, setRelatedUserStores] = useState([]);
+  const [learningCenter, setLearningCenter] = useState(null);
+  const [relatedLearningCenters, setRelatedLearningCenters] = useState([]);
   const [language, setLanguage] = useState("en");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUserStore = async () => {
+    const fetchLearningCenter = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_URL}/api/user-stores/${id}`);
+        const res = await fetch(`${API_URL}/api/learning-centers/${id}`);
         if (!res.ok) throw new Error("Not found");
         const data = await res.json();
-        setUserStore(data.data);
-        setRelatedUserStores(data.related || []);
+        setLearningCenter(data.data);
+        setRelatedLearningCenters(data.related || []);
       } catch (err) {
-        console.error("Error fetching userStore:", err);
-        setUserStore(null);
+        console.error("Error fetching learningCenter:", err);
+        setLearningCenter(null);
       } finally {
         setLoading(false);
       }
     };
-    fetchUserStore();
+    fetchLearningCenter();
   }, [id]);
 
   if (loading) {
     return <div className="blog-loading">Loading...</div>;
   }
 
-  if (!userStore) {
+  if (!learningCenter) {
     return (
       <div className="blog-not-found">
-        <h2>User Story not found</h2>
-        <Link to="/user-stores">← Back to User Stories</Link>
+        <h2>Learning Center post not found</h2>
+        <Link to="/learning-center">← Back to Learning Center</Link>
       </div>
     );
   }
 
-  const getTitle = (userStore) => (lang === "en" ? userStore.titleEn : userStore.titleVi);
-  const getDescription = (userStore) =>
-    lang === "en" ? userStore.descriptionEn : userStore.descriptionVi;
+  const getTitle = (learningCenter) => (lang === "en" ? learningCenter.titleEn : learningCenter.titleVi);
+  const getDescription = (learningCenter) =>
+    lang === "en" ? learningCenter.descriptionEn : learningCenter.descriptionVi;
 
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString(lang === "en" ? "en-US" : "vi-VN", {
@@ -64,14 +64,14 @@ const UserStoresDetail = () => {
       {/* HERO - full width */}
       <div
         className="blog-detail-hero full-bleed"
-        style={{ backgroundImage: `url(${userStore.image})` }}
+        style={{ backgroundImage: `url(${learningCenter.image})` }}
       >
         <div className="blog-detail-hero-overlay" />
         <div className="blog-detail-hero-content">
           <div className="blog-breadcrumb">
-            <Link to="/">Home</Link> / <Link to="/user-stores">User Stories</Link> / <span>{getTitle(userStore)}</span>
+            <Link to="/">Home</Link> / <Link to="/learning-center">Learning Center</Link> / <span>{getTitle(learningCenter)}</span>
           </div>
-          <h1 className="blog-detail-title">{getTitle(userStore)}</h1>
+          <h1 className="blog-detail-title">{getTitle(learningCenter)}</h1>
         </div>
       </div>
 
@@ -79,15 +79,15 @@ const UserStoresDetail = () => {
       <div className="blog-detail-container single-col">
         <article className="blog-detail-article">
           <div className="blog-detail-article-header">
-            <p className="lead">{getDescription(userStore)}</p>
+            <p className="lead">{getDescription(learningCenter)}</p>
             <div className="author-row">
               <span className="author-by">By</span>
               <div className="author-avatar">
-                <img src={userStore.image} alt={getAuthor(userStore)} />
+                <img src={learningCenter.image} alt={getAuthor(learningCenter)} />
               </div>
               <div className="author-meta">
-                <div className="author-name">{getAuthor(userStore)}</div>
-                <div className="author-date">{formatDate(userStore.publishDate)}</div>
+                <div className="author-name">{getAuthor(learningCenter)}</div>
+                <div className="author-date">{formatDate(learningCenter.publishDate)}</div>
               </div>
             </div>
           </div>
@@ -96,7 +96,7 @@ const UserStoresDetail = () => {
           <div
             className="blog-detail-content"
             dangerouslySetInnerHTML={{
-              __html: lang === "en" ? userStore.contentEn : userStore.contentVi,
+              __html: lang === "en" ? learningCenter.contentEn : learningCenter.contentVi,
             }}
           />
         </article>
@@ -105,4 +105,4 @@ const UserStoresDetail = () => {
   );
 };
 
-export default UserStoresDetail;
+export default LearningCenterDetail;
