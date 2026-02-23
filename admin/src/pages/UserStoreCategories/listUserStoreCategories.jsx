@@ -90,7 +90,7 @@ const UserStoreCategoriesList = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          <FaTags className="mr-2" /> Quản Lý Danh Mục User Stores
+          <FaTags className="mr-2" /> Quản Lý Danh Mục User Stories
         </h2>
         <Link to="/user-store-categories/add" className="btn btn-primary">
           <FaPlus className="mr-1" /> Thêm Danh Mục

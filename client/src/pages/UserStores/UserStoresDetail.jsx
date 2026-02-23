@@ -39,8 +39,8 @@ const UserStoresDetail = () => {
   if (!userStore) {
     return (
       <div className="blog-not-found">
-        <h2>User Store post not found</h2>
-        <Link to="/user-stores">← Back to User Stores</Link>
+        <h2>User Story not found</h2>
+        <Link to="/user-stores">← Back to User Stories</Link>
       </div>
     );
   }
@@ -69,7 +69,7 @@ const UserStoresDetail = () => {
         <div className="blog-detail-hero-overlay" />
         <div className="blog-detail-hero-content">
           <div className="blog-breadcrumb">
-            <Link to="/">🏠</Link> / <Link to="/user-stores">User Stores</Link> / <span>{getTitle(userStore)}</span>
+            <Link to="/">Home</Link> / <Link to="/user-stores">User Stories</Link> / <span>{getTitle(userStore)}</span>
           </div>
           <h1 className="blog-detail-title">{getTitle(userStore)}</h1>
         </div>

@@ -165,12 +165,12 @@ const Sidebar = () => {
         <li>
           <div className={`menu-btn ${activeTab === 17 && openSub ? "active" : ""}`} onClick={() => toggleSubmenu(17)}>
             <FaUserShield className="icon" />
-            <span>Quản Lý User Stores</span>
+            <span>Quản Lý User Stories</span>
             <FaAngleRight className={`arrow ${activeTab === 17 && openSub ? "rotate" : ""}`} />
           </div>
           {activeTab === 17 && openSub && (
             <ul className="submenu">
-              <li><Link to="/user-stores">Danh sách user stores</Link></li>
+              <li><Link to="/user-stores">Danh sách user stories</Link></li>
               <li><Link to="/user-store-categories">Danh mục User Stores</Link></li>
             </ul>
           )}

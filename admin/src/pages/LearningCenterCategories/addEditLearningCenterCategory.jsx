@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaSave, FaArrowLeft } from "react-icons/fa";
+import { FaSave, FaArrowLeft, FaTags, FaListOl, FaTimes, FaSpinner } from "react-icons/fa";
 import "../Insights/News/news-admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -11,8 +11,8 @@ const AddEditLearningCenterCategory = () => {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    nameVi: "",
     nameEn: "",
+    nameVi: "",
     order: 0,
   });
 
@@ -107,89 +107,99 @@ const AddEditLearningCenterCategory = () => {
   }
 
   return (
-    <div className="news-admin-container">
+    <div className="news-form-container" style={{ maxWidth: 700 }}>
       {/* HEADER */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          {id ? "Sửa Danh Mục Learning Center" : "Thêm Danh Mục Learning Center"}
+          <FaTags className="mr-2" />
+          {id ? "Chỉnh Sửa Danh Mục Learning Center" : "Thêm Danh Mục Learning Center Mới"}
         </h2>
-        <button
-          onClick={() => navigate("/learning-center-categories")}
-          className="btn btn-outline-secondary"
-        >
+        <Link to="/learning-center-categories" className="btn btn-outline-secondary">
           <FaArrowLeft className="mr-1" /> Quay lại
-        </button>
+        </Link>
       </div>
 
-      {/* FORM */}
-      <div className="card">
-        <div className="card-body">
-          <form onSubmit={handleSubmit}>
-            {/* NAME VI */}
+      <form onSubmit={handleSubmit}>
+        <div className="card mb-3">
+          <div className="card-header bg-dark text-white">
+            <FaTags className="mr-2" /> Thông Tin Danh Mục
+          </div>
+          <div className="card-body">
             <div className="form-group">
-              <label className="font-weight-bold mb-2">
-                Tên Danh Mục (VI) <span className="text-danger">*</span>
+              <label htmlFor="nameEn" className="font-weight-bold">
+                Tên danh mục (English) <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
-                name="nameVi"
                 className="form-control"
-                placeholder="Nhập tên danh mục Tiếng Việt"
-                value={formData.nameVi}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            {/* NAME EN */}
-            <div className="form-group">
-              <label className="font-weight-bold mb-2">
-                Tên Danh Mục (EN) <span className="text-danger">*</span>
-              </label>
-              <input
-                type="text"
+                id="nameEn"
                 name="nameEn"
-                className="form-control"
-                placeholder="Nhập tên danh mục Tiếng Anh"
                 value={formData.nameEn}
                 onChange={handleInputChange}
+                placeholder="e.g., Industry Blog"
+                required
               />
             </div>
 
-            {/* ORDER */}
             <div className="form-group">
-              <label className="font-weight-bold mb-2">Thứ Tự</label>
+              <label htmlFor="nameVi" className="font-weight-bold">
+                Tên danh mục (Vietnamese) <span className="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                id="nameVi"
+                name="nameVi"
+                value={formData.nameVi}
+                onChange={handleInputChange}
+                placeholder="VD: Blog Ngành"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="order" className="font-weight-bold">
+                <FaListOl className="mr-1" /> Thứ tự hiển thị
+              </label>
               <input
                 type="number"
-                name="order"
                 className="form-control"
-                placeholder="0"
+                id="order"
+                name="order"
                 value={formData.order}
                 onChange={handleInputChange}
                 min="0"
+                style={{ maxWidth: 200 }}
               />
+              <small className="text-muted">
+                Số nhỏ hơn sẽ hiển thị trước
+              </small>
             </div>
-
-            {/* BUTTONS */}
-            <div className="d-flex gap-2 pt-3">
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn btn-primary"
-              >
-                <FaSave className="mr-1" />
-                {loading ? "Đang lưu..." : "Lưu"}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/learning-center-categories")}
-                className="btn btn-outline-secondary"
-              >
-                Hủy
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
-      </div>
+
+        {/* ============ ACTIONS ============ */}
+        <div className="d-flex justify-content-end" style={{ gap: 10 }}>
+          <Link to="/learning-center-categories" className="btn btn-outline-secondary">
+            <FaTimes className="mr-1" /> Hủy
+          </Link>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <FaSpinner className="fa-spin mr-1" /> Đang lưu...
+              </>
+            ) : (
+              <>
+                <FaSave className="mr-1" /> {id ? "Cập nhật" : "Tạo mới"}
+              </>
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

@@ -70,11 +70,23 @@ router.put('/admin/:id', async (req, res) => {
 
     const { nameEn, nameVi, order } = req.body;
 
+    // capture old localized name for cascading update
+    const oldNameVi = category.nameVi;
+
     await category.update({
       nameEn: nameEn !== undefined ? nameEn : category.nameEn,
       nameVi: nameVi !== undefined ? nameVi : category.nameVi,
       order: order !== undefined ? order : category.order
     });
+
+    // if Vietnamese name changed, update news items using that category
+    if (nameVi !== undefined && nameVi !== oldNameVi) {
+      const News = require('../models/News');
+      await News.update(
+        { category: nameVi },
+        { where: { category: oldNameVi } }
+      );
+    }
 
     res.json({ success: true, data: category, message: 'Category updated successfully' });
   } catch (error) {
