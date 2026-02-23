@@ -603,3 +603,36 @@ body.dark .series-content-wrapper {
   margin-top: 4px;
   font-style: italic;
 }
+
+/* Bổ sung style cho ảnh danh mục trong danh sách */
+.cat-img-preview {
+  width: 44px; /* Tăng lên 44px cho bằng với item-prod-img */
+  height: 44px;
+  object-fit: cover; /* Hiển thị đầy khung */
+  border-radius: 8px; /* Bo góc giống sản phẩm */
+  background: #fff;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+/* Đồng nhất khoảng cách trong header giống với item-info */
+.cat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px; 
+}
+
+/* Placeholder bọc ngoài icon khi danh mục không có ảnh */
+.cat-icon-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-header);
+  color: #cbd5e1;
+  font-size: 20px;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}

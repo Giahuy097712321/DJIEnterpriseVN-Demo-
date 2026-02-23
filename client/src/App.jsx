@@ -122,7 +122,7 @@ function App() {
           <Route path="/product/:id" element={<ProductDetail />} />
 
           {/* 3. Trang Specs */}
-          <Route path="/matrice-400-specs" element={<ProductSpecs />} />
+          <Route path="/product/:productId/specs" element={<ProductSpecs />} />
 
           <Route path="/comparison" element={<Comparison />} />
 

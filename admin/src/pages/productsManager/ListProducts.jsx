@@ -20,6 +20,52 @@ import "./ListProducts.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
+// Component hiển thị icon danh mục (tự fallback về icon mặc định nếu ảnh lỗi)
+const CategoryIcon = ({ image }) => {
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setError(false);
+  }, [image]);
+
+  const getImageUrl = (path) => {
+    if (!path || path.trim() === "") return null;
+    
+    // Nếu là link full (http/https) thì dùng luôn
+    if (path.startsWith('http')) return path; 
+    
+    // Nếu là path tương đối, xử lý để tránh lỗi dư dấu /
+    const baseUrl = API_URL.endsWith('/') ? API_URL.slice(0, -1) : API_URL;
+    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+    
+    return `${baseUrl}${cleanPath}`;
+  };
+
+  const finalSrc = getImageUrl(image);
+
+  // Trả về ảnh nếu có link hợp lệ và không lỗi
+  if (finalSrc && !error) {
+    return (
+      <img
+        src={finalSrc}
+        alt=""
+        className="cat-img-preview"
+        onError={() => {
+          console.error("Lỗi load ảnh:", finalSrc);
+          setError(true);
+        }}
+      />
+    );
+  }
+  
+  // Trả về khung xám với Icon mặc định (giống placeholder của sản phẩm)
+  return (
+    <div className="cat-icon-placeholder">
+      <FaLayerGroup />
+    </div>
+  );
+};
+
 export default function ListProducts() {
   const navigate = useNavigate(); // <--- [QUAN TRỌNG 3] Khởi tạo hook điều hướng
   const [data, setData] = useState([]);
@@ -34,9 +80,26 @@ export default function ListProducts() {
   const [catFormData, setCatFormData] = useState({
     id: "",
     name: "",
+    image: "", // <--- [MỚI] Thêm trường ảnh
     row: "top",
     order: 0,
   });
+
+  // 3. Trong Form Preview (Cột trái), thay đổi cách ẩn ảnh lỗi bằng State
+  const [previewError, setPreviewError] = useState(false);
+  useEffect(() => { setPreviewError(false); }, [catFormData.image]);
+
+  // 2. Sửa lỗi trong nút Hủy (Thiếu reset trường image)
+  const handleCancelEdit = () => {
+    setIsEditingCat(false);
+    setCatFormData({ 
+      id: "", 
+      name: "", 
+      image: "", // Quan trọng: reset cả ảnh
+      row: "top", 
+      order: 0 
+    });
+  };
 
   // State Sản phẩm (Inline)
   const [activeAddFormCategoryId, setActiveAddFormCategoryId] = useState(null);
@@ -82,6 +145,7 @@ export default function ListProducts() {
     setCatFormData({
       id: cat.id,
       name: cat.name,
+      image: cat.image || "", // <--- [MỚI] Đổ dữ liệu ảnh cũ vào form
       row: cat.row || "top",
       order: cat.order || 0,
     });
@@ -103,7 +167,7 @@ export default function ListProducts() {
       const result = await res.json();
       if (result.success) {
         toast.success(result.message);
-        setCatFormData({ id: "", name: "", row: "top", order: 0 });
+        setCatFormData({ id: "", name: "", image: "", row: "top", order: 0 }); // <--- [MỚI] Reset form
         setIsEditingCat(false);
         fetchData();
       }
@@ -315,10 +379,7 @@ export default function ListProducts() {
           {isEditingCat && (
             <button
               className="btn-cancel"
-              onClick={() => {
-                setIsEditingCat(false);
-                setCatFormData({ id: "", name: "", row: "top", order: 0 });
-              }}
+              onClick={handleCancelEdit}
             >
               Hủy
             </button>
@@ -336,6 +397,32 @@ export default function ListProducts() {
               placeholder="VD: Flycam, Phụ kiện..."
             />
           </div>
+          
+          {/* --- [MỚI] INPUT ẢNH DANH MỤC --- */}
+          <div className="form-group">
+            <label className="form-label">Link Ảnh Danh Mục</label>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              {catFormData.image && !previewError && (
+                <img 
+                  src={catFormData.image} 
+                  alt="" 
+                  style={{ width: "36px", height: "36px", objectFit: "contain", border: "1px solid #ddd", borderRadius: "4px" }}
+                  onError={() => setPreviewError(true)}
+                />
+              )}
+              <input
+                className="form-control"
+                value={catFormData.image}
+                onChange={(e) =>
+                  setCatFormData({ ...catFormData, image: e.target.value })
+                }
+                placeholder="https://..."
+                style={{ flex: 1 }}
+              />
+            </div>
+          </div>
+          {/* -------------------------------- */}
+
           <div className="form-group">
             <label className="form-label">Hàng hiển thị</label>
             <select
@@ -380,7 +467,9 @@ export default function ListProducts() {
             <div key={cat.id} className={`cat-card-wrapper level-0 ${cat.row}`}>
               <div className="cat-card-header">
                 <div className="cat-header-left">
-                  <FaLayerGroup className="cat-icon" />
+                  {/* --- [MỚI] HIỂN THỊ ẢNH NẾU CÓ --- */}
+                  <CategoryIcon image={cat.image} />
+                  {/* --------------------------------- */}
                   <span className="cat-title">{cat.name}</span>
                   <span className={`badge-status ${cat.row}`}>
                     {cat.row.toUpperCase()}

@@ -304,7 +304,7 @@
 }
 
 /* =========================================
-   NEW PRODUCT LAYOUT (Giống hình mẫu)
+   NEW PRODUCT LAYOUT (Giống hình mẫu DJI)
    ========================================= */
 .mm-product-layout {
   display: flex;
@@ -316,67 +316,78 @@
 
 .mm-prod-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, 1fr); /* 3 cột bằng nhau */
 }
 
+/* Đường kẻ ngang chia đôi 2 hàng */
 .mm-prod-divider {
   height: 1px;
-  background-color: #e5e7eb;
-  margin: 30px 0;
+  background-color: #f0f0f0; 
+  margin: 40px 0; /* Tăng khoảng cách trên/dưới đường kẻ */
 }
 
+/* Từng block sản phẩm (Ảnh + Chữ) */
 .mm-prod-card {
   display: flex;
-  gap: 20px;
-  padding: 0 32px;
-  border-right: 1px solid #e5e7eb;
+  gap: 24px; /* Khoảng cách giữa ảnh và nội dung chữ */
+  padding: 0 40px; /* Thụt lề trái/phải cho khối */
+  border-right: 1px solid #f0f0f0; /* Đường gạch dọc */
+  align-items: flex-start; /* QUAN TRỌNG: Ép ảnh và chữ nằm sát lên mép trên */
 }
 
+/* Cột đầu tiên không có lề trái */
 .mm-prod-card:first-child {
   padding-left: 0;
 }
 
+/* Cột cuối cùng không có đường kẻ dọc */
 .mm-prod-card:last-child {
   border-right: none;
 }
 
+/* KHUNG CHỨA ẢNH */
 .mm-prod-img-wrapper {
   flex-shrink: 0;
-  width: 90px;
+  width: 150px; /* Tăng từ 120px lên 150px để khung ảnh rộng hẳn ra */
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
+  margin-top: 2px; 
 }
 
-.mm-prod-img {
+/* ẢNH */
+.mm-prod-img, 
+.mm-prod-icon {
   width: 100%;
   height: auto;
+  max-height: 140px; /* Tăng giới hạn chiều cao cho ảnh */
   object-fit: contain;
+  /* Phóng to ảnh lên 25% để bù lại phần viền trong suốt dư thừa của file PNG */
+  transform: scale(1.25); 
+  transform-origin: top center;
 }
 
-.mm-prod-icon {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
-}
-
+/* KHUNG CHỨA CHỮ (Tiêu đề, Mô tả, List) */
 .mm-prod-content {
-  flex: 1;
+  flex: 1; /* Chiếm hết phần không gian còn lại */
 }
 
+/* Tiêu đề chính (Drones, Payloads, Software...) */
 .mm-prod-category {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600; /* Font đậm vừa phải, giống DJI */
   color: #181818;
-  margin-bottom: 6px;
+  margin-bottom: 6px; 
   line-height: 1.4;
 }
 
+/* Đoạn mô tả mờ ở dưới tiêu đề */
 .mm-prod-desc {
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 16px;
+  font-size: 12px;
+  color: #767676; /* Màu xám */
+  margin-bottom: 16px; /* Khoảng cách xuống list con bên dưới */
   font-weight: 400;
   display: block;
+  line-height: 1.4;
 }
 
 .mm-prod-list {
@@ -385,42 +396,33 @@
   margin: 0;
 }
 
+/* Khoảng cách giữa các sản phẩm con (VD: Mavic 3, Matrice 30...) */
 .mm-prod-item {
-  margin-bottom: 8px;
+  margin-bottom: 6px; 
 }
 
-.mm-prod-link {
-  font-size: 14px;
-  color: #555;
-  text-decoration: none;
-  cursor: pointer !important;
-  display: block; /* Mở rộng toàn vùng nhấn */
-  width: 100%;
-  padding: 6px 0;
-  transition: color 0.2s;
-  position: relative;
-  z-index: 2002; /* Cao hơn mọi lớp nền trong menu */
-}
-
-/* NÚT BẤM SẢN PHẨM TRONG MENU */
-.mm-prod-link-btn {
+/* STYLE CHO LINK SẢN PHẨM CON */
+.mm-prod-link,
+.mm-prod-link-btn { /* Dùng chung style cho cả thẻ <a> và <button> */
   background: none;
   border: none;
-  padding: 6px 0;
+  padding: 4px 0; /* Padding nhỏ để mở rộng vùng click chuột */
   font-size: 14px;
-  color: #555;
+  color: #555; /* Màu xám đen mặc định */
   text-align: left;
   cursor: pointer !important;
   display: block;
   width: 100%;
   transition: color 0.2s;
   position: relative;
-  z-index: 1600; /* Nằm trên cùng của lớp menu */
+  z-index: 1600;
+  text-decoration: none; /* Bỏ gạch chân */
 }
 
+/* Hiệu ứng khi di chuột qua */
+.mm-prod-link:hover,
 .mm-prod-link-btn:hover {
-  color: #0070d5;
-  text-decoration: underline;
+  color: #0070d5; /* Đổi màu xanh thương hiệu DJI */
 }
 
 .mm-prod-link:hover {
