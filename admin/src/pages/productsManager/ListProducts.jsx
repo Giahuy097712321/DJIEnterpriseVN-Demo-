@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; // <--- [QUAN TRỌNG 1] Import hook điều hướng
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   FaEdit,
@@ -14,7 +14,7 @@ import {
   FaLayerGroup,
   FaCompressAlt,
   FaExpandAlt,
-  FaMagic, // <--- [QUAN TRỌNG 2] Thêm icon cây đũa thần
+  FaMagic,
 } from "react-icons/fa";
 import "./ListProducts.css";
 
@@ -30,20 +30,17 @@ const CategoryIcon = ({ image }) => {
 
   const getImageUrl = (path) => {
     if (!path || path.trim() === "") return null;
-    
-    // Nếu là link full (http/https) thì dùng luôn
-    if (path.startsWith('http')) return path; 
-    
-    // Nếu là path tương đối, xử lý để tránh lỗi dư dấu /
-    const baseUrl = API_URL.endsWith('/') ? API_URL.slice(0, -1) : API_URL;
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    
+
+    if (path.startsWith("http")) return path;
+
+    const baseUrl = API_URL.endsWith("/") ? API_URL.slice(0, -1) : API_URL;
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+
     return `${baseUrl}${cleanPath}`;
   };
 
   const finalSrc = getImageUrl(image);
 
-  // Trả về ảnh nếu có link hợp lệ và không lỗi
   if (finalSrc && !error) {
     return (
       <img
@@ -57,8 +54,7 @@ const CategoryIcon = ({ image }) => {
       />
     );
   }
-  
-  // Trả về khung xám với Icon mặc định (giống placeholder của sản phẩm)
+
   return (
     <div className="cat-icon-placeholder">
       <FaLayerGroup />
@@ -67,7 +63,7 @@ const CategoryIcon = ({ image }) => {
 };
 
 export default function ListProducts() {
-  const navigate = useNavigate(); // <--- [QUAN TRỌNG 3] Khởi tạo hook điều hướng
+  const navigate = useNavigate();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -75,29 +71,32 @@ export default function ListProducts() {
   const [collapsedSeries, setCollapsedSeries] = useState({});
   const [showSeriesSuggestions, setShowSeriesSuggestions] = useState(false);
 
-  // State Danh mục (Cột trái)
+  // State Danh mục (Cột trái) - Đã thêm description
   const [isEditingCat, setIsEditingCat] = useState(false);
   const [catFormData, setCatFormData] = useState({
     id: "",
     name: "",
-    image: "", // <--- [MỚI] Thêm trường ảnh
+    image: "",
+    description: "",
     row: "top",
     order: 0,
   });
 
-  // 3. Trong Form Preview (Cột trái), thay đổi cách ẩn ảnh lỗi bằng State
   const [previewError, setPreviewError] = useState(false);
-  useEffect(() => { setPreviewError(false); }, [catFormData.image]);
+  useEffect(() => {
+    setPreviewError(false);
+  }, [catFormData.image]);
 
-  // 2. Sửa lỗi trong nút Hủy (Thiếu reset trường image)
+  // Nút Hủy - Đã thêm description
   const handleCancelEdit = () => {
     setIsEditingCat(false);
-    setCatFormData({ 
-      id: "", 
-      name: "", 
-      image: "", // Quan trọng: reset cả ảnh
-      row: "top", 
-      order: 0 
+    setCatFormData({
+      id: "",
+      name: "",
+      image: "",
+      description: "",
+      row: "top",
+      order: 0,
     });
   };
 
@@ -130,12 +129,11 @@ export default function ListProducts() {
     fetchData();
   }, []);
 
-  // Lọc danh sách Series để gợi ý
   const existingSeries = [
     ...new Set(
       data
         .flatMap((cat) => (cat.items || []).map((item) => item.series?.trim()))
-        .filter((s) => s && s !== "")
+        .filter((s) => s && s !== ""),
     ),
   ].sort();
 
@@ -145,11 +143,11 @@ export default function ListProducts() {
     setCatFormData({
       id: cat.id,
       name: cat.name,
-      image: cat.image || "", // <--- [MỚI] Đổ dữ liệu ảnh cũ vào form
+      image: cat.image || "",
+      description: cat.description || "", // Lấy mô tả từ data lên form
       row: cat.row || "top",
       order: cat.order || 0,
     });
-    // Cuộn lên đầu trang hoặc đến form để người dùng biết đang sửa
     document
       .querySelector(".ind-panel-form")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -167,12 +165,26 @@ export default function ListProducts() {
       const result = await res.json();
       if (result.success) {
         toast.success(result.message);
-        setCatFormData({ id: "", name: "", image: "", row: "top", order: 0 }); // <--- [MỚI] Reset form
+        setCatFormData({
+          id: "",
+          name: "",
+          description: "",
+          image: "",
+          row: "top",
+          order: 0,
+        });
         setIsEditingCat(false);
         fetchData();
+      } else {
+        // HIỂN THỊ LỖI NẾU BACKEND TỪ CHỐI
+        toast.error(
+          result.message || "Lỗi từ Backend: Không thể lưu danh mục!",
+        );
+        console.error("Lỗi chi tiết từ server:", result);
       }
     } catch (err) {
-      toast.error("Lỗi lưu danh mục");
+      toast.error("Lỗi kết nối đến máy chủ API");
+      console.error(err);
     }
   };
 
@@ -187,6 +199,8 @@ export default function ListProducts() {
       if (result.success) {
         toast.success(result.message);
         fetchData();
+      } else {
+        toast.error(result.message || "Không thể xóa danh mục");
       }
     } catch (err) {
       toast.error("Lỗi khi xóa");
@@ -237,9 +251,11 @@ export default function ListProducts() {
         setActiveAddFormCategoryId(null);
         setActiveEditItemId(null);
         fetchData();
+      } else {
+        toast.error(result.message || "Lỗi từ Backend khi lưu sản phẩm");
       }
     } catch (err) {
-      toast.error("Lỗi lưu sản phẩm");
+      toast.error("Lỗi kết nối máy chủ");
     }
   };
 
@@ -253,6 +269,8 @@ export default function ListProducts() {
       if (result.success) {
         toast.success(result.message);
         fetchData();
+      } else {
+        toast.error(result.message || "Không thể xóa sản phẩm");
       }
     } catch (err) {
       toast.error("Lỗi khi xóa");
@@ -265,19 +283,14 @@ export default function ListProducts() {
       return toast.info("Không thể sửa nhóm mặc định này");
 
     const newName = window.prompt("Nhập tên mới cho Series:", oldSeriesName);
-    if (
-      newName === null ||
-      newName.trim() === "" ||
-      newName === oldSeriesName
-    )
+    if (newName === null || newName.trim() === "" || newName === oldSeriesName)
       return;
 
     const category = data.find((c) => c.id === catId);
     if (!category) return;
 
-    // Lọc ra các item thuộc series cũ
     const itemsToUpdate = category.items.filter(
-      (i) => (i.series?.trim().toUpperCase() || "") === oldSeriesName
+      (i) => (i.series?.trim().toUpperCase() || "") === oldSeriesName,
     );
     if (itemsToUpdate.length === 0) return;
 
@@ -293,8 +306,8 @@ export default function ListProducts() {
               series: newName,
               categoryId: catId,
             }),
-          })
-        )
+          }),
+        ),
       );
       toast.success("Đã đổi tên Series thành công!");
       fetchData();
@@ -309,14 +322,14 @@ export default function ListProducts() {
       return toast.info("Không thể xóa nhóm mặc định này");
     if (
       !window.confirm(
-        `Xóa Series "${seriesName}"? Các sản phẩm sẽ trở thành sản phẩm lẻ.`
+        `Xóa Series "${seriesName}"? Các sản phẩm sẽ trở thành sản phẩm lẻ.`,
       )
     )
       return;
 
     const category = data.find((c) => c.id === catId);
     const itemsToUpdate = category.items.filter(
-      (i) => (i.series?.trim().toUpperCase() || "") === seriesName
+      (i) => (i.series?.trim().toUpperCase() || "") === seriesName,
     );
 
     setLoading(true);
@@ -327,8 +340,8 @@ export default function ListProducts() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ...item, series: "", categoryId: catId }),
-          })
-        )
+          }),
+        ),
       );
       toast.success("Đã xóa Series thành công!");
       fetchData();
@@ -350,8 +363,8 @@ export default function ListProducts() {
       const seriesNames = [
         ...new Set(
           (cat.items || []).map(
-            (i) => i.series?.toUpperCase() || "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)"
-          )
+            (i) => i.series?.toUpperCase() || "SẢN PHẨM LẺ (KHÔNG CÓ SERIES)",
+          ),
         ),
       ];
       seriesNames.forEach((s) => (newState[`${cat.id}-${s}`] = shouldCollapse));
@@ -377,10 +390,7 @@ export default function ListProducts() {
         <div className="form-title">
           <span>{isEditingCat ? "SỬA DANH MỤC" : "THÊM DANH MỤC"}</span>
           {isEditingCat && (
-            <button
-              className="btn-cancel"
-              onClick={handleCancelEdit}
-            >
+            <button className="btn-cancel" onClick={handleCancelEdit}>
               Hủy
             </button>
           )}
@@ -397,16 +407,33 @@ export default function ListProducts() {
               placeholder="VD: Flycam, Phụ kiện..."
             />
           </div>
-          
-          {/* --- [MỚI] INPUT ẢNH DANH MỤC --- */}
+
+          <div className="form-group">
+            <label className="form-label">Mô tả ngắn</label>
+            <input
+              className="form-control"
+              value={catFormData.description}
+              onChange={(e) =>
+                setCatFormData({ ...catFormData, description: e.target.value })
+              }
+              placeholder="VD: Công cụ bay cho công việc hàng ngày..."
+            />
+          </div>
+
           <div className="form-group">
             <label className="form-label">Link Ảnh Danh Mục</label>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               {catFormData.image && !previewError && (
-                <img 
-                  src={catFormData.image} 
-                  alt="" 
-                  style={{ width: "36px", height: "36px", objectFit: "contain", border: "1px solid #ddd", borderRadius: "4px" }}
+                <img
+                  src={catFormData.image}
+                  alt=""
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    objectFit: "contain",
+                    border: "1px solid #ddd",
+                    borderRadius: "4px",
+                  }}
                   onError={() => setPreviewError(true)}
                 />
               )}
@@ -421,7 +448,6 @@ export default function ListProducts() {
               />
             </div>
           </div>
-          {/* -------------------------------- */}
 
           <div className="form-group">
             <label className="form-label">Hàng hiển thị</label>
@@ -467,13 +493,39 @@ export default function ListProducts() {
             <div key={cat.id} className={`cat-card-wrapper level-0 ${cat.row}`}>
               <div className="cat-card-header">
                 <div className="cat-header-left">
-                  {/* --- [MỚI] HIỂN THỊ ẢNH NẾU CÓ --- */}
                   <CategoryIcon image={cat.image} />
-                  {/* --------------------------------- */}
-                  <span className="cat-title">{cat.name}</span>
-                  <span className={`badge-status ${cat.row}`}>
-                    {cat.row.toUpperCase()}
-                  </span>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "2px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <span className="cat-title">{cat.name}</span>
+                      <span className={`badge-status ${cat.row}`}>
+                        {cat.row.toUpperCase()}
+                      </span>
+                    </div>
+                    {cat.description && (
+                      <span
+                        style={{
+                          fontSize: "12px",
+                          color: "#64748b",
+                          fontWeight: "400",
+                        }}
+                      >
+                        {cat.description}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="cat-header-right">
@@ -537,7 +589,7 @@ export default function ListProducts() {
                             onBlur={() =>
                               setTimeout(
                                 () => setShowSeriesSuggestions(false),
-                                200
+                                200,
                               )
                             }
                             placeholder="Chọn hoặc nhập..."
@@ -553,7 +605,9 @@ export default function ListProducts() {
                                 .filter((s) =>
                                   s
                                     .toLowerCase()
-                                    .includes(itemFormData.series.toLowerCase())
+                                    .includes(
+                                      itemFormData.series.toLowerCase(),
+                                    ),
                                 )
                                 .map((s) => (
                                   <div
@@ -684,7 +738,6 @@ export default function ListProducts() {
                                 </div>
                               </div>
                               <div className="item-actions">
-                                {/* --- [NÚT CÂY ĐŨA THẦN MỚI] --- */}
                                 <button
                                   className="btn-icon-s"
                                   style={{
@@ -699,7 +752,6 @@ export default function ListProducts() {
                                 >
                                   <FaMagic />
                                 </button>
-                                {/* ------------------------------- */}
 
                                 <button
                                   className="btn-icon-s"
