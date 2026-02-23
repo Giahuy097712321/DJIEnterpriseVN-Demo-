@@ -42,4 +42,23 @@ router.get('/items', async (req, res) => {
     }
 });
 
+// 3. API lấy Sản phẩm theo ID (để lấy chi tiết sản phẩm)
+// URL: /api/products/items/:id
+router.get('/items/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        const item = await ProductItem.findByPk(id);
+        
+        if (!item) {
+            return res.status(404).json({ message: "Sản phẩm không tìm thấy" });
+        }
+
+        res.json(item);
+    } catch (error) {
+        console.error("Lỗi lấy sản phẩm:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
 module.exports = router;
