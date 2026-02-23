@@ -70,11 +70,22 @@ router.put('/admin/:id', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Category not found' });
     }
 
+    const oldNameVi = category.nameVi;
+
     category.nameEn = nameEn || category.nameEn;
     category.nameVi = nameVi || category.nameVi;
     category.order = order !== undefined ? order : category.order;
 
     await category.save();
+
+    if (nameVi !== undefined && nameVi !== oldNameVi) {
+      const Blog = require('../models/Blog');
+      await Blog.update(
+        { category: nameVi },
+        { where: { category: oldNameVi } }
+      );
+    }
+
     res.json({ success: true, data: category });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

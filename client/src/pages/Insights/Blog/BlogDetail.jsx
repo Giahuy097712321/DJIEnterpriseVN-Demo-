@@ -69,7 +69,7 @@ const BlogDetail = () => {
         <div className="blog-detail-hero-overlay" />
         <div className="blog-detail-hero-content">
           <div className="blog-breadcrumb">
-            <Link to="/">🏠</Link> / <Link to="/blog">Blog</Link> / <span>{getTitle(blog)}</span>
+            <Link to="/">Home</Link> / <Link to="/blog">Blog</Link> / <span>{getTitle(blog)}</span>
           </div>
           <h1 className="blog-detail-title">{getTitle(blog)}</h1>
         </div>

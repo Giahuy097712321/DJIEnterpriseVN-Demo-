@@ -133,7 +133,7 @@ const UserStoresList = () => {
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap" style={{ gap: 15 }}>
         <h2 className="mb-0">
-          <FaBlog className="mr-2" /> Quản Lý User Stores
+          <FaBlog className="mr-2" /> Quản Lý User Stories
         </h2>
         <Link to="/user-stores/add" className="btn btn-primary">
           <FaPlus className="mr-1" /> Thêm User Store
