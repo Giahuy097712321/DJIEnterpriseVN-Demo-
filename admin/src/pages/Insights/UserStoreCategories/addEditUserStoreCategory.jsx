@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FaSave, FaArrowLeft, FaTags, FaListOl, FaTimes, FaSpinner } from "react-icons/fa";
-import "../Insights/News/news-admin.css";
+import "../News/news-admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 

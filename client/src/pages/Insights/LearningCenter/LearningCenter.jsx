@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { FaSearch } from 'react-icons/fa';
-import { useLanguage } from "../../context/LanguageContext";
+import { useLanguage } from "../../../context/LanguageContext";
 import "./learningCenter.css";
 
 const API_URL = import.meta.env.VITE_API_URL;

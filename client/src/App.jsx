@@ -43,10 +43,10 @@ import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
 import Blog from "./pages/Insights/Blog/Blog";
 import BlogDetail from "./pages/Insights/Blog/BlogDetail";
-import UserStores from "./pages/UserStores/UserStores";
-import UserStoresDetail from "./pages/UserStores/UserStoresDetail";
-import LearningCenter from "./pages/LearningCenter/LearningCenter";
-import LearningCenterDetail from "./pages/LearningCenter/LearningCenterDetail";
+import UserStores from "./pages/Insights/UserStores/UserStores";
+import UserStoresDetail from "./pages/Insights/UserStores/UserStoresDetail";
+import LearningCenter from "./pages/Insights/LearningCenter/LearningCenter";
+import LearningCenterDetail from "./pages/Insights/LearningCenter/LearningCenterDetail";
 import Events from "./pages/Events/events";
 import EventDetail from "./pages/Events/eventDetail";
 import Comparison from "./pages/Comparison/comparison";
@@ -122,7 +122,7 @@ function App() {
           <Route path="/product/:id" element={<ProductDetail />} />
 
           {/* 3. Trang Specs */}
-          <Route path="/matrice-400-specs" element={<ProductSpecs />} />
+          <Route path="/product/:productId/specs" element={<ProductSpecs />} />
 
           <Route path="/comparison" element={<Comparison />} />
 
