@@ -28,11 +28,18 @@ router.get("/", async (req, res) => {
 // POST /api/product-manager/category/save - Thêm/Sửa Danh mục
 router.post("/category/save", async (req, res) => {
   try {
-    const { id, name, row, order } = req.body;
+    // [ĐÃ SỬA]: Thêm description và image vào đây
+    const { id, name, description, image, row, order } = req.body; 
+    
     if (id) {
-      await ProductCategory.update({ name, row, order }, { where: { id } });
+      // [ĐÃ SỬA]: Cập nhật cả description và image
+      await ProductCategory.update(
+        { name, description, image, row, order }, 
+        { where: { id } }
+      );
     } else {
-      await ProductCategory.create({ name, row, order });
+      // [ĐÃ SỬA]: Thêm mới cả description và image
+      await ProductCategory.create({ name, description, image, row, order });
     }
     res.json({ success: true, message: "Lưu danh mục thành công!" });
   } catch (err) {

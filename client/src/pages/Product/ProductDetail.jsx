@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { MdOutlineReplay } from "react-icons/md";
 import "./ProductDetail.css";
+// import ProductHeader from "..."; // Đừng quên import ProductHeader của ông ở đây nếu cần nhé!
 
 // --- CÁC HÀM HELPER ---
 const getYouTubeId = (url) => {
@@ -25,7 +26,7 @@ const isHTML = (str) => {
   return Array.from(doc.body.childNodes).some((node) => node.nodeType === 1);
 };
 
-// --- COMPONENT VIDEO ZIGZAG ---
+// --- COMPONENT CON ---
 const ZigzagVideo = ({ src }) => {
   const videoRef = useRef(null);
   const [showReplay, setShowReplay] = useState(false);
@@ -41,12 +42,36 @@ const ZigzagVideo = ({ src }) => {
   );
 };
 
-// --- COMPONENT FEATURE BANNER (DJI HERO STYLE) ---
+const MainHeroSection = ({ data }) => {
+  const mediaType = getMediaType(data.image);
+  const ytId = mediaType === "youtube" ? getYouTubeId(data.image) : null;
+
+  return (
+    <div className="pd-main-hero-container">
+      <div className="pd-main-hero-bg">
+        {mediaType === "video" && <video src={data.image} autoPlay muted loop playsInline />}
+        {mediaType === "youtube" && ytId && (
+          <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>
+        )}
+        {mediaType === "image" && <img src={data.image} alt="" />}
+        <div className="pd-main-hero-overlay"></div>
+      </div>
+      <div className="pd-main-hero-content animate-fade">
+        {data.subtitle && <p className="pd-main-hero-subtitle">{data.subtitle}</p>}
+        {data.mainTitle && <h1 className="pd-main-hero-title">{data.mainTitle}</h1>}
+        {data.description && <p className="pd-main-hero-desc">{data.description}</p>}
+        {data.buttonText && (
+          <a href={data.buttonLink || "#"} className="pd-main-hero-btn">{data.buttonText}</a>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const FeatureBanner = ({ section }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
   const headerPos = section.headerPos || 'top';
-  
   const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
   const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
 
@@ -66,22 +91,11 @@ const FeatureBanner = ({ section }) => {
       <div className="pd-hero-media-wrapper">
         <div className="pd-hero-media">
             {mediaType === "video" && <video src={section.image} autoPlay muted loop playsInline />}
-            {mediaType === "youtube" && ytId && (
-                <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>
-            )}
+            {mediaType === "youtube" && ytId && <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>}
             {mediaType === "image" && <img src={section.image} alt="" />}
         </div>
         <div className="pd-hero-overlay">
-            <div 
-              style={{
-                position: "absolute",
-                top: `${gapY}%`,
-                bottom: `${gapY}%`,
-                left: `${gapX}%`,
-                right: `${gapX}%`,
-                pointerEvents: "none"
-              }}
-            >
+            <div style={{ position: "absolute", top: `${gapY}%`, bottom: `${gapY}%`, left: `${gapX}%`, right: `${gapX}%`, pointerEvents: "none" }}>
               {section.items?.map((item) => (
               <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={{ color: item.color || "#ffffff" }}>
                   <span className="stat-title">{item.title}</span>
@@ -96,11 +110,11 @@ const FeatureBanner = ({ section }) => {
   );
 };
 
-// --- COMPONENT TAB SECTION ---
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
   const tabs = data.tabs || [];
   const currentTab = tabs[activeTab];
+  
   useEffect(() => {
     let timer;
     if (currentTab && getMediaType(currentTab.image) === "image") {
@@ -123,9 +137,7 @@ const TabSection = ({ data }) => {
       </div>
       <div className="pd-tab-nav">
         {tabs.map((tab, idx) => (
-          <button key={tab.id} className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`} onClick={() => setActiveTab(idx)}>
-            {tab.label}
-          </button>
+          <button key={tab.id} className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`} onClick={() => setActiveTab(idx)}>{tab.label}</button>
         ))}
       </div>
       <div className="pd-tab-desc">{currentTab.description}</div>
@@ -133,20 +145,16 @@ const TabSection = ({ data }) => {
   );
 };
 
-// --- COMPONENT ACCESSORY (MASTER-DETAIL) ---
 const AccessorySection = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const accessories = data.items || data.accessories || [];
   const activeAcc = accessories[activeIndex];
-
   if (!activeAcc || accessories.length === 0) return null;
 
   return (
     <div className="pd-accessory-container">
       <h2 className="pd-accessory-main-title">{data.title}</h2>
-      
       <div className="pd-accessory-grid">
-        {/* Cột Master (Bên trái) - Luôn hiển thị ảnh chính */}
         <div className="pd-acc-master animate-fade" key={activeAcc.id}>
           <div className="pd-acc-image-wrapper">
             {activeAcc.image && <img src={activeAcc.image} alt={activeAcc.title} />}
@@ -154,23 +162,14 @@ const AccessorySection = ({ data }) => {
           <h3 className="pd-acc-title">{activeAcc.title}</h3>
           <p className="pd-acc-desc">{activeAcc.description}</p>
           {activeAcc.buttonText && (
-            <a href={activeAcc.buttonLink || "#"} className="pd-acc-btn">
-              {activeAcc.buttonText}
-            </a>
+            <a href={activeAcc.buttonLink || "#"} className="pd-acc-btn">{activeAcc.buttonText}</a>
           )}
         </div>
-
-        {/* Cột Thumbnails (Bên phải) */}
         <div className="pd-acc-thumbnails">
           {accessories.map((acc, index) => (
-            <div 
-              key={acc.id} 
-              className={`pd-acc-thumb-card ${activeIndex === index ? 'active' : ''}`}
-              onClick={() => setActiveIndex(index)}
-            >
+            <div key={acc.id} className={`pd-acc-thumb-card ${activeIndex === index ? 'active' : ''}`} onClick={() => setActiveIndex(index)}>
               <h4 className="pd-acc-thumb-title">{acc.title}</h4>
               <div className="pd-acc-thumb-img">
-                {/* SỬA LẠI: Ưu tiên ảnh thumbImage, nếu không có mới dùng image */}
                 {(acc.thumbImage || acc.image) && <img src={acc.thumbImage || acc.image} alt={acc.title} />}
               </div>
             </div>
@@ -180,6 +179,7 @@ const AccessorySection = ({ data }) => {
     </div>
   );
 };
+
 const ZigzagItem = ({ section, isReverse }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
@@ -188,9 +188,7 @@ const ZigzagItem = ({ section, isReverse }) => {
     <div className={`pd-block ${isReverse ? "reverse" : ""}`}>
       <div className="pd-image">
         {mediaType === "video" && <ZigzagVideo src={section.image} />}
-        {mediaType === "youtube" && ytId && (
-          <div style={{ aspectRatio: "16/9" }}><iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}`} frameBorder="0" allowFullScreen></iframe></div>
-        )}
+        {mediaType === "youtube" && ytId && <div style={{ aspectRatio: "16/9" }}><iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}`} frameBorder="0" allowFullScreen></iframe></div>}
         {mediaType === "image" && <img src={section.image} alt={section.title} />}
       </div>
       <div className="pd-content">
@@ -204,53 +202,116 @@ const ZigzagItem = ({ section, isReverse }) => {
   );
 };
 
-// --- MAIN COMPONENT ---
+// --- COMPONENT GỐC ---
 const ProductDetail = () => {
   const { id } = useParams();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeGroupId, setActiveGroupId] = useState(null);
+  
+  // --- State quản lý ẩn/hiện thanh Sidebar ---
+  const [showSidebar, setShowSidebar] = useState(false);
+  
   const API_URL = "http://localhost:5000";
 
   useEffect(() => {
     fetch(`${API_URL}/api/product-manager/layout/${id}`)
       .then((res) => res.json())
       .then((result) => {
-        if (result.success) setSections(Array.isArray(result.data) ? result.data : []);
+        if (result.success)
+          setSections(Array.isArray(result.data) ? result.data : []);
         setLoading(false);
-      }).catch(() => setLoading(false));
+      })
+      .catch(() => setLoading(false));
   }, [id]);
 
-  const groupedSections = useMemo(() => {
-    const groups = sections.filter((s) => s.type === "group");
-    if (groups.length === 0 && sections.length > 0) return [{ id: "default", title: "Tổng quan", children: sections, isVirtual: true }];
-    return groups.map((group) => ({ ...group, children: sections.filter((child) => child.parent_id === group.id) }));
-  }, [sections]);
+  // Lọc riêng các Item ngoài cùng (Root) và các Nhóm (Group)
+  const rootItems = useMemo(
+    () => sections.filter((s) => !s.parent_id),
+    [sections],
+  );
+  const navGroups = useMemo(
+    () => sections.filter((s) => s.type === "group"),
+    [sections],
+  );
 
+  // --- Logic xử lý cuộn chuột ẩn/hiện Sidebar ---
   useEffect(() => {
     const handleScroll = () => {
       const groupElements = document.querySelectorAll(".pd-group-section");
+      
+      // 1. Logic đổi màu Active cho dấu chấm tròn
       let currentId = null;
       groupElements.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight / 2 && rect.bottom > 100) currentId = el.id;
+        if (rect.top < window.innerHeight / 2 && rect.bottom > 100)
+          currentId = el.id;
       });
       if (currentId) setActiveGroupId(currentId);
+
+      // 2. Logic Ẩn/Hiện thanh Sidebar
+      if (groupElements.length > 0) {
+        const firstRect = groupElements[0].getBoundingClientRect();
+        const lastRect = groupElements[groupElements.length - 1].getBoundingClientRect();
+        
+        // Hiện Sidebar khi phần đầu của Nhóm đầu tiên lọt vào 80% màn hình, 
+        // và ẩn đi khi phần đuôi của Nhóm cuối cùng trôi qua khỏi màn hình.
+        if (firstRect.top < window.innerHeight * 0.8 && lastRect.bottom > window.innerHeight * 0.2) {
+          setShowSidebar(true);
+        } else {
+          setShowSidebar(false);
+        }
+      } else {
+        setShowSidebar(false);
+      }
     };
+
     window.addEventListener("scroll", handleScroll);
+    // Tính toán 1 lần ngay khi load để ẩn/hiện chính xác lúc vừa vào trang
+    setTimeout(handleScroll, 100); 
+    
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [groupedSections]);
+  }, [navGroups]);
+
+  // Hàm render chung để tránh lặp code
+  const renderBlock = (child, index) => {
+    if (child.type === "main_hero")
+      return <MainHeroSection key={child.id} data={child} />;
+    if (child.type === "tab_feature")
+      return <TabSection key={child.id} data={child} />;
+    if (child.type === "hero_feature")
+      return <FeatureBanner key={child.id} section={child} />;
+    if (child.type === "accessory_block")
+      return <AccessorySection key={child.id} data={child} />;
+    return (
+      <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
+    );
+  };
 
   if (loading) return <div className="pd-loading">Đang tải...</div>;
 
   return (
     <main className="product-detail-wrapper">
+      
+      {/* Navbar con của sản phẩm */}
+      {/* <ProductHeader /> */} 
+      
       <div className="pd-layout-container">
-        {!groupedSections[0]?.isVirtual && (
-          <aside className="pd-sidebar-nav">
+        {/* Gắn class động 'show' vào Sidebar */}
+        {navGroups.length > 0 && (
+          <aside className={`pd-sidebar-nav ${showSidebar ? "show" : ""}`}>
             <div className="pd-nav-track">
-              {groupedSections.map((group) => (
-                <div key={group.id} className={`pd-nav-item ${activeGroupId === String(group.id) ? "active" : ""}`} onClick={() => window.scrollTo({ top: document.getElementById(group.id).offsetTop - 80, behavior: "smooth" })}>
+              {navGroups.map((group) => (
+                <div
+                  key={group.id}
+                  className={`pd-nav-item ${activeGroupId === String(group.id) ? "active" : ""}`}
+                  onClick={() =>
+                    window.scrollTo({
+                      top: document.getElementById(group.id).offsetTop - 80, 
+                      behavior: "smooth",
+                    })
+                  }
+                >
                   <span className="pd-nav-text">{group.title}</span>
                 </div>
               ))}
@@ -259,19 +320,35 @@ const ProductDetail = () => {
         )}
 
         <div className="pd-content-area">
-          {groupedSections.map((group) => (
-            <section key={group.id} id={group.id} className="pd-group-section">
-              <div className="pd-group-content">
-                {group.children.map((child, index) => {
-                  if (child.type === "tab_feature") return <TabSection key={child.id} data={child} />;
-                  if (child.type === "hero_feature") return <FeatureBanner key={child.id} section={child} />;
-                  /* Render Accessory Block */
-                  if (child.type === "accessory_block") return <AccessorySection key={child.id} data={child} />;
-                  return <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />;
-                })}
-              </div>
-            </section>
-          ))}
+          {/* Duyệt toàn bộ các Khối ở ngoài cùng (Root) */}
+          {rootItems.map((item, index) => {
+            // Nếu là Nhóm, in ra Nhóm và các con bên trong
+            if (item.type === "group") {
+              const children = sections.filter(
+                (child) => child.parent_id === item.id,
+              );
+              return (
+                <section
+                  key={item.id}
+                  id={item.id}
+                  className="pd-group-section"
+                >
+                  <div className="pd-group-content">
+                    {children.map((child, cIdx) => renderBlock(child, cIdx))}
+                  </div>
+                </section>
+              );
+            }
+
+            // Nếu không phải nhóm (Khối chỏng chơ), in thẳng ra màn hình luôn
+            else {
+              return (
+                <div key={item.id} className="pd-standalone-block">
+                  {renderBlock(item, index)}
+                </div>
+              );
+            }
+          })}
         </div>
       </div>
     </main>
