@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { MdOutlineReplay } from "react-icons/md";
+import ProductHeader from "./ProductHeader";
 import "./ProductDetail.css";
 
 // --- CÁC HÀM HELPER ---
@@ -245,6 +246,7 @@ const ProductDetail = () => {
 
   return (
     <main className="product-detail-wrapper">
+      <ProductHeader />
       <div className="pd-layout-container">
         {!groupedSections[0]?.isVirtual && (
           <aside className="pd-sidebar-nav">
