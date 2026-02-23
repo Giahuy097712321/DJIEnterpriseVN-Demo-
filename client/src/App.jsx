@@ -34,6 +34,7 @@ import Product from "./pages/Product/product";
 // --- [QUAN TRỌNG] IMPORT TRANG CHI TIẾT SẢN PHẨM ---
 // (Hãy đảm bảo bạn đã tạo file này ở đúng đường dẫn src/pages/ProductDetail.jsx)
 import ProductDetail from "./pages/Product/ProductDetail"; 
+import ProductSpecs from "./pages/Product/ProductSpecs";
 
 import DataSecurity from "./pages/Support/DataSecurity/dataSecurity";
 import ServiceRequest from "./pages/Support/ServiceRequest/serviceRequest";
@@ -119,6 +120,9 @@ function App() {
           {/* 2. [MỚI] Trang chi tiết sản phẩm (Zigzag Layout) */}
           {/* URL sẽ dạng /product/14, khớp với :id */}
           <Route path="/product/:id" element={<ProductDetail />} />
+
+          {/* 3. Trang Specs */}
+          <Route path="/matrice-400-specs" element={<ProductSpecs />} />
 
           <Route path="/comparison" element={<Comparison />} />
 
