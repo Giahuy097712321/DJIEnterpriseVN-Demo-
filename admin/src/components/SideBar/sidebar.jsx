@@ -156,7 +156,7 @@ const Sidebar = () => {
           {activeTab === 16 && openSub && (
             <ul className="submenu">
               <li><Link to="/blogs">Danh sách blog</Link></li>
-              <li><Link to="/blogs/add">Thêm blog</Link></li>
+              <li><Link to="/blog-categories">Danh mục blog</Link></li>
             </ul>
           )}
         </li>
@@ -171,7 +171,7 @@ const Sidebar = () => {
           {activeTab === 17 && openSub && (
             <ul className="submenu">
               <li><Link to="/user-stores">Danh sách user stores</Link></li>
-              <li><Link to="/user-stores/add">Thêm user store</Link></li>
+              <li><Link to="/user-store-categories">Danh mục User Stores</Link></li>
             </ul>
           )}
         </li>
@@ -186,7 +186,7 @@ const Sidebar = () => {
           {activeTab === 18 && openSub && (
             <ul className="submenu">
               <li><Link to="/learning-centers">Danh sách learning centers</Link></li>
-              <li><Link to="/learning-centers/add">Thêm learning center</Link></li>
+              <li><Link to="/learning-center-categories">Danh mục Learning Center</Link></li>
             </ul>
           )}
         </li>

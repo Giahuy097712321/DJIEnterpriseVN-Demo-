@@ -5,7 +5,7 @@ import {
   FaPlus,
   FaEdit,
   FaTrash,
-  FaSyncAlt,
+  FaRedo,
   FaSearch,
   FaFilter,
   FaStar,
@@ -216,7 +216,7 @@ const NewsList = () => {
                 onClick={fetchNews}
                 className="btn btn-outline-secondary btn-sm btn-block"
               >
-                <FaSyncAlt className="mr-1" /> Làm mới
+                <FaRedo className="mr-1" /> Làm mới
               </button>
             </div>
           </div>

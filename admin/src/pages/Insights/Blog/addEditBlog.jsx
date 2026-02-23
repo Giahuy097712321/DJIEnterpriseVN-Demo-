@@ -49,6 +49,7 @@ const AddEditBlog = ({ isEdit = false }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
+  const [categories, setCategories] = useState([]);
 
   const [formData, setFormData] = useState({
     titleEn: "",
@@ -65,6 +66,24 @@ const AddEditBlog = ({ isEdit = false }) => {
     isFeatured: false,
     isActive: true,
   });
+
+  // Fetch categories
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/blog-categories`);
+        const data = await res.json();
+
+        if (data.success) {
+          setCategories(data.data || []);
+        }
+      } catch (err) {
+        console.error("Failed to load categories:", err);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   // Fetch blog if editing
   useEffect(() => {
@@ -244,9 +263,11 @@ const AddEditBlog = ({ isEdit = false }) => {
                     required
                   >
                     <option value="">-- Chọn danh mục --</option>
-                    <option value="Blog">Blog</option>
-                    <option value="User Stories">User Stories</option>
-                    <option value="Learning Center">Learning Center</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.nameVi}>
+                        {cat.nameVi}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import {
   FaPlus,
   FaEdit,
   FaTrash,
-  FaSyncAlt,
+  FaRedo,
   FaSearch,
   FaTags,
 } from "react-icons/fa";
@@ -119,7 +119,7 @@ const NewsCategoriesList = () => {
                 onClick={fetchCategories}
                 className="btn btn-outline-secondary btn-sm btn-block"
               >
-                <FaSyncAlt className="mr-1" /> Làm mới
+                <FaRedo className="mr-1" /> Làm mới
               </button>
             </div>
           </div>
