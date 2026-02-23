@@ -163,6 +163,27 @@ const Navigation = () => {
           </div>
 
           <div className="nav-buttons">
+            <div 
+              className="lang-dropdown"
+              onMouseEnter={() => setLangOpen(true)}
+              onMouseLeave={() => setLangOpen(false)}
+            >
+              <button className="lang-btn">
+                <MdLanguage size={20} />
+                <span>{lang === 'vi' ? 'VN' : 'EN'}</span>
+              </button>
+              
+              {langOpen && (
+                <div className="lang-menu">
+                  <div className={`lang-item ${lang === 'vi' ? 'active' : ''}`} onClick={() => { setLang('vi'); setLangOpen(false); }}>
+                    Tiếng Việt
+                  </div>
+                  <div className={`lang-item ${lang === 'en' ? 'active' : ''}`} onClick={() => { setLang('en'); setLangOpen(false); }}>
+                    English
+                  </div>
+                </div>
+              )}
+            </div>
             <Link to="/contact" className="btn-contact" onClick={handleLinkClick}>Liên hệ</Link>
           </div>
         </div>
@@ -204,7 +225,7 @@ const Navigation = () => {
               </div>
             )}
 
-            {/* 2. Sản phẩm (Phần đã sửa lỗi /product/undefined) */}
+            {/* 2. Sản phẩm */}
             {menuData[hoveredMenu].type === "product-complex" && (
               <div className="mm-product-layout">
                 {[menuData[hoveredMenu].topRow, menuData[hoveredMenu].bottomRow].map((row, rIdx) => (
@@ -213,10 +234,23 @@ const Navigation = () => {
                       {row?.map((col, idx) => (
                         <div key={idx} className="mm-prod-card">
                           <div className="mm-prod-img-wrapper">
-                            <img src={col.image} alt={col.name || col.category} className={rIdx === 0 ? "mm-prod-img" : "mm-prod-icon"} />
+                            {col.image && (
+                              <img 
+                                src={col.image} 
+                                alt={col.name || col.category} 
+                                className="mm-prod-img" /* Dùng chung class để ảnh đồng đều */
+                                onError={(e) => e.target.style.display = "none"}
+                              />
+                            )}
                           </div>
                           <div className="mm-prod-content">
                             <h4 className="mm-prod-category">{col.category || col.name}</h4>
+                            
+                            {/* BỔ SUNG HIỂN THỊ DESCRIPTION NHƯ ẢNH MẪU */}
+                            {(col.description || col.desc) && (
+                              <span className="mm-prod-desc">{col.description || col.desc}</span>
+                            )}
+
                             <ul className="mm-prod-list">
                               {col.items?.map((item, iIdx) => {
                                 const label = typeof item === "object" ? (item.name || item.label) : item;

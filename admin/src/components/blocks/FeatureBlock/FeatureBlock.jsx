@@ -150,7 +150,13 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 />
               )}
               {mediaType === "image" && (
-                <img src={section.image} alt="Preview" />
+                <img 
+                  src={section.image} 
+                  alt="Preview" 
+                  onError={(e) => {
+                    e.target.src = "https://via.placeholder.com/800x450?text=Lỗi+Link+Ảnh"; // Hiện thông báo lỗi
+                  }}
+                />
               )}
               {!section.image && (
                 <div className="fb-empty-state-media">

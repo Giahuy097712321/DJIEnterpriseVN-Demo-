@@ -10,7 +10,7 @@ router.get('/categories', async (req, res) => {
     try {
         const categories = await ProductCategory.findAll({
             order: [['order', 'ASC']], // Sắp xếp theo thứ tự
-            attributes: ['id', 'name'] // Chỉ lấy id và tên
+            attributes: ['id', 'name', 'image'] // Lấy thêm image
         });
         res.json(categories);
     } catch (error) {
