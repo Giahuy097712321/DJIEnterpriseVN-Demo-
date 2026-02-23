@@ -7,7 +7,8 @@
   width: 100%;
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
-  position: sticky ;
+  position: sticky;
+  top: 0;
   z-index: 2000;
   height: 64px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -18,7 +19,7 @@
   margin: 0 auto;
   padding: 0 24px;
   position: relative;
-  z-index: 20;
+  z-index: 2001; /* Tăng nhẹ để luôn trên overlay */
   background-color: #fff;
   height: 100%;
 }
@@ -39,7 +40,7 @@
   color: inherit;
   margin-right: 40px;
   position: relative;
-  z-index: 52; /* Cao hơn mọi thứ */
+  z-index: 2005;
 }
 .nav-logo-img {
   height: 24px;
@@ -85,7 +86,7 @@
   align-items: center;
   /* QUAN TRỌNG: Z-Index cao để click được */
   position: relative;
-  z-index: 50; 
+  z-index: 2002; 
 }
 
 .nav-link {
@@ -101,7 +102,7 @@
   padding: 0 4px;
   cursor: pointer; /* Bắt buộc hiện hình bàn tay */
   position: relative;
-  z-index: 51; /* Cao hơn nav-item một chút */
+  z-index: 2003;
 }
 
 .nav-link:hover,
@@ -116,7 +117,7 @@
   align-items: center;
   gap: 12px;
   position: relative;
-  z-index: 52;
+  z-index: 2005;
 }
 
 @media (min-width: 768px) {
@@ -172,23 +173,17 @@
   top: 64px;
   width: 100%;
   background-color: #fff;
-  border-top: 1px solid #f0f0f0;
   border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  /* Z-Index thấp hơn .nav-item (50) để không che mất nút menu */
-  z-index: 10;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  z-index: 1999; /* Dưới Navbar nhưng trên trang */
+  pointer-events: auto !important; /* QUAN TRỌNG: Cho phép tương tác chuột */
+  
   animation: slideDown 0.2s ease-out;
 }
 
 @keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .mega-menu-content {
@@ -316,29 +311,25 @@
   flex-direction: column;
   padding: 40px 0;
   width: 100%;
+  pointer-events: auto;
 }
 
 .mm-prod-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  gap: 0; 
 }
 
 .mm-prod-divider {
   height: 1px;
   background-color: #e5e7eb;
-  margin: 40px 0;
-  width: 100%;
+  margin: 30px 0;
 }
 
 .mm-prod-card {
   display: flex;
-  align-items: flex-start;
   gap: 20px;
+  padding: 0 32px;
   border-right: 1px solid #e5e7eb;
-  padding-left: 32px;
-  padding-right: 10px;
 }
 
 .mm-prod-card:first-child {
@@ -359,6 +350,12 @@
 .mm-prod-img {
   width: 100%;
   height: auto;
+  object-fit: contain;
+}
+
+.mm-prod-icon {
+  width: 60px;
+  height: 60px;
   object-fit: contain;
 }
 
@@ -396,13 +393,39 @@
   font-size: 14px;
   color: #555;
   text-decoration: none;
+  cursor: pointer !important;
+  display: block; /* Mở rộng toàn vùng nhấn */
+  width: 100%;
+  padding: 6px 0;
   transition: color 0.2s;
+  position: relative;
+  z-index: 2002; /* Cao hơn mọi lớp nền trong menu */
+}
+
+/* NÚT BẤM SẢN PHẨM TRONG MENU */
+.mm-prod-link-btn {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 14px;
+  color: #555;
+  text-align: left;
+  cursor: pointer !important;
   display: block;
-  font-weight: 400;
+  width: 100%;
+  transition: color 0.2s;
+  position: relative;
+  z-index: 1600; /* Nằm trên cùng của lớp menu */
+}
+
+.mm-prod-link-btn:hover {
+  color: #0070d5;
+  text-decoration: underline;
 }
 
 .mm-prod-link:hover {
   color: #0070d5;
+  text-decoration: underline;
 }
 
 /* --- ECOSYSTEM & SIMPLE LAYOUT --- */
