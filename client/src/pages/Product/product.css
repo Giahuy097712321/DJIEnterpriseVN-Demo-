@@ -193,6 +193,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Ensure text is vertically centered across browsers */
+  line-height: 1;
+  height: 40px;
+  padding: 0 20px;
   box-sizing: border-box;
   height: 40px;
   white-space: nowrap;
