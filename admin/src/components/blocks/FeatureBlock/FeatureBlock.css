@@ -574,6 +574,83 @@ input[type="color"]:hover::-webkit-color-swatch {
   animation: popIn 0.2s ease-out;
 }
 
+/* =========================================
+   EXTRACTED STYLES (FROM JSX)
+   ========================================= */
+
+/* --- Header Tools --- */
+.fb-card-header-margin { margin-bottom: 20px; }
+.fb-tools-wrapper { display: flex; gap: 15px; margin-bottom: 15px; }
+.fb-tool-item { flex: 1; margin: 0; }
+.fb-label-orange { color: #e59934; }
+.fb-label-green { color: #2ecc71; }
+
+/* --- Title & Color Picker --- */
+.fb-title-input-wrapper { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.fb-input-flex { flex: 1; margin: 0; }
+.fb-color-picker-wrapper { display: flex; flexDirection: column; alignItems: center; }
+.fb-color-label { font-size: 9px; color: #64748b; }
+.fb-color-input { width: 30px; height: 30px; padding: 0; cursor: pointer; border: none; background: transparent; }
+
+/* --- Sub Features Panel --- */
+.fb-sub-features-panel { margin-top: 15px; padding: 15px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.fb-sub-features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+.fb-sub-feature-card { display: flex; flex-direction: column; gap: 5px; padding: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; }
+.fb-sub-feature-header { display: flex; justify-content: space-between; }
+.fb-sub-feature-input { margin: 0; font-weight: bold; }
+.fb-sub-feature-textarea { margin: 0; font-size: 11px; }
+.fb-add-sub-feature-btn { min-height: 40px; padding: 10px; margin-top: 15px; }
+
+/* --- Media Control --- */
+.fb-media-input { margin-top: 15px; }
+
+/* --- Overlay Control --- */
+.fb-overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.fb-cols-selector { display: flex; align-items: center; gap: 10px; }
+.fb-cols-label { font-size: 12px; font-weight: bold; color: #64748b; }
+.fb-cols-select { min-width: 60px; }
+
+/* --- Icon Items --- */
+.fb-icon-header { align-items: center; margin-bottom: 10px; }
+.fb-icon-label { margin-left: 10px; font-weight: 600; }
+.fb-icon-input-link { font-size: 11px; margin-bottom: 5px; }
+.fb-icon-input-title { font-weight: bold; margin-bottom: 5px; }
+.fb-icon-input-desc { font-size: 11px; margin-bottom: 0; }
+.fb-add-icon-btn { margin-top: 15px; min-height: 60px; }
+
+/* --- Related Products --- */
+.fb-related-label { display: block; margin-bottom: 15px; }
+.fb-product-header { margin-bottom: 15px; }
+.fb-product-thumb-wrapper { display: flex; gap: 15px; align-items: center; flex: 1; }
+.fb-product-thumb-cursor { cursor: pointer; }
+.fb-product-img { width: 100%; height: 100%; object-fit: contain; }
+.fb-product-input-wrapper { flex: 1; }
+.fb-product-input-title { font-weight: 600; margin-bottom: 5px; }
+.fb-product-remove-btn { align-self: flex-start; }
+.fb-product-textarea { margin-bottom: 10px; font-size: 12px; }
+.fb-product-input-link { font-size: 11px; }
+.fb-add-product-btn { margin-top: 15px; min-height: 60px; }
+
+/* --- Live Preview Styles --- */
+.fb-preview-container-col { display: flex; flex-direction: column; }
+
+.fb-preview-header-title { font-size: 18px; margin: 0; }
+.fb-preview-header-desc { font-size: 12px; color: #666; margin: 0; }
+
+.fb-preview-header-title-block { font-size: 18px; margin: 0 0 10px 0; }
+.fb-preview-header-desc-block { font-size: 12px; color: #666; margin: 0 0 15px 0; }
+
+.fb-preview-features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fb-preview-feature-title { font-size: 12px; display: block; }
+.fb-preview-feature-desc { font-size: 10px; color: #888; }
+
+.fb-preview-overlay-center { display: flex; align-items: center; justify-content: center; }
+.fb-preview-icon-grid { display: grid; gap: 15px; width: 80%; }
+.fb-preview-icon-item { text-align: center; color: #fff; }
+.fb-preview-icon-img { height: 30px; margin: 0 auto 5px auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); }
+.fb-preview-icon-title { font-size: 12px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+.fb-preview-icon-desc { font-size: 9px; opacity: 0.8; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+
 @keyframes popIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }

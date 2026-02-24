@@ -21,13 +21,14 @@ const TabFeatureBlock = ({
         </button>
       </div>
 
-      <div className="tf-title-wrapper">
-        <label className="pb-label">TIÊU ĐỀ LỚN</label>
-        <div className="tf-input-group">
+      <div className="tf-title-wrapper" style={{ marginBottom: "20px" }}>
+        <label className="pb-label">TIÊU ĐỀ LỚN & MÔ TẢ CHUNG</label>
+        <div className="tf-input-group" style={{ marginBottom: "10px" }}>
           <input
             className="pb-input large tf-input-flex"
-            value={section.title}
+            value={section.title || ""}
             onChange={(e) => onUpdate(index, "title", e.target.value)}
+            placeholder="Ví dụ: Next-Gen Intelligent Battery Station"
           />
           <div className="tf-color-picker-group">
             <span className="tf-color-label">Màu chữ</span>
@@ -40,10 +41,65 @@ const TabFeatureBlock = ({
             />
           </div>
         </div>
+        <textarea
+          className="pb-textarea"
+          rows="2"
+          value={section.description || ""}
+          onChange={(e) => onUpdate(index, "description", e.target.value)}
+          placeholder="Mô tả phụ bên dưới tiêu đề chính (Tuỳ chọn)..."
+          style={{ marginBottom: "0" }}
+        />
       </div>
 
-      <label className="pb-label">QUẢN LÝ CÁC TAB</label>
-      {section.tabs.map((tab, tIndex) => (
+      {/* TÙY CHỌN BỐ CỤC (MỚI) */}
+      <div
+        style={{
+          display: "flex",
+          gap: "20px",
+          padding: "15px",
+          background: "#f8fafc",
+          border: "1px solid #e2e8f0",
+          borderRadius: "8px",
+          marginBottom: "20px",
+        }}
+      >
+        <div style={{ flex: 1 }}>
+          <label className="pb-label" style={{ color: "#0050b8" }}>
+            BỐ CỤC TAB (LAYOUT)
+          </label>
+          <select
+            className="pb-select-mini"
+            style={{ width: "100%", height: "36px" }}
+            value={section.tabLayout || "horizontal"}
+            onChange={(e) => onUpdate(index, "tabLayout", e.target.value)}
+          >
+            <option value="horizontal">
+              Tab Ngang (Mặc định, nút bên dưới ảnh)
+            </option>
+            <option value="vertical">Tab Dọc (Nút nằm bên cạnh ảnh)</option>
+          </select>
+        </div>
+
+        {section.tabLayout === "vertical" && (
+          <div style={{ flex: 1 }}>
+            <label className="pb-label" style={{ color: "#e59934" }}>
+              VỊ TRÍ MEDIA (KHI DÙNG TAB DỌC)
+            </label>
+            <select
+              className="pb-select-mini"
+              style={{ width: "100%", height: "36px" }}
+              value={section.mediaPosition || "left"}
+              onChange={(e) => onUpdate(index, "mediaPosition", e.target.value)}
+            >
+              <option value="left">Ảnh bên Trái - Chữ bên Phải</option>
+              <option value="right">Ảnh bên Phải - Chữ bên Trái</option>
+            </select>
+          </div>
+        )}
+      </div>
+
+      <label className="pb-label">QUẢN LÝ CÁC TAB CHI TIẾT</label>
+      {section.tabs?.map((tab, tIndex) => (
         <div key={tab.id} className="pb-tab-card">
           <div className="pb-tab-header">
             <strong className="tf-tab-title">TAB #{tIndex + 1}</strong>
@@ -56,15 +112,16 @@ const TabFeatureBlock = ({
           </div>
           <div className="pb-grid-2">
             <div>
-              <label className="pb-label">TÊN NÚT TAB</label>
+              <label className="pb-label">TÊN NÚT TAB (TIÊU ĐỀ NHỎ)</label>
               <input
                 className="pb-input"
                 value={tab.label}
                 onChange={(e) =>
                   onUpdateTab(index, tIndex, "label", e.target.value)
                 }
+                placeholder="VD: Multiple Charging Modes"
               />
-              <label className="pb-label">MÔ TẢ NGẮN</label>
+              <label className="pb-label">MÔ TẢ CHI TIẾT CỦA TAB NÀY</label>
               <textarea
                 className="pb-textarea"
                 rows="4"
