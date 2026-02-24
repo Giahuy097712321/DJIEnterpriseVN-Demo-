@@ -111,7 +111,7 @@ const ProductSpecs = () => {
         {specGroups && specGroups.length > 0 ? (
           specGroups.map((group) => (
             <section key={group.group_id} className="specs-section">
-              <h3 className="section-title">{t(group.group_title_vi, group.group_title_en)}</h3>
+              <h3 className="section-title">{t(group.group_type?.group_title_vi, group.group_type?.group_title_en)}</h3>
               <dl className="specs-list">
                 {group.items && group.items.map((item) => (
                   <SpecItem 
