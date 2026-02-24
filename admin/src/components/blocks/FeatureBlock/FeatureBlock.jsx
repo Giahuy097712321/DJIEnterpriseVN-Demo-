@@ -914,19 +914,44 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         </button>
       </div>
 
-      {/* SẢN PHẨM LIÊN QUAN */}
+      {/* --- PHẦN 6: SẢN PHẨM / PAYLOAD LIÊN QUAN --- */}
       <div className="fb-related-products">
-        <label
-          className="pb-label"
-          style={{ display: "block", marginBottom: "15px" }}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "15px",
+          }}
         >
-          CÁC SẢN PHẨM / PAYLOAD LIÊN QUAN
-        </label>
+          <label className="pb-label">CÁC SẢN PHẨM / PAYLOAD LIÊN QUAN</label>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span
+              style={{ fontSize: "12px", fontWeight: "bold", color: "#64748b" }}
+            >
+              Số cột hiển thị:
+            </span>
+            <select
+              className="pb-select-mini"
+              style={{ minWidth: "60px" }}
+              value={section.relatedGridCols || 2}
+              onChange={(e) =>
+                onUpdate(index, "relatedGridCols", parseInt(e.target.value))
+              }
+            >
+              <option value={1}>1 Cột</option>
+              <option value={2}>2 Cột</option>
+              <option value={3}>3 Cột</option>
+              <option value={4}>4 Cột</option>
+            </select>
+          </div>
+        </div>
+
         <textarea
           className="pb-textarea"
           value={section.relatedDesc || ""}
           onChange={(e) => onUpdate(index, "relatedDesc", e.target.value)}
-          placeholder="Mô tả chung cho nhóm sản phẩm..."
+          placeholder="Mô tả chung cho nhóm sản phẩm liên quan (tùy chọn)..."
           rows="2"
           style={{ marginBottom: "20px" }}
         />

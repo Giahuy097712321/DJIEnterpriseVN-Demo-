@@ -310,17 +310,24 @@ const FeatureBanner = ({ section }) => {
           )}
 
           {section.relatedProducts?.length > 0 && (
-            <div className="pd-hero-related-grid">
+            <div 
+              className="pd-hero-related-grid"
+              style={{ gridTemplateColumns: `repeat(${section.relatedGridCols || 2}, 1fr)` }}
+            >
               {section.relatedProducts.map((prod) => (
                 <div key={prod.id} className="pd-hero-related-card">
+                  {/* Cột chữ bên trái */}
+                  <div className="pd-hero-related-text-content">
+                    <h4 className="pd-hero-related-title">{prod.title}</h4>
+                    <p className="pd-hero-related-text">{prod.description}</p>
+                    <a href={prod.link || "#"} className="pd-hero-related-link">
+                      Learn more &gt;
+                    </a>
+                  </div>
+                  {/* Cột ảnh bên phải */}
                   <div className="pd-hero-related-img">
                     {prod.image && <img src={prod.image} alt={prod.title} />}
                   </div>
-                  <h4 className="pd-hero-related-title">{prod.title}</h4>
-                  <p className="pd-hero-related-text">{prod.description}</p>
-                  <a href={prod.link || "#"} className="pd-hero-related-link">
-                    Learn More &gt;
-                  </a>
                 </div>
               ))}
             </div>
