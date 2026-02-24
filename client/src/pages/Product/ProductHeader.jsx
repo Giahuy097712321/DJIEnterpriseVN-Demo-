@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 
 const ProductHeader = () => {
   const { id, productId } = useParams();
   const currentId = id || productId;
   const navigate = useNavigate();
+  const location = useLocation();
   const [productName, setProductName] = useState('Loading...');
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -36,18 +37,27 @@ const ProductHeader = () => {
     }
   }, [currentId, API_BASE_URL]);
 
+  const isSpecsActive = (() => {
+    try {
+      // active only when the pathname contains the current product's specs route
+      return location.pathname.includes(`/product/${currentId}/specs`) || location.pathname.endsWith('/specs');
+    } catch (e) {
+      return false;
+    }
+  })();
+
   return (
     <div className="specs-header">
       <div className="specs-product-nav">
         <h1>{productName}</h1>
         <div className="specs-nav-links">
           <a href="#" className="nav-link">Compare</a>
-          <button 
-            onClick={() => navigate(`/product/${currentId}/specs`)} 
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'inherit' }}
+          <Link
+            to={`/product/${currentId}/specs`}
+            className={isSpecsActive ? 'nav-link active' : 'nav-link'}
           >
             Specs
-          </button>
+          </Link>
           <a href="#" className="nav-link">Video</a>
           <a href="#" className="nav-link">Downloads</a>
           <a href="#" className="nav-link">FAQ</a>
