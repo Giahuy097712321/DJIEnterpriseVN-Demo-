@@ -243,6 +243,10 @@
   padding: 16px 20px;
 }
 
+.feature-value.empty-value {
+  color: #ccc;
+}
+
 @media (max-width: 768px) {
   .comparison-header {
     padding: 20px;

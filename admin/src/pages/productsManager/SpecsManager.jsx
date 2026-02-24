@@ -38,6 +38,8 @@ export default function SpecsManager() {
 
   // Distinct group names (for dropdown)
   const [distinctGroups, setDistinctGroups] = useState([]);
+  // Distinct item types (for dropdown)
+  const [distinctItemTypes, setDistinctItemTypes] = useState([]);
 
   // Form State - Group
   const [groupForm, setGroupForm] = useState({
@@ -47,8 +49,7 @@ export default function SpecsManager() {
 
   // Form State - Item
   const [itemForm, setItemForm] = useState({
-    spec_title_vi: "",
-    spec_title_en: "",
+    spec_item_type_id: null,
     spec_value_vi: "",
     spec_value_en: "",
     sort_order: 0,
@@ -94,6 +95,20 @@ export default function SpecsManager() {
       }
     };
     fetchDistinctGroups();
+  }, []);
+
+  // Fetch distinct item types for combobox
+  useEffect(() => {
+    const fetchDistinctItemTypes = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/specs/items/types/distinct`);
+        const data = await res.json();
+        setDistinctItemTypes(data);
+      } catch (err) {
+        console.error("Lỗi tải loại thông số:", err);
+      }
+    };
+    fetchDistinctItemTypes();
   }, []);
 
   // ─── GROUP ACTIONS ──────────────────────────────────────────
@@ -181,8 +196,7 @@ export default function SpecsManager() {
   // ─── ITEM ACTIONS ──────────────────────────────────────────
   const resetItemForm = () => {
     setItemForm({
-      spec_title_vi: "",
-      spec_title_en: "",
+      spec_item_type_id: null,
       spec_value_vi: "",
       spec_value_en: "",
       sort_order: 0,
@@ -205,8 +219,7 @@ export default function SpecsManager() {
     setEditingItemId(item.spec_id);
     setAddingItemToGroup(item.group_id);
     setItemForm({
-      spec_title_vi: item.spec_title_vi || "",
-      spec_title_en: item.spec_title_en || "",
+      spec_item_type_id: item.spec_item_type_id || null,
       spec_value_vi: item.spec_value_vi || "",
       spec_value_en: item.spec_value_en || "",
       sort_order: item.sort_order || 0,
@@ -216,16 +229,15 @@ export default function SpecsManager() {
   };
 
   const handleSaveItem = async (groupId) => {
-    if (!itemForm.spec_title_vi.trim()) {
-      toast.warning("Tiêu đề thông số (Tiếng Việt) là bắt buộc!");
+    if (!itemForm.spec_item_type_id) {
+      toast.warning("Vui lòng chọn loại thông số!");
       return;
     }
 
     try {
       const payload = {
         group_id: groupId,
-        spec_title_vi: itemForm.spec_title_vi.trim(),
-        spec_title_en: itemForm.spec_title_en.trim() || null,
+        spec_item_type_id: itemForm.spec_item_type_id,
         spec_value_vi: itemForm.spec_value_vi.trim() || null,
         spec_value_en: itemForm.spec_value_en.trim() || null,
         sort_order: parseInt(itemForm.sort_order) || 0,
@@ -391,33 +403,49 @@ export default function SpecsManager() {
             </div>
 
             <div className="spec-bilingual-group">
-              <p className="spec-section-label">Tiêu đề thông số</p>
+              <p className="spec-section-label">Loại Thông Số</p>
               <div className="spec-input-row">
                 <label>
-                  <FaFlag className="lang-icon vi" /> Tiêu đề (VI)
+                  <FaListUl className="lang-icon vi" /> Chọn Loại
                   <span className="required">*</span>
                 </label>
-                <input
-                  type="text"
-                  value={itemForm.spec_title_vi}
-                  onChange={(e) =>
-                    setItemForm({ ...itemForm, spec_title_vi: e.target.value })
-                  }
-                  placeholder="VD: Trọng lượng cất cánh"
-                />
-              </div>
-              <div className="spec-input-row">
-                <label>
-                  <FaGlobe className="lang-icon en" /> Tiêu đề (EN)
-                </label>
-                <input
-                  type="text"
-                  value={itemForm.spec_title_en}
-                  onChange={(e) =>
-                    setItemForm({ ...itemForm, spec_title_en: e.target.value })
-                  }
-                  placeholder="VD: Max Takeoff Weight"
-                />
+                <select
+                  value={itemForm.spec_item_type_id || ''}
+                  onChange={(e) => {
+                    const typeId = parseInt(e.target.value) || null;
+                    setItemForm({ ...itemForm, spec_item_type_id: typeId });
+                  }}
+                  className="spec-select-item-type"
+                >
+                  <option value="">-- Chọn Loại Thông Số --</option>
+                  {(() => {
+                    // Lọc item types theo group type nếu có cấu hình
+                    const currentGroup = groups.find(
+                      (g) => g.group_id === addingItemToGroup
+                    );
+                    const groupTypeId = currentGroup?.group_type_id;
+                    const groupType = distinctGroups.find(
+                      (dg) => dg.group_type_id === groupTypeId
+                    );
+                    const configuredItemTypes =
+                      groupType?.item_types || [];
+                    const itemsToShow =
+                      configuredItemTypes.length > 0
+                        ? configuredItemTypes
+                        : distinctItemTypes;
+                    return itemsToShow.map((it) => (
+                      <option
+                        key={it.spec_item_type_id}
+                        value={it.spec_item_type_id}
+                      >
+                        {it.spec_title_vi}{" "}
+                        {it.spec_title_en
+                          ? `(${it.spec_title_en})`
+                          : ""}
+                      </option>
+                    ));
+                  })()}
+                </select>
               </div>
             </div>
 
@@ -597,10 +625,10 @@ export default function SpecsManager() {
                               {idx + 1}
                             </td>
                             <td className="spec-td-title">
-                              {item.spec_title_vi || "—"}
+                              {item.item_type?.spec_title_vi || "—"}
                             </td>
                             <td className="spec-td-title en">
-                              {item.spec_title_en || (
+                              {item.item_type?.spec_title_en || (
                                 <span className="spec-empty-text">—</span>
                               )}
                             </td>

@@ -83,6 +83,7 @@ const Sidebar = () => {
             <ul className="submenu">
               <li><Link to="/products/list">Danh sách sản phẩm</Link></li>
               <li><Link to="/admin/group-types">Quản Lý Loại Nhóm</Link></li>
+              <li><Link to="/admin/item-types">Quản Lý Loại Thông Số</Link></li>
               {/* Bạn có thể thêm link thêm sản phẩm nếu cần */}
               {/* <li><Link to="/products/add">Thêm sản phẩm</Link></li> */}
             </ul>
