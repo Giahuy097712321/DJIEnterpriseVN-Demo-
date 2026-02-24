@@ -29,6 +29,7 @@ import FeatureBlock from "../../components/blocks/FeatureBlock/FeatureBlock";
 import AccessoryBlock from "../../components/blocks/AccessoryBlock/AccessoryBlock";
 import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock";
 import IndexBlock from "../../components/blocks/IndexBlock/IndexBlock";
+import GridFeatureBlock from "../../components/blocks/GridFeature/GridFeatureBlock";
 
 import "./ProductBuilder.css";
 import "../../components/blocks/TabFeature/TabFeatureBlock.css";
@@ -71,7 +72,7 @@ export default function ProductBuilder() {
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [expandedGroups, setExpandedGroups] = useState({});
-
+  const [editingNodeId, setEditingNodeId] = useState(null);
   const sectionRefs = useRef({});
   const fileInputRef = useRef(null);
   const dragItem = useRef(null);
@@ -120,27 +121,43 @@ export default function ProductBuilder() {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
-  const handleCreateGroup = () => {
+  // THAY THẾ HÀM handleCreateGroup CŨ BẰNG HÀM NÀY
+  const handleGroupAction = (targetGroupId) => {
     if (selectedIds.length < 1)
-      return toast.warning("Chọn ít nhất 1 khối để tạo nhóm");
-    const groupTitle = prompt("Nhập tên nhóm:", "Nhóm mới");
-    if (!groupTitle) return;
+      return toast.warning("Chọn ít nhất 1 khối để thao tác");
 
-    const groupId = Date.now();
-    const newGroup = {
-      id: groupId,
-      type: "group",
-      title: groupTitle,
-      parent_id: null,
-      display_order: 0,
-    };
-    const updatedSections = sections.map((sec) =>
-      selectedIds.includes(sec.id) ? { ...sec, parent_id: groupId } : sec,
-    );
-    setSections([newGroup, ...updatedSections]);
-    setSelectedIds([]);
-    setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
-    toast.success("Đã tạo nhóm thành công!");
+    if (targetGroupId === "NEW") {
+      // 1. TẠO NHÓM MỚI
+      const groupTitle = prompt("Nhập tên nhóm:", "Nhóm mới");
+      if (!groupTitle) return;
+
+      const groupId = Date.now();
+      const newGroup = {
+        id: groupId,
+        type: "group",
+        title: groupTitle,
+        parent_id: null,
+        display_order: 0,
+      };
+      
+      const updatedSections = sections.map((sec) =>
+        selectedIds.includes(sec.id) ? { ...sec, parent_id: groupId } : sec,
+      );
+      
+      setSections([newGroup, ...updatedSections]);
+      setSelectedIds([]);
+      setExpandedGroups((prev) => ({ ...prev, [groupId]: true }));
+      toast.success("Đã tạo nhóm mới thành công!");
+    } else {
+      // 2. THÊM VÀO NHÓM ĐÃ CÓ
+      const updatedSections = sections.map((sec) =>
+        selectedIds.includes(sec.id) ? { ...sec, parent_id: Number(targetGroupId) } : sec,
+      );
+      setSections(updatedSections);
+      setSelectedIds([]);
+      setExpandedGroups((prev) => ({ ...prev, [targetGroupId]: true }));
+      toast.success("Đã thêm vào nhóm!");
+    }
   };
 
   const ungroup = (groupId) => {
@@ -156,35 +173,43 @@ export default function ProductBuilder() {
   };
 
   const handleDragStart = (e, item) => {
+    e.stopPropagation(); // QUAN TRỌNG: Chặn sự kiện nổi lên cha
     dragItem.current = item;
     e.dataTransfer.effectAllowed = "move";
-    e.target.closest(".pb-sidebar-node").classList.add("dragging");
+    const node = e.target.closest(".pb-sidebar-node");
+    if (node) node.classList.add("dragging");
   };
 
   const handleDragEnter = (e, targetItem) => {
     e.preventDefault();
-    dragOverItem.current = targetItem;
+    e.stopPropagation(); // QUAN TRỌNG: Chặn sự kiện nổi lên cha
+
+    const source = dragItem.current;
+    if (!source || source.id === targetItem.id) return;
+    
+    // CHỈ CHO PHÉP SWAP NẾU CÙNG CHA (CÙNG CẤP)
+    if (source.parent_id !== targetItem.parent_id) return;
+
+    const sourceIndex = sections.findIndex((s) => s.id === source.id);
+    const targetIndex = sections.findIndex((s) => s.id === targetItem.id);
+
+    if (sourceIndex !== -1 && targetIndex !== -1) {
+      // LIVE SWAP: Cập nhật state ngay lập tức
+      const newSections = [...sections];
+      const [removed] = newSections.splice(sourceIndex, 1);
+      newSections.splice(targetIndex, 0, removed);
+      setSections(newSections);
+    }
   };
 
   const handleDragEnd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     const nodes = document.querySelectorAll(".pb-sidebar-node");
     nodes.forEach((node) => node.classList.remove("dragging"));
-    const source = dragItem.current;
-    const target = dragOverItem.current;
     dragItem.current = null;
     dragOverItem.current = null;
-    if (!source || !target || source.id === target.id) return;
-    if (source.parent_id !== target.parent_id) return;
-
-    const copySections = [...sections];
-    const sourceIndex = copySections.findIndex((s) => s.id === source.id);
-    const targetIndex = copySections.findIndex((s) => s.id === target.id);
-
-    if (sourceIndex !== -1 && targetIndex !== -1) {
-      const [removed] = copySections.splice(sourceIndex, 1);
-      copySections.splice(targetIndex, 0, removed);
-      setSections(copySections);
-    }
   };
 
   const addSection = (type) => {
@@ -261,6 +286,17 @@ export default function ProductBuilder() {
           { id: Date.now() + 3, title: "Tính năng 3", image: "", targetId: "" },
           { id: Date.now() + 4, title: "Tính năng 4", image: "", targetId: "" },
           { id: Date.now() + 5, title: "Tính năng 5", image: "", targetId: "" },
+        ],
+      };
+    } else if (type === "grid_feature") {
+      newSection = {
+        id: newId,
+        type: "grid_feature",
+        title: "Robust Video Transmission",
+        parent_id: null,
+        items: [
+          { id: Date.now() + 1, title: "Tính năng 1", description: "Mô tả 1", image: "" },
+          { id: Date.now() + 2, title: "Tính năng 2", description: "Mô tả 2", image: "" },
         ],
       };
     } else {
@@ -366,6 +402,25 @@ export default function ProductBuilder() {
       ? sections.filter((child) => child.parent_id === sec.id)
       : [];
 
+    // HÀM XỬ LÝ ĐỔI TÊN NỘI BỘ
+    const handleTitleDoubleClick = (e) => {
+      e.stopPropagation();
+      setEditingNodeId(sec.id);
+    };
+
+    const handleTitleBlur = (e) => {
+      setEditingNodeId(null);
+      const index = sections.findIndex((s) => s.id === sec.id);
+      updateSection(index, "adminTitle", e.target.value);
+    };
+
+    const handleTitleKeyDown = (e) => {
+      if (e.key === "Enter") handleTitleBlur(e);
+    };
+
+    // Tên hiển thị ưu tiên: adminTitle (mới) -> title (cũ) -> Tên mặc định
+    const displayTitle = sec.adminTitle || sec.title || (isGroup ? "Nhóm mới" : "Không tiêu đề");
+
     return (
       <div
         key={sec.id}
@@ -414,9 +469,26 @@ export default function ProductBuilder() {
             <div className="pb-node-icon">
               {getBlockIcon(isGroup ? "group" : sec.type, isExpanded)}
             </div>
-            <span className="pb-node-title-text">
-              {sec.title || (isGroup ? "Nhóm mới" : "Không tiêu đề")}
-            </span>
+            
+            {/* THAY ĐỔI Ở ĐÂY: CHO PHÉP DOUBLE CLICK ĐỂ SỬA TÊN */}
+            {editingNodeId === sec.id ? (
+              <input
+                autoFocus
+                defaultValue={displayTitle}
+                onBlur={handleTitleBlur}
+                onKeyDown={handleTitleKeyDown}
+                onClick={(e) => e.stopPropagation()}
+                className="pb-sidebar-rename-input"
+              />
+            ) : (
+              <span
+                className="pb-node-title-text"
+                onDoubleClick={handleTitleDoubleClick}
+                title="Click đúp để đổi tên"
+              >
+                {displayTitle}
+              </span>
+            )}
           </div>
           {isGroup && (
             <button
@@ -437,34 +509,7 @@ export default function ProductBuilder() {
             {children.length === 0 && (
               <div className="pb-empty-group">Trống</div>
             )}
-            {children.map((child) => (
-              <div
-                key={child.id}
-                className="pb-sidebar-node is-child"
-                draggable
-                onDragStart={(e) => handleDragStart(e, child)}
-                onDragEnter={(e) => handleDragEnter(e, child)}
-                onDragEnd={handleDragEnd}
-                onDragOver={(e) => e.preventDefault()}
-              >
-                <div
-                  className="pb-item-row child-row"
-                  onClick={() => scrollToSection(child.id)}
-                >
-                  <div className="pb-drag-handle">
-                    <FaGripVertical />
-                  </div>
-                  <div className="pb-node-info">
-                    <div className="pb-node-icon">
-                      {getBlockIcon(child.type)}
-                    </div>
-                    <span className="pb-node-title-text small">
-                      {child.title || "Không tiêu đề"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
+            {children.map((child) => renderSidebarItem(child))} {/* Đệ quy chính nó để child cũng sửa được tên */}
           </div>
         )}
       </div>
@@ -501,6 +546,8 @@ export default function ProductBuilder() {
       blockContent = <MainHeroBlock {...commonProps} />;
     } else if (section.type === "index_block") {
       blockContent = <IndexBlock {...commonProps} />;
+    } else if (section.type === "grid_feature") {
+      blockContent = <GridFeatureBlock {...commonProps} />;
     } else {
       blockContent = <ZigZagBlock {...commonProps} />;
     }
@@ -592,15 +639,45 @@ export default function ProductBuilder() {
               >
                 <FaLayerGroup /> Accessory
               </button>
+              <button
+                onClick={() => addSection("grid_feature")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 45%" }}
+              >
+                <FaThLarge /> Grid Feature
+              </button>
             </div>
             {selectedIds.length > 0 && (
-              <button
-                onClick={handleCreateGroup}
-                className="pb-tool-btn highlight"
-                style={{ marginTop: "10px" }}
-              >
-                <FaFolderPlus /> Tạo Nhóm ({selectedIds.length})
-              </button>
+              <div style={{ marginTop: "10px" }}>
+                <select
+                  className="pb-tool-btn highlight"
+                  style={{
+                    width: "100%",
+                    appearance: "none",
+                    textAlign: "center",
+                  }}
+                  onChange={(e) => {
+                    if (e.target.value !== "") {
+                      handleGroupAction(e.target.value);
+                      e.target.value = ""; // Reset sau khi chọn
+                    }
+                  }}
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    📁 Thao tác Nhóm ({selectedIds.length})...
+                  </option>
+                  <option value="NEW" style={{ fontWeight: "bold", color: "#00886a" }}>
+                    ➕ Tạo nhóm mới
+                  </option>
+                  {/* Liệt kê các nhóm đang có */}
+                  {sections.filter((s) => s.type === "group").map((g) => (
+                    <option key={g.id} value={g.id}>
+                      ↳ Gộp vào: {g.adminTitle || g.title || "Nhóm không tên"}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
           </div>
           <div className="pb-sidebar-list">

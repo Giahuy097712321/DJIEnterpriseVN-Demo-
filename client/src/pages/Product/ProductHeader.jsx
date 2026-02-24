@@ -59,7 +59,7 @@ const ProductHeader = () => {
 
   const handleCompareClick = () => {
     if (currentProduct) {
-      addToComparison(currentProduct);
+      startNewComparison(currentProduct);
       navigate('/comparison');
     }
   };

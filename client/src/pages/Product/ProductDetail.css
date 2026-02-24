@@ -160,16 +160,16 @@
 
 .pd-content-area {
   width: 100%;
-  padding-bottom: 150px;
+  padding-bottom: 80px;
 }
 
 .pd-group-section {
-  margin-bottom: 180px;
+  margin-bottom: 80px;
   scroll-margin-top: 15vh;
 }
 
 .pd-standalone-block {
-  margin-bottom: 150px;
+  margin-bottom: 80px;
 }
 
 .pd-group-title {
@@ -193,7 +193,7 @@
   border-radius: 0;
 
   overflow: hidden;
-  margin-bottom: 120px;
+  margin-bottom: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,7 +291,7 @@
    ============================================================ */
 .pd-index-container {
   max-width: 1400px;
-  margin: 0 auto 120px;
+  margin: 0 auto 60px;
   padding: 0 20px;
 }
 
@@ -399,7 +399,7 @@
    KHỐI FEATURE BANNER (CÓ THÔNG SỐ & SẢN PHẨM LIÊN QUAN)
    ============================================================ */
 .pd-hero-section {
-  margin-bottom: 150px;
+  margin-bottom: 80px;
   display: flex;
   flex-direction: column;
 }
@@ -426,36 +426,63 @@
   color: var(--dji-text-sub);
 }
 
+/* Xử lý định dạng cho văn bản từ Rich Text Editor (Quill) */
+.pd-hero-main-desc.quill-content p {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.pd-hero-main-desc.quill-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- BỐ CỤC CHIA 2 CỘT (SPLIT LAYOUT) --- */
+.pd-hero-external.is-split {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 40px;
+  max-width: 1200px; /* Mở rộng chiều ngang để chứa 2 cột */
+}
+
+.pd-hero-external.is-split .pd-hero-main-title {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.pd-hero-external.is-split .pd-hero-main-desc {
+  flex: 1.5;
+}
+
 /* --- 2. KHUNG MEDIA (VIDEO/ẢNH) --- */
-/* Mặc định: Nằm gọn trong khung 1200px, có bo góc */
+/* Mặc định: Nằm gọn trong khung (Dành cho biểu đồ, thông số không bị cắt) */
 .pd-hero-media-wrapper {
   position: relative;
   width: 100%;
-  height: 80vh;
+  /* XÓA height: 80vh, thay bằng aspect-ratio để khung tự co giãn tỷ lệ chuẩn */
+  aspect-ratio: 16 / 9;
+  height: auto;
   background: #000;
-  border-radius: 8px; /* Bo góc mặc định */
+  border-radius: 8px;
   overflow: hidden;
   transition: all 0.4s ease;
 }
 
-/* KHI ĐƯỢC BẬT CHẾ ĐỘ TRÀN VIỀN MÀN HÌNH */
+/* CHẾ ĐỘ TRÀN VIỀN: Ép thẻ xé rào vươn ra 100% chiều ngang màn hình */
 .pd-hero-section.is-fullwidth .pd-hero-media-wrapper {
   width: 100vw !important;
-  max-width: none !important; /* Xóa bỏ mọi giới hạn chiều rộng */
+  max-width: none !important;
+  height: 80vh !important; /* Trả lại chiều cao 80vh cho ảnh tràn viền */
+  aspect-ratio: auto !important; /* Bỏ tỷ lệ 16:9 */
+
   position: relative !important;
-  
-  /* Căn giữa tâm màn hình và dịch sang trái bằng nửa kích thước ảnh */
   left: 50% !important;
   right: auto !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  transform: translateX(-50%) !important; 
-  
-  border-radius: 0 !important; /* Bỏ bo góc */
-  
-  /* --- 2 DÒNG QUYẾT ĐỊNH ĐỂ THOÁT KHỎI FLEXBOX KHÔNG BỊ BÓP NHỎ --- */
-  flex-shrink: 0 !important; 
-  align-self: center !important; 
+  transform: translateX(-50%) !important;
+  border-radius: 0 !important;
+  flex-shrink: 0 !important;
+  align-self: center !important;
 }
 
 .pd-hero-media {
@@ -463,12 +490,19 @@
   height: 100%;
 }
 
+/* MẶC ĐỊNH: Dùng CONTAIN để ép hiển thị 100% hình ảnh không bị xén */
 .pd-hero-media img,
 .pd-hero-media video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+}
+
+/* KHI BẬT TRÀN VIỀN: Dùng COVER để ảnh lấp đầy toàn bộ màn hình */
+.pd-hero-section.is-fullwidth .pd-hero-media img,
+.pd-hero-section.is-fullwidth .pd-hero-media video {
+  object-fit: cover !important;
 }
 
 /* Lớp phủ chứa các thông số đè lên ảnh */
@@ -481,7 +515,7 @@
   pointer-events: none;
 }
 
-/* --- 3. ĐỊNH DẠNG CÁC CHỮ THÔNG SỐ ĐÈ LÊN ẢNH --- */
+/* --- 3. CÁC THÀNH PHẦN ĐÈ LÊN ẢNH (THÔNG SỐ, ICON, TIÊU ĐỀ) --- */
 .pd-hero-stat {
   position: absolute;
   padding: 0;
@@ -489,6 +523,7 @@
   flex-direction: column;
 }
 
+/* Các loại nội dung con */
 .stat-title {
   font-size: 2.5rem;
   font-weight: 700;
@@ -505,16 +540,35 @@
   display: block;
 }
 
-/* Vị trí 9 ô cơ bản */
-.pos-top-left { top: 0; left: 0; text-align: left; }
-.pos-top-center { top: 0; left: 50%; transform: translateX(-50%); text-align: center; }
-.pos-top-right { top: 0; right: 0; text-align: right; }
-.pos-mid-left { top: 50%; left: 0; transform: translateY(-50%); text-align: left; }
-.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
-.pos-mid-right { top: 50%; right: 0; transform: translateY(-50%); text-align: right; }
-.pos-bottom-left { bottom: 0; left: 0; text-align: left; }
-.pos-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
-.pos-bottom-right { bottom: 0; right: 0; text-align: right; }
+.pd-hero-small-headline {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  display: block;
+}
+
+.pd-hero-extra-image {
+  width: 80px !important;  /* Kích thước icon ngoài web thật */
+  height: 80px !important;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+  margin-bottom: 10px; /* Cách chữ bên dưới một chút nếu có */
+}
+
+/* 9 Vị trí căn lề thông minh (Bổ sung align-items để icon/chữ dạt đúng góc) */
+.pos-top-left { top: 0; left: 0; text-align: left; align-items: flex-start; }
+.pos-top-center { top: 0; left: 50%; transform: translateX(-50%); text-align: center; align-items: center; }
+.pos-top-right { top: 0; right: 0; text-align: right; align-items: flex-end; }
+
+.pos-mid-left { top: 50%; left: 0; transform: translateY(-50%); text-align: left; align-items: flex-start; }
+.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; align-items: center; }
+.pos-mid-right { top: 50%; right: 0; transform: translateY(-50%); text-align: right; align-items: flex-end; }
+
+.pos-bottom-left { bottom: 0; left: 0; text-align: left; align-items: flex-start; }
+.pos-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; align-items: center; }
+.pos-bottom-right { bottom: 0; right: 0; text-align: right; align-items: flex-end; }
 
 /* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) --- */
 .pd-hero-related-container {
@@ -600,7 +654,11 @@
 /* --- 5. ĐIỆN THOẠI RESPONSIVE --- */
 @media (max-width: 768px) {
   .pd-hero-main-title { font-size: 2.2rem; }
-  .pd-hero-media-wrapper { height: 50vh; }
+  
+  /* Sửa lại chiều cao cho mobile */
+  .pd-hero-media-wrapper { height: auto; }
+  .pd-hero-section.is-fullwidth .pd-hero-media-wrapper { height: 50vh !important; }
+  
   .stat-title { font-size: 1.8rem; }
   .stat-desc { font-size: 0.85rem; }
 }
@@ -612,7 +670,7 @@
   display: flex;
   align-items: center;
   gap: 80px;
-  margin-bottom: 120px;
+  margin-bottom: 60px;
 }
 .pd-block.reverse {
   flex-direction: row-reverse;
@@ -688,7 +746,7 @@
    TAB FEATURE BLOCK
    ========================================= */
 .pd-tab-container {
-  margin-bottom: 120px;
+  margin-bottom: 80px;
   text-align: center;
 }
 .pd-tab-main-title {
@@ -704,7 +762,36 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  background-color: #000; /* Nền đen để tránh chớp trắng khi chuyển */
+  aspect-ratio: 16/9; /* Giữ khung hình cố định để không bị nhảy layout */
+  position: relative;
 }
+
+/* Wrapper nội dung bên trong để xử lý Fade */
+.pd-tab-media-inner {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.25s ease-in-out;
+  opacity: 1;
+}
+
+.pd-tab-media-inner.fade-out {
+  opacity: 0;
+}
+
+.pd-tab-media-inner.fade-in {
+  opacity: 1;
+}
+
+.pd-tab-media-inner img,
+.pd-tab-media-inner video,
+.pd-tab-media-inner iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .pd-tab-nav {
   display: flex;
   justify-content: center;
@@ -714,6 +801,7 @@
   max-width: 800px;
   margin-left: auto;
   margin-right: auto;
+  position: relative;
 }
 .pd-tab-btn {
   background: none;
@@ -729,14 +817,13 @@
 .pd-tab-btn.active {
   color: #fff;
 }
-.pd-tab-btn.active::after {
-  content: "";
+.pd-tab-indicator {
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 100%;
   height: 2px;
-  background: var(--dji-accent);
+  background-color: var(--dji-accent);
+  transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events: none;
 }
 .pd-tab-desc {
   color: #ccc;
@@ -745,12 +832,124 @@
   font-size: 16px;
   line-height: 1.6;
 }
+/* Mô tả chung nằm dưới Tiêu đề */
+.pd-tab-main-desc {
+  max-width: 800px;
+  margin: -20px auto 40px auto;
+  color: #bbbbbb;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   THIẾT KẾ TAB DỌC (VERTICAL LAYOUT MỚI)
+   ========================================= */
+.pd-tab-container.is-vertical {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pd-tab-body-vert {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  margin-top: 20px;
+}
+
+/* Kích hoạt class này khi chọn Media nằm bên Phải */
+.pd-tab-body-vert.row-reverse {
+  flex-direction: row-reverse;
+}
+
+.pd-tab-media-vert {
+  flex: 5.5; /* Media chiếm 55% */
+  background-color: #111;
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pd-tab-nav-vert {
+  flex: 4.5; /* Cột chữ chiếm 45% */
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #333333; /* Đường viền dọc xám mờ làm khung */
+  text-align: left;
+}
+
+.pd-tab-btn-vert {
+  padding: 20px 0 20px 30px;
+  cursor: pointer;
+  color: #888888;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.pd-tab-btn-vert h4 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  transition: color 0.3s;
+}
+
+/* Trạng thái Active của Tab Dọc */
+.pd-tab-btn-vert.active {
+  color: #ffffff;
+}
+
+.pd-tab-btn-vert.active::before {
+  content: "";
+  position: absolute;
+  left: -2px; /* Ghi đè lên đường viền xám của thẻ cha */
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background-color: #ffffff; /* Thanh trắng báo hiệu tab đang active */
+}
+
+.pd-tab-btn-vert.active h4 {
+  color: #ffffff;
+}
+
+.pd-tab-btn-vert p {
+  font-size: 1.05rem;
+  color: #cccccc;
+  line-height: 1.6;
+  margin: 15px 0 0 0;
+}
+
+/* Animation nhẹ cho chữ mô tả hiện ra */
+.fade-in-text {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Đáp ứng trên điện thoại cho Tab dọc */
+@media (max-width: 900px) {
+  .pd-tab-body-vert,
+  .pd-tab-body-vert.row-reverse {
+    flex-direction: column; /* Gom lại thành 1 cột từ trên xuống */
+    gap: 30px;
+  }
+  .pd-tab-media-vert {
+    width: 100%;
+    aspect-ratio: 16/9;
+  }
+  .pd-tab-nav-vert {
+    width: 100%;
+  }
+}
 
 /* ============================================================
    ACCESSORY BLOCK (MASTER-DETAIL LAYOUT - SẮC CẠNH, CHỮ NHỎ)
    ============================================================ */
 .pd-accessory-container {
-  margin-bottom: 150px;
+  margin-bottom: 80px;
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
@@ -863,7 +1062,77 @@
   max-height: 100%;
   object-fit: contain;
 }
+/* =========================================
+   GRID FEATURE BLOCK (2 CỘT THEO ẢNH MẪU)
+   ========================================= */
+.pd-grid-feature-container {
+  max-width: 1200px;
+  margin: 0 auto 80px auto;
+  padding: 0 20px;
+}
 
+.pd-grid-main-title {
+  text-align: center;
+  font-size: 3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 50px;
+}
+
+.pd-grid-feature-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* Ép 2 cột */
+  gap: 30px;
+}
+
+.pd-grid-card {
+  background-color: #1a1a1a; /* Nền xám đậm chuẩn DJI */
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-grid-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+}
+
+.pd-grid-media img,
+.pd-grid-media video,
+.pd-grid-media iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pd-grid-content {
+  padding: 40px 30px;
+  flex: 1;
+}
+
+.pd-grid-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 20px;
+  line-height: 1.3;
+}
+
+.pd-grid-desc {
+  font-size: 1.05rem;
+  color: #aaaaaa;
+  line-height: 1.7;
+}
+
+/* Responsive cho Điện thoại */
+@media (max-width: 768px) {
+  .pd-grid-main-title { font-size: 2.2rem; margin-bottom: 30px; }
+  .pd-grid-feature-list { grid-template-columns: 1fr; /* Thành 1 cột */ }
+  .pd-grid-content { padding: 25px 20px; }
+}
 /* =========================================
    ANIMATIONS & RESPONSIVE
    ========================================= */
@@ -893,6 +1162,23 @@
   .pd-main-hero-title { font-size: 2.5rem; }
   .pd-main-hero-desc { font-size: 1rem; margin-bottom: 25px;}
   .pd-main-hero-subtitle { font-size: 0.8rem; }
+  
+  /* Responsive cho Icon và Tiêu đề nhỏ trên điện thoại */
+  .pd-hero-small-headline { font-size: 1.2rem; }
+  .pd-hero-extra-image { max-width: 70px; }
+  .stat-title { font-size: 1.8rem; }
+  .stat-desc { font-size: 0.85rem; }
+  
+  /* Responsive cho Split Layout: Quay về dạng cột trên mobile */
+  .pd-hero-external.is-split {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+  .pd-hero-external.is-split .pd-hero-main-title,
+  .pd-hero-external.is-split .pd-hero-main-desc {
+    text-align: center;
+  }
 }
 
 @media (max-width: 600px) {
@@ -900,4 +1186,89 @@
   .pd-index-card { grid-column: span 6 !important; }
   .pd-index-title { font-size: 1.2rem; }
   .pd-index-grid { grid-auto-rows: 220px; } /* Thu thấp hàng lại trên Điện thoại */
+}
+
+/* =========================================
+   1. CSS CHO SUB-FEATURES (DƯỚI TIÊU ĐỀ CHÍNH)
+   ========================================= */
+.pd-hero-external-main {
+  flex: 1;
+}
+
+.pd-hero-features-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 30px;
+  margin-top: 30px;
+}
+
+/* Nếu chọn layout split (Trái/Phải) */
+.pd-hero-external.is-split .pd-hero-features-grid {
+  margin-top: 0;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.pd-hero-feature-item h4 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.pd-hero-feature-item p {
+  font-size: 1rem;
+  color: #aaaaaa;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* =========================================
+   2. CSS CHO GRID ICON ĐÈ LÊN MEDIA
+   ========================================= */
+.pd-hero-icon-grid {
+  display: grid;
+  gap: 40px 20px;
+  width: 90%;
+  max-width: 1000px; /* Giới hạn độ rộng lưới để không bị sát mép */
+}
+
+.pd-hero-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+}
+
+.pd-hero-icon-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 15px;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+}
+
+.pd-hero-icon-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  margin-bottom: 5px;
+}
+
+.pd-hero-icon-desc {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: 0.85;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+}
+
+/* Responsive Điện thoại */
+@media (max-width: 768px) {
+  .pd-hero-features-grid { grid-template-columns: 1fr !important; }
+  .pd-hero-icon-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px; }
+  .pd-hero-icon-img { width: 40px; height: 40px; }
+  .pd-hero-icon-title { font-size: 1.3rem; }
+  .pd-hero-icon-desc { font-size: 0.8rem; }
 }

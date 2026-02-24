@@ -185,17 +185,50 @@ const FeatureBanner = ({ section }) => {
   const isFullWidth =
     section.isFullWidth === true || section.isFullWidth === "true";
 
+  // 1. RENDER NỘI DUNG NGOÀI (THÔNG MINH + HỖ TRỢ XUỐNG DÒNG)
   const renderHeader = () => {
-    if (!section.headerTitle && !section.headerDesc) return null;
+    const hasFeatures = section.headerFeatures?.length > 0;
+    
+    if (!section.headerTitle && !section.headerDesc && !hasFeatures) return null;
+    const layoutClass = section.headerLayout === "split" ? "is-split" : "";
+
+    // Hàm phụ để render Mô tả: Nếu là HTML thì dùng dangerouslySetInnerHTML, nếu không thì in bình thường
+    const renderDescription = () => {
+      if (!section.headerDesc) return null;
+      if (isHTML(section.headerDesc)) {
+        return <div className="pd-hero-main-desc quill-content" dangerouslySetInnerHTML={{ __html: section.headerDesc }} />;
+      }
+      return <p className="pd-hero-main-desc">{section.headerDesc}</p>;
+    };
+
+    // NẾU CHỌN SPLIT NHƯNG KHÔNG CÓ THÔNG SỐ PHỤ -> CHIA 2 CỘT TITLE & DESC
+    if (section.headerLayout === "split" && !hasFeatures) {
+      return (
+        <div className={`pd-hero-external ${layoutClass}`}>
+           {section.headerTitle && <h2 className="pd-hero-main-title" style={{ color: titleColor }}>{section.headerTitle}</h2>}
+           {renderDescription()}
+        </div>
+      );
+    }
+
+    // TRƯỜNG HỢP CÒN LẠI
     return (
-      <div className="pd-hero-external">
-        {section.headerTitle && (
-          <h2 className="pd-hero-main-title" style={{ color: titleColor }}>
-            {section.headerTitle}
-          </h2>
-        )}
-        {section.headerDesc && (
-          <p className="pd-hero-main-desc">{section.headerDesc}</p>
+      <div className={`pd-hero-external ${layoutClass}`}>
+        <div className="pd-hero-external-main">
+            {section.headerTitle && <h2 className="pd-hero-main-title" style={{ color: titleColor, marginBottom: layoutClass ? '20px' : '' }}>{section.headerTitle}</h2>}
+            {renderDescription()}
+        </div>
+        
+        {/* Render Grid tính năng phụ */}
+        {hasFeatures && (
+          <div className="pd-hero-features-grid">
+             {section.headerFeatures.map(hf => (
+               <div key={hf.id} className="pd-hero-feature-item">
+                  <h4>{hf.title}</h4>
+                  <p>{hf.description}</p>
+               </div>
+             ))}
+          </div>
         )}
       </div>
     );
@@ -209,48 +242,63 @@ const FeatureBanner = ({ section }) => {
       {headerPos === "top" && renderHeader()}
 
       {/* DÙNG THÊM 1 THẺ DIV ĐỂ BỌC MEDIA WRAPPER GIÚP NÓ KHÔNG BỊ FLEXBOX BÓP MÉO */}
-      <div style={{ width: "100%", display: "block" }}>
-        <div className="pd-hero-media-wrapper">
-          <div className="pd-hero-media">
-            {mediaType === "video" && (
-              <video src={section.image} autoPlay muted loop playsInline />
-            )}
-            {mediaType === "youtube" && ytId && (
-              <iframe
-                width="100%"
-                height="100%"
-                src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
-                frameBorder="0"
-                allowFullScreen
-              ></iframe>
-            )}
-            {mediaType === "image" && <img src={section.image} alt="" />}
-          </div>
-          <div className="pd-hero-overlay">
-            <div
-              style={{
-                position: "absolute",
-                top: `${gapY}%`,
-                bottom: `${gapY}%`,
-                left: `${gapX}%`,
-                right: `${gapX}%`,
-                pointerEvents: "none",
-              }}
-            >
-              {section.items?.map((item) => (
-                <div
-                  key={item.id}
-                  className={`pd-hero-stat pos-${item.position}`}
-                  style={{ color: item.color || "#ffffff" }}
+      {mediaType !== "none" && (
+        <div style={{ width: "100%", display: "block" }}>
+          <div className="pd-hero-media-wrapper">
+            <div className="pd-hero-media">
+              {mediaType === "video" && (
+                <video src={section.image} autoPlay muted loop playsInline />
+              )}
+              {mediaType === "youtube" && ytId && (
+                <iframe
+                  width="100%"
+                  height="100%"
+                  src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
+                  frameBorder="0"
+                  allowFullScreen
+                ></iframe>
+              )}
+              {mediaType === "image" && <img src={section.image} alt="" />}
+            </div>
+            
+            {/* --- ĐÃ SỬA: LỚP PHỦ CHỨA GRID ICON VÀ THÔNG SỐ CŨ --- */}
+            <div className="pd-hero-overlay">
+              
+              {/* 1. LƯỚI ICON ĐÈ LÊN ẢNH (MỚI) */}
+              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                <div 
+                  className="pd-hero-icon-grid" 
+                  style={{ gridTemplateColumns: `repeat(${section.iconGridCols || 4}, 1fr)` }}
                 >
-                  <span className="stat-title">{item.title}</span>
-                  <span className="stat-desc">{item.description}</span>
+                  {section.extraImages?.map((img) => (
+                    <div key={img.id} className="pd-hero-icon-item">
+                      {img.image && <img src={img.image} alt="icon" className="pd-hero-icon-img" />}
+                      {img.title && <span className="pd-hero-icon-title">{img.title}</span>}
+                      {img.description && <span className="pd-hero-icon-desc">{img.description}</span>}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
+
+              {/* 2. THÔNG SỐ 9 VỊ TRÍ (CŨ) */}
+              <div style={{ position: "absolute", top: `${gapY}%`, bottom: `${gapY}%`, left: `${gapX}%`, right: `${gapX}%`, pointerEvents: "none" }}>
+                {section.items?.map((item) => {
+                  // ĐOẠN CHẶN RỖNG MỚI: Nếu không nhập tiêu đề hoặc không có mô tả thì giấu luôn
+                  if (!item.title?.trim() && !item.description?.trim()) return null;
+
+                  return (
+                    <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={{ color: item.color || "#ffffff" }}>
+                      {item.title && <span className="stat-title">{item.title}</span>}
+                      {item.description && <span className="stat-desc">{item.description}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {headerPos === "bottom" && renderHeader()}
 
@@ -262,17 +310,24 @@ const FeatureBanner = ({ section }) => {
           )}
 
           {section.relatedProducts?.length > 0 && (
-            <div className="pd-hero-related-grid">
+            <div 
+              className="pd-hero-related-grid"
+              style={{ gridTemplateColumns: `repeat(${section.relatedGridCols || 2}, 1fr)` }}
+            >
               {section.relatedProducts.map((prod) => (
                 <div key={prod.id} className="pd-hero-related-card">
+                  {/* Cột chữ bên trái */}
+                  <div className="pd-hero-related-text-content">
+                    <h4 className="pd-hero-related-title">{prod.title}</h4>
+                    <p className="pd-hero-related-text">{prod.description}</p>
+                    <a href={prod.link || "#"} className="pd-hero-related-link">
+                      Learn more &gt;
+                    </a>
+                  </div>
+                  {/* Cột ảnh bên phải */}
                   <div className="pd-hero-related-img">
                     {prod.image && <img src={prod.image} alt={prod.title} />}
                   </div>
-                  <h4 className="pd-hero-related-title">{prod.title}</h4>
-                  <p className="pd-hero-related-text">{prod.description}</p>
-                  <a href={prod.link || "#"} className="pd-hero-related-link">
-                    Learn More &gt;
-                  </a>
                 </div>
               ))}
             </div>
@@ -282,20 +337,39 @@ const FeatureBanner = ({ section }) => {
     </div>
   );
 };
-
 // 4. KHỐI TAB
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
+  const [isFading, setIsFading] = useState(false);
   const tabs = data.tabs || [];
   const currentTab = tabs[activeTab];
+
+  // Refs cho thanh highlight ngang
+  const tabsRef = useRef([]);
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
+
+  useEffect(() => {
+    if (data.tabLayout !== 'vertical') {
+      const btn = tabsRef.current[activeTab];
+      if (btn) {
+        setIndicatorStyle({ left: btn.offsetLeft, width: btn.offsetWidth });
+      }
+    }
+  }, [activeTab, tabs.length, data.tabLayout]);
+
+  const handleSwitchTab = (index) => {
+    if (index === activeTab) return;
+    setIsFading(true);
+    setTimeout(() => {
+      setActiveTab(index);
+      setIsFading(false);
+    }, 200); 
+  };
 
   useEffect(() => {
     let timer;
     if (currentTab && getMediaType(currentTab.image) === "image") {
-      timer = setTimeout(
-        () => setActiveTab((prev) => (prev + 1) % tabs.length),
-        5000,
-      );
+      timer = setTimeout(() => handleSwitchTab((activeTab + 1) % tabs.length), 7000);
     }
     return () => clearTimeout(timer);
   }, [activeTab, currentTab, tabs.length]);
@@ -304,56 +378,64 @@ const TabSection = ({ data }) => {
   const mediaType = getMediaType(currentTab.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(currentTab.image) : null;
 
+  const isVertical = data.tabLayout === 'vertical';
+  const mediaPos = data.mediaPosition || 'left';
+
+  // Component dùng chung để render Media
+  const renderMedia = () => (
+    <div className={`pd-tab-media-inner ${isFading ? "fade-out" : "fade-in"}`}>
+      {mediaType === "video" && <video src={currentTab.image} autoPlay muted playsInline onEnded={() => handleSwitchTab((activeTab + 1) % tabs.length)} />}
+      {mediaType === "youtube" && ytId && <iframe key={currentTab.id} width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`} frameBorder="0" allowFullScreen></iframe>}
+      {(mediaType === "image" || mediaType === "none") && <img key={currentTab.id} src={currentTab.image || "https://via.placeholder.com/800x450"} alt="" />}
+    </div>
+  );
+
   return (
-    <div className="pd-tab-container">
-      <h3 className="pd-tab-main-title">{data.title}</h3>
-      <div className="pd-tab-media">
-        {mediaType === "video" && (
-          <video
-            key={currentTab.id}
-            src={currentTab.image}
-            autoPlay
-            muted
-            playsInline
-            className="animate-fade"
-          />
-        )}
-        {mediaType === "youtube" && ytId && (
-          <iframe
-            key={currentTab.id}
-            width="100%"
-            height="100%"
-            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`}
-            frameBorder="0"
-            allowFullScreen
-            className="animate-fade"
-          ></iframe>
-        )}
-        {(mediaType === "image" || mediaType === "none") && (
-          <img
-            key={currentTab.id}
-            src={currentTab.image || "https://via.placeholder.com/800x450"}
-            className="animate-fade"
-            alt=""
-          />
-        )}
-      </div>
-      <div className="pd-tab-nav">
-        {tabs.map((tab, idx) => (
-          <button
-            key={tab.id}
-            className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`}
-            onClick={() => setActiveTab(idx)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <div className="pd-tab-desc">{currentTab.description}</div>
+    <div className={`pd-tab-container ${isVertical ? 'is-vertical' : ''}`}>
+      {/* Tiêu đề chung luôn nằm trên cùng */}
+      <h3 className="pd-tab-main-title" style={{ color: data.titleColor || '#ffffff' }}>{data.title}</h3>
+      {data.description && <p className="pd-tab-main-desc">{data.description}</p>}
+
+      {/* XỬ LÝ RENDER THEO BỐ CỤC DỌC (VERTICAL) */}
+      {isVertical ? (
+        <div className={`pd-tab-body-vert ${mediaPos === 'right' ? 'row-reverse' : ''}`}>
+          <div className="pd-tab-media-vert">
+             {renderMedia()}
+          </div>
+          <div className="pd-tab-nav-vert">
+             {tabs.map((tab, idx) => (
+                <div 
+                  key={tab.id} 
+                  className={`pd-tab-btn-vert ${activeTab === idx ? "active" : ""}`}
+                  onClick={() => handleSwitchTab(idx)}
+                >
+                   <h4>{tab.label}</h4>
+                   {/* Chỉ hiện mô tả khi tab đang được active (Hiệu ứng Accordion giống ảnh mẫu) */}
+                   {activeTab === idx && <p className="fade-in-text">{tab.description}</p>}
+                </div>
+             ))}
+          </div>
+        </div>
+      ) : (
+        /* XỬ LÝ RENDER THEO BỐ CỤC NGANG (MẶC ĐỊNH CŨ) */
+        <div className="pd-tab-body-horiz">
+          <div className="pd-tab-media">
+             {renderMedia()}
+          </div>
+          <div className="pd-tab-nav">
+            {tabs.map((tab, idx) => (
+              <button key={tab.id} ref={(el) => (tabsRef.current[idx] = el)} className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`} onClick={() => handleSwitchTab(idx)}>
+                {tab.label}
+              </button>
+            ))}
+            <div className="pd-tab-indicator" style={{ left: indicatorStyle.left, width: indicatorStyle.width }} />
+          </div>
+          <div className="pd-tab-desc">{currentTab.description}</div>
+        </div>
+      )}
     </div>
   );
 };
-
 // 5. KHỐI ACCESSORY
 const AccessorySection = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -441,6 +523,44 @@ const ZigzagItem = ({ section, isReverse }) => {
     </div>
   );
 };
+// 7. KHỐI GRID FEATURE (LƯỚI TÍNH NĂNG 2 CỘT)
+const GridFeatureSection = ({ data }) => {
+  const items = data.items || [];
+  if (items.length === 0) return null;
+
+  return (
+    <div className="pd-grid-feature-container">
+      {data.title && <h2 className="pd-grid-main-title">{data.title}</h2>}
+      
+      <div className="pd-grid-feature-list">
+        {items.map((item) => {
+          const mediaType = getMediaType(item.image);
+          const ytId = mediaType === "youtube" ? getYouTubeId(item.image) : null;
+
+          return (
+            <div key={item.id} className="pd-grid-card">
+              <div className="pd-grid-media">
+                {mediaType === "video" && <video src={item.image} autoPlay muted loop playsInline />}
+                {mediaType === "youtube" && ytId && (
+                  <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>
+                )}
+                {mediaType === "image" && <img src={item.image} alt={item.title} />}
+              </div>
+              <div className="pd-grid-content">
+                <h3 className="pd-grid-title">{item.title}</h3>
+                <div className="pd-grid-desc">
+                  {item.description.split('\n').map((line, i) => (
+                    <p key={i} style={{ margin: '0 0 10px 0' }}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 // --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
@@ -519,6 +639,8 @@ const ProductDetail = () => {
       return <FeatureBanner key={child.id} section={child} />;
     if (child.type === "accessory_block")
       return <AccessorySection key={child.id} data={child} />;
+    if (child.type === "grid_feature")
+      return <GridFeatureSection key={child.id} data={child} />;
     return (
       <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
     );
