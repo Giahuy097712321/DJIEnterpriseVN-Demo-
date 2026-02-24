@@ -20,6 +20,7 @@ import {
   FaThLarge,
   FaPlayCircle,
   FaTh, // ICON MỚI CHO MAIN HERO
+  FaTable, // ICON CHO MINI COMPARE
 } from "react-icons/fa";
 
 // Import các Block con
@@ -30,11 +31,13 @@ import AccessoryBlock from "../../components/blocks/AccessoryBlock/AccessoryBloc
 import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock";
 import IndexBlock from "../../components/blocks/IndexBlock/IndexBlock";
 import GridFeatureBlock from "../../components/blocks/GridFeature/GridFeatureBlock";
+import MiniCompareBlock from "../../components/blocks/MiniCompare/MiniCompareBlock";
 
 import "./ProductBuilder.css";
 import "../../components/blocks/TabFeature/TabFeatureBlock.css";
 import "../../components/blocks/FeatureBlock/FeatureBlock.css";
 import "../../components/blocks/ZigZag/ZigZagBlock.css";
+import "../../components/blocks/MiniCompare/MiniCompareBlock.css";
 
 const API_URL = "http://localhost:5000";
 
@@ -59,6 +62,8 @@ const getBlockIcon = (type, isExpanded = false) => {
       return <FaPlayCircle color="#e74c3c" size={13} />;
     case "index_block":
       return <FaTh color="#34495e" size={13} />;
+    case "mini_compare":
+      return <FaTable color="#8e44ad" size={13} />;
     default:
       return <FaFileAlt color="#95a5a6" size={13} />;
   }
@@ -248,6 +253,7 @@ export default function ProductBuilder() {
         id: newId,
         type: "accessory_block",
         title: "Comprehensive Accessory Upgrades",
+        titleColor: "#e59934",
         parent_id: null,
         items: [
           {
@@ -298,6 +304,29 @@ export default function ProductBuilder() {
           { id: Date.now() + 1, title: "Tính năng 1", description: "Mô tả 1", image: "" },
           { id: Date.now() + 2, title: "Tính năng 2", description: "Mô tả 2", image: "" },
         ],
+      };
+    } else if (type === "mini_compare") {
+      newSection = {
+        id: newId,
+        type: "mini_compare",
+        title: "Mini Compare",
+        parent_id: null,
+        columns: [
+          {
+            id: Date.now() + 1,
+            title: "Version A",
+            titleColor: "#ffffff",
+            image: "",
+            specs: [{ id: Date.now() + 2, name: "Flight Time", value: "45 mins" }]
+          },
+          {
+            id: Date.now() + 3,
+            title: "Version B",
+            titleColor: "#ffffff",
+            image: "",
+            specs: [{ id: Date.now() + 4, name: "Flight Time", value: "55 mins" }]
+          }
+        ]
       };
     } else {
       newSection = {
@@ -548,6 +577,8 @@ export default function ProductBuilder() {
       blockContent = <IndexBlock {...commonProps} />;
     } else if (section.type === "grid_feature") {
       blockContent = <GridFeatureBlock {...commonProps} />;
+    } else if (section.type === "mini_compare") {
+      blockContent = <MiniCompareBlock {...commonProps} />;
     } else {
       blockContent = <ZigZagBlock {...commonProps} />;
     }
@@ -645,6 +676,13 @@ export default function ProductBuilder() {
                 style={{ flex: "1 0 45%" }}
               >
                 <FaThLarge /> Grid Feature
+              </button>
+              <button
+                onClick={() => addSection("mini_compare")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 45%" }}
+              >
+                <FaTable /> Mini Compare
               </button>
             </div>
             {selectedIds.length > 0 && (

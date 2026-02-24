@@ -43,6 +43,9 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         handleUpdateProduct(uploadContext.idx, "image", reader.result);
       } else if (uploadContext?.type === "extraImage") {
         handleUpdateExtraImage(uploadContext.idx, "image", reader.result);
+      } else if (uploadContext?.type === "headerFeature") {
+        // THÊM DÒNG NÀY
+        handleUpdateHeaderFeature(uploadContext.idx, "image", reader.result);
       }
       e.target.value = null;
       setUploadContext(null);
@@ -305,15 +308,26 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 style={{
                   flex: 1.5,
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
+                  gridTemplateColumns: `repeat(${section.headerFeaturesGridCols || 2}, 1fr)`,
                   gap: "10px",
                 }}
               >
                 {section.headerFeatures.map((hf) => (
                   <div
                     key={hf.id}
-                    style={{ textAlign: isSplit ? "left" : "center" }}
+                    style={{ textAlign: "center" }}
                   >
+                    {hf.image && (
+                      <img
+                        src={hf.image}
+                        alt=""
+                        style={{
+                          height: "24px",
+                          margin: "0 auto 5px auto",
+                          display: "block",
+                        }}
+                      />
+                    )}
                     <strong style={{ fontSize: "12px", display: "block" }}>
                       {hf.title}
                     </strong>
@@ -533,32 +547,26 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 onChange={(e) => onUpdate(index, "headerTitle", e.target.value)}
                 placeholder="Tiêu đề chính lớn..."
               />
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                }}
-              >
-                <span style={{ fontSize: "9px", color: "#64748b" }}>
-                  Màu chữ
-                </span>
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                <span style={{ fontSize: "9px", color: "#64748b" }}>Màu chữ / Gradient</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                  <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: section.headerTitleColor || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }}>
+                    <input
+                      type="color"
+                      style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
+                      value={/^#[0-9A-F]{6}$/i.test(section.headerTitleColor) ? section.headerTitleColor : "#ffffff"}
+                      onChange={(e) => onUpdate(index, "headerTitleColor", e.target.value)}
+                    />
+                  </div>
                 <input
-                  type="color"
-                  value={section.headerTitleColor || "#ffffff"}
-                  onChange={(e) =>
-                    onUpdate(index, "headerTitleColor", e.target.value)
-                  }
-                  style={{
-                    width: "30px",
-                    height: "30px",
-                    padding: "0",
-                    cursor: "pointer",
-                    border: "none",
-                    background: "transparent",
-                  }}
-                  title="Màu chữ tiêu đề"
-                />
+                    className="pb-input"
+                    style={{ margin: 0, fontSize: "11px", padding: "4px 8px", width: "140px", height: "30px" }}
+                    value={section.headerTitleColor || ""}
+                    onChange={(e) => onUpdate(index, "headerTitleColor", e.target.value)}
+                    placeholder="#Hex or Gradient..."
+                    title="Nhập mã màu Hex hoặc linear-gradient(...)"
+                  />
+                </div>
               </div>
             </div>
 
@@ -580,9 +588,50 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 borderRadius: "8px",
               }}
             >
-              <label className="pb-label">
-                CÁC TIÊU ĐỀ PHỤ / THÔNG SỐ BÊN DƯỚI (TUỲ CHỌN)
-              </label>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <label className="pb-label">
+                  CÁC TIÊU ĐỀ PHỤ / THÔNG SỐ BÊN DƯỚI (TUỲ CHỌN)
+                </label>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                >
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      color: "#64748b",
+                    }}
+                  >
+                    Số cột:
+                  </span>
+                  <select
+                    className="pb-select-mini"
+                    style={{ minWidth: "60px" }}
+                    value={section.headerFeaturesGridCols || 2}
+                    onChange={(e) =>
+                      onUpdate(
+                        index,
+                        "headerFeaturesGridCols",
+                        parseInt(e.target.value),
+                      )
+                    }
+                  >
+                    <option value={1}>1</option>
+                    <option value={2}>2</option>
+                    <option value={3}>3</option>
+                    <option value={4}>4</option>
+                    <option value={5}>5</option>
+                    <option value={6}>6</option>
+                  </select>
+                </div>
+              </div>
+
               <div
                 style={{
                   display: "grid",
@@ -606,22 +655,72 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                     <div
                       style={{
                         display: "flex",
-                        justifyContent: "space-between",
+                        gap: "10px",
+                        alignItems: "flex-start",
                       }}
                     >
-                      <input
-                        className="pb-input"
-                        style={{ margin: 0, fontWeight: "bold" }}
-                        value={hf.title}
-                        onChange={(e) =>
-                          handleUpdateHeaderFeature(
-                            idx,
-                            "title",
-                            e.target.value,
-                          )
+                      {/* Nút Upload Ảnh/Icon */}
+                      <div
+                        className="fb-upload-box-small"
+                        onClick={() =>
+                          triggerInternalUpload("headerFeature", idx)
                         }
-                        placeholder="Tiêu đề phụ..."
-                      />
+                        style={{
+                          backgroundImage: hf.image ? `url(${hf.image})` : "none",
+                          width: "40px",
+                          height: "40px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {!hf.image && (
+                          <span style={{ fontSize: "9px" }}>+ Icon</span>
+                        )}
+                      </div>
+
+                      <div
+                        style={{
+                          flex: 1,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "5px",
+                        }}
+                      >
+                        <input
+                          className="pb-input"
+                          style={{
+                            margin: 0,
+                            fontWeight: "bold",
+                            padding: "6px 10px",
+                          }}
+                          value={hf.title}
+                          onChange={(e) =>
+                            handleUpdateHeaderFeature(
+                              idx,
+                              "title",
+                              e.target.value,
+                            )
+                          }
+                          placeholder="Tiêu đề phụ..."
+                        />
+                        <input
+                          className="pb-input"
+                          style={{
+                            margin: 0,
+                            fontSize: "11px",
+                            padding: "6px 10px",
+                          }}
+                          value={hf.image || ""}
+                          onChange={(e) =>
+                            handleUpdateHeaderFeature(
+                              idx,
+                              "image",
+                              e.target.value,
+                            )
+                          }
+                          placeholder="Hoặc dán link icon..."
+                        />
+                      </div>
+
                       <button
                         className="fb-remove-btn"
                         onClick={() => handleRemoveHeaderFeature(idx)}
@@ -864,15 +963,23 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   }
                   placeholder="Tiêu đề..."
                 />
-                <input
-                  type="color"
-                  value={item.color || "#ffffff"}
-                  onChange={(e) =>
-                    handleUpdateItem(idx, "color", e.target.value)
-                  }
-                  style={{ marginLeft: "10px" }}
-                  title="Màu chữ"
-                />
+                <div style={{ display: "flex", alignItems: "center", gap: "5px", marginLeft: "10px" }}>
+                  <div style={{ width: "24px", height: "24px", borderRadius: "4px", border: "1px solid #e2e8f0", background: item.color || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }}>
+                    <input
+                      type="color"
+                      style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
+                      value={/^#[0-9A-F]{6}$/i.test(item.color) ? item.color : "#ffffff"}
+                      onChange={(e) => handleUpdateItem(idx, "color", e.target.value)}
+                    />
+                  </div>
+                  <input
+                    className="pb-input"
+                    style={{ margin: 0, fontSize: "11px", padding: "2px 5px", width: "80px", height: "24px" }}
+                    value={item.color || ""}
+                    onChange={(e) => handleUpdateItem(idx, "color", e.target.value)}
+                    placeholder="Color..."
+                  />
+                </div>
                 <button
                   className="fb-remove-btn"
                   onClick={() => handleRemoveItem(idx)}

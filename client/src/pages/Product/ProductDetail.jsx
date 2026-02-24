@@ -28,6 +28,21 @@ const isHTML = (str) => {
   return Array.from(doc.body.childNodes).some((node) => node.nodeType === 1);
 };
 
+// Hàm Helper để tạo style cho Text (Hỗ trợ Gradient)
+const getTextStyle = (color) => {
+  if (!color) return {};
+  if (color.includes("gradient")) {
+    return {
+      backgroundImage: color,
+      WebkitBackgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+      backgroundClip: "text",
+      display: "inline-block" // Cần thiết để gradient hiển thị đúng trên một số trình duyệt
+    };
+  }
+  return { color: color };
+};
+
 // --- CÁC COMPONENT KHỐI (BLOCKS) ---
 const ZigzagVideo = ({ src }) => {
   const videoRef = useRef(null);
@@ -205,7 +220,7 @@ const FeatureBanner = ({ section }) => {
     if (section.headerLayout === "split" && !hasFeatures) {
       return (
         <div className={`pd-hero-external ${layoutClass}`}>
-           {section.headerTitle && <h2 className="pd-hero-main-title" style={{ color: titleColor }}>{section.headerTitle}</h2>}
+           {section.headerTitle && <h2 className="pd-hero-main-title" style={getTextStyle(titleColor)}>{section.headerTitle}</h2>}
            {renderDescription()}
         </div>
       );
@@ -215,15 +230,19 @@ const FeatureBanner = ({ section }) => {
     return (
       <div className={`pd-hero-external ${layoutClass}`}>
         <div className="pd-hero-external-main">
-            {section.headerTitle && <h2 className="pd-hero-main-title" style={{ color: titleColor, marginBottom: layoutClass ? '20px' : '' }}>{section.headerTitle}</h2>}
+            {section.headerTitle && <h2 className="pd-hero-main-title" style={{ ...getTextStyle(titleColor), marginBottom: layoutClass ? '20px' : '' }}>{section.headerTitle}</h2>}
             {renderDescription()}
         </div>
         
         {/* Render Grid tính năng phụ */}
         {hasFeatures && (
-          <div className="pd-hero-features-grid">
+          <div 
+            className="pd-hero-features-grid"
+            style={{ gridTemplateColumns: `repeat(${section.headerFeaturesGridCols || 2}, 1fr)` }}
+          >
              {section.headerFeatures.map(hf => (
                <div key={hf.id} className="pd-hero-feature-item">
+                  {hf.image && <img src={hf.image} alt={hf.title} className="pd-hero-feature-icon" />}
                   <h4>{hf.title}</h4>
                   <p>{hf.description}</p>
                </div>
@@ -287,7 +306,7 @@ const FeatureBanner = ({ section }) => {
                   if (!item.title?.trim() && !item.description?.trim()) return null;
 
                   return (
-                    <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={{ color: item.color || "#ffffff" }}>
+                    <div key={item.id} className={`pd-hero-stat pos-${item.position}`} style={getTextStyle(item.color || "#ffffff")}>
                       {item.title && <span className="stat-title">{item.title}</span>}
                       {item.description && <span className="stat-desc">{item.description}</span>}
                     </div>
@@ -349,7 +368,7 @@ const TabSection = ({ data }) => {
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
 
   useEffect(() => {
-    if (data.tabLayout !== 'vertical') {
+    if (data.tabLayout !== 'vertical' && data.tabLayout !== 'zigzag') {
       const btn = tabsRef.current[activeTab];
       if (btn) {
         setIndicatorStyle({ left: btn.offsetLeft, width: btn.offsetWidth });
@@ -363,7 +382,7 @@ const TabSection = ({ data }) => {
     setTimeout(() => {
       setActiveTab(index);
       setIsFading(false);
-    }, 200); 
+    }, 150); 
   };
 
   useEffect(() => {
@@ -379,6 +398,7 @@ const TabSection = ({ data }) => {
   const ytId = mediaType === "youtube" ? getYouTubeId(currentTab.image) : null;
 
   const isVertical = data.tabLayout === 'vertical';
+  const isZigzag = data.tabLayout === 'zigzag';
   const mediaPos = data.mediaPosition || 'left';
 
   // Component dùng chung để render Media
@@ -391,33 +411,58 @@ const TabSection = ({ data }) => {
   );
 
   return (
-    <div className={`pd-tab-container ${isVertical ? 'is-vertical' : ''}`}>
+    <div className={`pd-tab-container ${isVertical ? 'is-vertical' : ''} ${isZigzag ? 'is-zigzag' : ''}`}>
       {/* Tiêu đề chung luôn nằm trên cùng */}
-      <h3 className="pd-tab-main-title" style={{ color: data.titleColor || '#ffffff' }}>{data.title}</h3>
+      {data.title && <h3 className="pd-tab-main-title" style={getTextStyle(data.titleColor || '#ffffff')}>{data.title}</h3>}
       {data.description && <p className="pd-tab-main-desc">{data.description}</p>}
 
-      {/* XỬ LÝ RENDER THEO BỐ CỤC DỌC (VERTICAL) */}
-      {isVertical ? (
+      {/* --- RENDER THEO BỐ CỤC ZIGZAG (MỚI) --- */}
+      {isZigzag ? (
+        <div className="pd-tab-body-zigzag-wrapper">
+          <div className={`pd-tab-content-zigzag ${mediaPos === 'right' ? 'row-reverse' : ''}`}>
+            <div className="pd-tab-media-zigzag">
+               {renderMedia()}
+            </div>
+            {/* Chữ cũng được làm hiệu ứng Fade để đổi mượt mà theo ảnh */}
+            <div className={`pd-tab-text-zigzag ${isFading ? "fade-out" : "fade-in"}`}>
+               <h4 className="pd-tab-zigzag-title">{currentTab.label}</h4>
+               <p className="pd-tab-zigzag-desc">{currentTab.description}</p>
+            </div>
+          </div>
+          {/* Thanh Nav nằm ngang bên dưới */}
+          <div className="pd-tab-nav-zigzag">
+            {tabs.map((tab, idx) => (
+              <button 
+                key={tab.id} 
+                className={`pd-tab-btn-zigzag ${activeTab === idx ? "active" : ""}`} 
+                onClick={() => handleSwitchTab(idx)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) 
+      
+      /* --- RENDER THEO BỐ CỤC DỌC --- */
+      : isVertical ? (
         <div className={`pd-tab-body-vert ${mediaPos === 'right' ? 'row-reverse' : ''}`}>
           <div className="pd-tab-media-vert">
              {renderMedia()}
           </div>
           <div className="pd-tab-nav-vert">
              {tabs.map((tab, idx) => (
-                <div 
-                  key={tab.id} 
-                  className={`pd-tab-btn-vert ${activeTab === idx ? "active" : ""}`}
-                  onClick={() => handleSwitchTab(idx)}
-                >
+                <div key={tab.id} className={`pd-tab-btn-vert ${activeTab === idx ? "active" : ""}`} onClick={() => handleSwitchTab(idx)}>
                    <h4>{tab.label}</h4>
-                   {/* Chỉ hiện mô tả khi tab đang được active (Hiệu ứng Accordion giống ảnh mẫu) */}
                    {activeTab === idx && <p className="fade-in-text">{tab.description}</p>}
                 </div>
              ))}
           </div>
         </div>
-      ) : (
-        /* XỬ LÝ RENDER THEO BỐ CỤC NGANG (MẶC ĐỊNH CŨ) */
+      ) 
+      
+      /* --- RENDER THEO BỐ CỤC NGANG (MẶC ĐỊNH) --- */
+      : (
         <div className="pd-tab-body-horiz">
           <div className="pd-tab-media">
              {renderMedia()}
@@ -445,7 +490,7 @@ const AccessorySection = ({ data }) => {
 
   return (
     <div className="pd-accessory-container">
-      <h2 className="pd-accessory-main-title">{data.title}</h2>
+      <h2 className="pd-accessory-main-title" style={getTextStyle(data.titleColor)}>{data.title}</h2>
       <div className="pd-accessory-grid">
         <div className="pd-acc-master animate-fade" key={activeAcc.id}>
           <div className="pd-acc-image-wrapper">
@@ -562,6 +607,51 @@ const GridFeatureSection = ({ data }) => {
   );
 };
 
+// 8. KHỐI MINI COMPARE (SO SÁNH THÔNG SỐ)
+const MiniCompareSection = ({ data }) => {
+  const columns = data.columns || [];
+  if (columns.length === 0) return null;
+
+  const bgStyle = data.bgColor ? { background: data.bgColor } : { backgroundColor: '#000000' };
+
+  return (
+    <div className="pd-mini-compare-wrapper" style={bgStyle}>
+      <div className="pd-mini-compare-container">
+        <div className="pd-mc-grid" style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}>
+          {columns.map((col) => (
+            <div key={col.id} className="pd-mc-column">
+              
+              {/* CHỈ RENDER KHUNG ẢNH NẾU THỰC SỰ CÓ ẢNH ĐỂ TRÁNH KHOẢNG TRỐNG */}
+              {col.image && (
+                <div className="pd-mc-image">
+                  <img src={col.image} alt={col.title} />
+                </div>
+              )}
+              
+              <h3 className="pd-mc-title" style={getTextStyle(col.titleColor || "#ffffff")}>
+                {col.title}
+              </h3>
+
+              <div className="pd-mc-specs-list">
+                {col.specs?.map((spec) => (
+                  <div key={spec.id} className="pd-mc-spec-item">
+                    <h4 className="pd-mc-spec-name">{spec.name}</h4>
+                    <div className="pd-mc-spec-value">
+                      {spec.value.split('\n').map((line, i) => (
+                        <p key={i} style={{ margin: '0 0 6px 0' }}>{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 // --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
   const { id } = useParams();
@@ -641,6 +731,8 @@ const ProductDetail = () => {
       return <AccessorySection key={child.id} data={child} />;
     if (child.type === "grid_feature")
       return <GridFeatureSection key={child.id} data={child} />;
+    if (child.type === "mini_compare")
+      return <MiniCompareSection key={child.id} data={child} />;
     return (
       <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
     );
