@@ -4,8 +4,7 @@ import {
   FaCloudUploadAlt,
   FaPlus,
   FaVideo,
-  FaArrowLeft,
-  FaArrowRight,
+  FaGripVertical,
   FaImage,
 } from "react-icons/fa";
 import { getMediaType } from "../MediaHelper";
@@ -25,6 +24,10 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
   const mediaType = getMediaType(section.image);
   const fileInputRef = useRef(null);
   const [uploadContext, setUploadContext] = useState(null);
+
+  // --- REFS CHO KÉO THẢ SẢN PHẨM ---
+  const dragProductItem = useRef();
+  const dragProductNode = useRef();
 
   const triggerInternalUpload = (type, idx) => {
     setUploadContext({ type, idx });
@@ -153,6 +156,48 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
     onUpdate(index, "relatedProducts", prods);
   };
   
+  // HÀM BẮT ĐẦU KÉO
+  const handleProductDragStart = (e, index) => {
+    dragProductItem.current = index;
+    dragProductNode.current = e.currentTarget;
+    // Thêm class 'dragging' sau 1 tích tắc để tạo hiệu ứng mờ
+    setTimeout(() => {
+        if(dragProductNode.current) dragProductNode.current.classList.add('dragging');
+    }, 0);
+  };
+
+  // HÀM LIVE SWAP (Đổi chỗ ngay khi lướt qua)
+  const handleProductDragEnter = (e, targetIndex) => {
+    // Chặn các sự kiện không cần thiết
+    e.preventDefault();
+    e.stopPropagation();
+
+    const dragIndex = dragProductItem.current;
+    // Nếu vị trí không đổi thì không làm gì
+    if (dragIndex === null || dragIndex === targetIndex) return;
+
+    // Thực hiện đổi chỗ trong mảng
+    const newProds = [...(section.relatedProducts || [])];
+    const draggedItemContent = newProds[dragIndex];
+    newProds.splice(dragIndex, 1); // Xóa ở vị trí cũ
+    newProds.splice(targetIndex, 0, draggedItemContent); // Chèn vào vị trí mới
+
+    // Cập nhật state ngay lập tức
+    onUpdate(index, "relatedProducts", newProds);
+    
+    // Cập nhật lại vị trí index hiện tại của item đang cầm
+    dragProductItem.current = targetIndex;
+  };
+
+  // HÀM KẾT THÚC KÉO
+  const handleProductDragEnd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if(dragProductNode.current) dragProductNode.current.classList.remove('dragging');
+    dragProductItem.current = null;
+    dragProductNode.current = null;
+  };
+
 
   // --- HELPER BỘ CHỌN VỊ TRÍ ---
   const renderPositionPicker = (currentPosition, onSelect) => {
@@ -887,7 +932,15 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         />
         <div className="fb-items-grid">
           {section.relatedProducts?.map((prod, pIdx) => (
-            <div key={prod.id} className="fb-payload-card">
+            <div 
+              key={prod.id} 
+              className="fb-payload-card"
+              draggable
+              onDragStart={(e) => handleProductDragStart(e, pIdx)}
+              onDragEnter={(e) => handleProductDragEnter(e, pIdx)}
+              onDragEnd={handleProductDragEnd}
+              onDragOver={(e) => e.preventDefault()}
+            >
               <div
                 className="fb-item-header"
                 style={{ marginBottom: "15px", alignItems: "flex-start" }}
@@ -964,36 +1017,9 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 <div
                   style={{ display: "flex", gap: "2px", marginLeft: "10px" }}
                 >
-                  <button
-                    className="fb-remove-btn"
-                    onClick={() => handleMoveProduct(pIdx, -1)}
-                    disabled={pIdx === 0}
-                    style={{
-                      padding: "5px",
-                      opacity: pIdx === 0 ? 0.3 : 1,
-                      cursor: pIdx === 0 ? "not-allowed" : "pointer",
-                    }}
-                    title="Sang trái"
-                  >
-                    <FaArrowLeft size={11} />
-                  </button>
-                  <button
-                    className="fb-remove-btn"
-                    onClick={() => handleMoveProduct(pIdx, 1)}
-                    disabled={pIdx === section.relatedProducts.length - 1}
-                    style={{
-                      padding: "5px",
-                      opacity:
-                        pIdx === section.relatedProducts.length - 1 ? 0.3 : 1,
-                      cursor:
-                        pIdx === section.relatedProducts.length - 1
-                          ? "not-allowed"
-                          : "pointer",
-                    }}
-                    title="Sang phải"
-                  >
-                    <FaArrowRight size={11} />
-                  </button>
+                  <div className="fb-drag-handle" title="Kéo để sắp xếp">
+                    <FaGripVertical />
+                  </div>
                   <button
                     className="fb-remove-btn"
                     onClick={() => handleRemoveProduct(pIdx)}

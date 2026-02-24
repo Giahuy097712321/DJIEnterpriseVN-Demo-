@@ -252,12 +252,7 @@ const Comparison = () => {
                             <h3 className="product-name">{product.name}</h3>
                             <p className="product-series">{product.series}</p>
                           </>
-                        ) : (
-                          <div className="product-empty-slot">
-                            <div className="empty-image" />
-                            <p className="empty-text">{t('Không có sản phẩm', 'No Product')}</p>
-                          </div>
-                        )}
+                        ) : null}
                       </div>
                     </th>
                   );

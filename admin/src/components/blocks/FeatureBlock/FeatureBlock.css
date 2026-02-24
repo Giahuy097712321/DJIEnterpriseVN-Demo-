@@ -344,26 +344,26 @@
   background: #eff6ff;
 }
 
+/* --- SỬA LỖI ICON BỊ Ô VUÔNG & THÊM STYLE KÉO THẢ --- */
+
+/* Reset nút bấm để nó trong suốt, chỉ hiện icon */
 .fb-remove-btn {
-  color: #94a3b8;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 5px;
-  transition: 0.2s;
-  font-size: 12px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 6px !important; /* Tăng vùng bấm một chút cho dễ thao tác */
   display: flex;
   align-items: center;
-  gap: 5px;
-}
-.fb-remove-btn::before {
-  content: "\f2ed"; /* FontAwesome trash icon */
-  font-family: "Font Awesome 5 Free";
-  font-weight: 900;
+  justify-content: center;
+  cursor: pointer;
+  color: #94a3b8;
+  border-radius: 4px;
+  transition: all 0.2s;
 }
 
 .fb-remove-btn:hover {
-  color: #ef4444;
+  background-color: #f1f5f9 !important; /* Chỉ hiện nền xám nhẹ khi rê chuột vào */
+  color: #ef4444; /* Đổi màu đỏ khi hover nút xóa */
 }
 
 .fb-remove-media-btn {
@@ -651,6 +651,32 @@ input[type="color"]:hover::-webkit-color-swatch {
 .fb-preview-icon-title { font-size: 12px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 .fb-preview-icon-desc { font-size: 9px; opacity: 0.8; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 
+/* Style cho tay nắm kéo thả mới */
+.fb-drag-handle {
+  cursor: grab;
+  color: #94a3b8;
+  padding: 8px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+}
+
+.fb-drag-handle:hover {
+  color: #334155;
+}
+
+/* Hiệu ứng khi thẻ đang được kéo đi */
+.fb-payload-card.dragging {
+  opacity: 0.4;
+  border: 2px dashed #0050b8;
+  background-color: #f0f9ff;
+}
+
+/* Khi kéo đè lên thẻ khác */
+.fb-payload-card.drag-over {
+    border-top: 2px solid #0050b8;
+}
 @keyframes popIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
