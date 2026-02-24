@@ -152,9 +152,11 @@
 
 .feature-column {
   text-align: left;
-  width: 250p58x;
+  width: 18%;
   background-color: #fff;
   padding-left: 0;
+  padding-top: 60px !important;
+  vertical-align: top;
 }
 
 .product-column {
@@ -292,7 +294,7 @@
   color: #333;
   font-size: 14px;
   padding: 24px 20px;
-  text-align: left;
+  text-align: center;
   vertical-align: top;
   line-height: 1.6;
 }
