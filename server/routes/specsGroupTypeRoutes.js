@@ -2,16 +2,23 @@
 const express = require('express');
 const router = express.Router();
 const SpecGroupType = require('../models/SpecGroupType');
+const SpecItemType = require('../models/SpecItemType');
+const GroupTypeItemType = require('../models/GroupTypeItemType');
 const SpecGroup = require('../models/SpecGroup');
 const { Op } = require('sequelize');
 
 // ============================================================
-// 1. LẤY TẤT CẢ LOẠI NHÓM
+// 1. LẤY TẤT CẢ LOẠI NHÓM (kèm item_types)
 //    GET /api/group-types
 // ============================================================
 router.get('/', async (req, res) => {
     try {
         const groupTypes = await SpecGroupType.findAll({
+            include: [{
+                model: SpecItemType,
+                as: 'item_types',
+                through: { attributes: ['sort_order'] },
+            }],
             order: [['group_title_vi', 'ASC']],
         });
         res.json(groupTypes);
@@ -186,6 +193,88 @@ router.put('/reorder', async (req, res) => {
         res.json({ message: "Cập nhật thứ tự thành công" });
     } catch (error) {
         console.error("Lỗi cập nhật thứ tự:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 7. LẤY ITEM TYPES CỦA MỘT GROUP TYPE
+//    GET /api/group-types/:group_type_id/item-types
+// ============================================================
+router.get('/:group_type_id/item-types', async (req, res) => {
+    try {
+        const { group_type_id } = req.params;
+
+        const groupType = await SpecGroupType.findOne({
+            where: { group_type_id },
+            include: [{
+                model: SpecItemType,
+                as: 'item_types',
+                through: { attributes: ['sort_order'] },
+            }],
+        });
+
+        if (!groupType) {
+            return res.status(404).json({ message: "Không tìm thấy loại nhóm" });
+        }
+
+        res.json(groupType.item_types || []);
+    } catch (error) {
+        console.error("Lỗi lấy item types của group type:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 8. CẬP NHẬT DANH SÁCH ITEM TYPES CỦA MỘT GROUP TYPE
+//    PUT /api/group-types/:group_type_id/item-types
+//    Body: { item_type_ids: [1, 2, 3] }
+// ============================================================
+router.put('/:group_type_id/item-types', async (req, res) => {
+    try {
+        const { group_type_id } = req.params;
+        const { item_type_ids } = req.body;
+
+        const groupType = await SpecGroupType.findOne({
+            where: { group_type_id }
+        });
+
+        if (!groupType) {
+            return res.status(404).json({ message: "Không tìm thấy loại nhóm" });
+        }
+
+        if (!Array.isArray(item_type_ids)) {
+            return res.status(400).json({ message: "item_type_ids phải là mảng" });
+        }
+
+        // Xóa tất cả liên kết cũ
+        await GroupTypeItemType.destroy({
+            where: { group_type_id }
+        });
+
+        // Tạo liên kết mới với sort_order
+        if (item_type_ids.length > 0) {
+            const records = item_type_ids.map((spec_item_type_id, index) => ({
+                group_type_id,
+                spec_item_type_id,
+                sort_order: index,
+            }));
+            await GroupTypeItemType.bulkCreate(records);
+        }
+
+        // Trả về group type kèm item_types mới
+        const updated = await SpecGroupType.findOne({
+            where: { group_type_id },
+            include: [{
+                model: SpecItemType,
+                as: 'item_types',
+                through: { attributes: ['sort_order'] },
+            }],
+        });
+
+        res.json(updated);
+    } catch (error) {
+        console.error("Lỗi cập nhật item types:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });

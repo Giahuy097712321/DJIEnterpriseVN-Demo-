@@ -4,6 +4,7 @@ const router = express.Router();
 const SpecGroup = require('../models/SpecGroup');
 const SpecGroupType = require('../models/SpecGroupType');
 const SpecItem = require('../models/SpecItem');
+const SpecItemType = require('../models/SpecItemType');
 const { Op } = require('sequelize');
 
 // ============================================================
@@ -14,12 +15,35 @@ router.get('/groups/distinct', async (req, res) => {
     try {
         const groupTypes = await SpecGroupType.findAll({
             attributes: ['group_type_id', 'group_title_vi', 'group_title_en'],
+            include: [{
+                model: SpecItemType,
+                as: 'item_types',
+                attributes: ['spec_item_type_id', 'spec_title_vi', 'spec_title_en'],
+                through: { attributes: ['sort_order'] },
+            }],
             order: [['group_title_vi', 'ASC']],
-            raw: true,
         });
         res.json(groupTypes);
     } catch (error) {
         console.error("Lỗi lấy tên nhóm distinct:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 0.5. LẤY CÁC TÊN ITEM ĐÃ CÓ (DISTINCT) — dùng cho combobox
+//      GET /api/specs/items/types/distinct
+// ============================================================
+router.get('/items/types/distinct', async (req, res) => {
+    try {
+        const itemTypes = await SpecItemType.findAll({
+            attributes: ['spec_item_type_id', 'spec_title_vi', 'spec_title_en'],
+            order: [['spec_title_vi', 'ASC']],
+            raw: true,
+        });
+        res.json(itemTypes);
+    } catch (error) {
+        console.error("Lỗi lấy tên item type distinct:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });
@@ -61,6 +85,7 @@ router.get('/items', async (req, res) => {
 
         const items = await SpecItem.findAll({
             where: { group_id },
+            include: [{ model: SpecItemType, as: 'item_type' }],
             order: [['sort_order', 'ASC']],
         });
 
@@ -90,6 +115,7 @@ router.get('/products/:product_id', async (req, res) => {
         const items = groupIds.length > 0
             ? await SpecItem.findAll({
                 where: { group_id: { [Op.in]: groupIds } },
+                include: [{ model: SpecItemType, as: 'item_type' }],
                 order: [['sort_order', 'ASC']]
             })
             : [];
@@ -124,6 +150,7 @@ router.get('/groups/:group_id/items', async (req, res) => {
 
         const items = await SpecItem.findAll({
             where: { group_id },
+            include: [{ model: SpecItemType, as: 'item_type' }],
             order: [['sort_order', 'ASC']]
         });
 
@@ -176,25 +203,37 @@ router.post('/groups', async (req, res) => {
 // ============================================================
 // 6. THÊM ITEM SPEC MỚI
 //    POST /api/specs/items
+//    Body: { group_id, spec_item_type_id, spec_value_vi, spec_value_en, sort_order }
 // ============================================================
 router.post('/items', async (req, res) => {
     try {
-        const { group_id, spec_title_vi, spec_title_en, spec_value_vi, spec_value_en, sort_order } = req.body;
+        const { group_id, spec_item_type_id, spec_value_vi, spec_value_en, sort_order } = req.body;
 
-        if (!group_id || !spec_title_vi) {
-            return res.status(400).json({ message: "group_id và spec_title_vi là bắt buộc" });
+        if (!group_id || !spec_item_type_id) {
+            return res.status(400).json({ message: "group_id và spec_item_type_id là bắt buộc" });
+        }
+
+        // Kiểm tra item_type có tồn tại không
+        const itemType = await SpecItemType.findOne({ where: { spec_item_type_id } });
+        if (!itemType) {
+            return res.status(404).json({ message: "Loại item không tồn tại" });
         }
 
         const newItem = await SpecItem.create({
             group_id,
-            spec_title_vi,
-            spec_title_en: spec_title_en || null,
+            spec_item_type_id,
             spec_value_vi: spec_value_vi || null,
             spec_value_en: spec_value_en || null,
             sort_order: sort_order || 0
         });
 
-        res.status(201).json(newItem);
+        // Include item_type relationship khi trả về
+        const itemWithType = await SpecItem.findOne({
+            where: { spec_id: newItem.spec_id },
+            include: [{ model: SpecItemType, as: 'item_type' }]
+        });
+
+        res.status(201).json(itemWithType);
     } catch (error) {
         console.error("Lỗi tạo item spec:", error);
         res.status(500).json({ message: "Lỗi server" });
@@ -244,26 +283,40 @@ router.put('/groups/:group_id', async (req, res) => {
 // ============================================================
 // 8. CẬP NHẬT ITEM SPEC
 //    PUT /api/specs/items/:spec_id
+//    Body: { spec_item_type_id, spec_value_vi, spec_value_en, sort_order }
 // ============================================================
 router.put('/items/:spec_id', async (req, res) => {
     try {
         const { spec_id } = req.params;
-        const { spec_title_vi, spec_title_en, spec_value_vi, spec_value_en, sort_order } = req.body;
+        const { spec_item_type_id, spec_value_vi, spec_value_en, sort_order } = req.body;
 
         const item = await SpecItem.findOne({ where: { spec_id } });
         if (!item) {
             return res.status(404).json({ message: "Không tìm thấy item spec" });
         }
 
+        // Nếu update spec_item_type_id, verify nó tồn tại
+        if (spec_item_type_id !== undefined && spec_item_type_id !== item.spec_item_type_id) {
+            const itemType = await SpecItemType.findOne({ where: { spec_item_type_id } });
+            if (!itemType) {
+                return res.status(404).json({ message: "Loại item không tồn tại" });
+            }
+        }
+
         await item.update({
-            spec_title_vi: spec_title_vi !== undefined ? spec_title_vi : item.spec_title_vi,
-            spec_title_en: spec_title_en !== undefined ? spec_title_en : item.spec_title_en,
+            spec_item_type_id: spec_item_type_id !== undefined ? spec_item_type_id : item.spec_item_type_id,
             spec_value_vi: spec_value_vi !== undefined ? spec_value_vi : item.spec_value_vi,
             spec_value_en: spec_value_en !== undefined ? spec_value_en : item.spec_value_en,
             sort_order: sort_order !== undefined ? sort_order : item.sort_order
         });
 
-        res.json(item);
+        // Include item_type relationship khi trả về
+        const updatedItem = await SpecItem.findOne({
+            where: { spec_id },
+            include: [{ model: SpecItemType, as: 'item_type' }]
+        });
+
+        res.json(updatedItem);
     } catch (error) {
         console.error("Lỗi cập nhật item spec:", error);
         res.status(500).json({ message: "Lỗi server" });
@@ -343,6 +396,167 @@ router.put('/reorder', async (req, res) => {
         res.json({ message: "Cập nhật thứ tự thành công" });
     } catch (error) {
         console.error("Lỗi cập nhật thứ tự:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 12. SO SÁNH SPECS GIỮA NHIỀU SẢN PHẨM
+//     GET /api/specs/compare?ids=1,2,3
+//     Trả về dữ liệu được tổ chức theo group_type → item_type
+//     để hiển thị bảng so sánh trực quan
+// ============================================================
+router.get('/compare', async (req, res) => {
+    try {
+        const { ids } = req.query;
+        if (!ids) {
+            return res.status(400).json({ message: "Thiếu tham số ids" });
+        }
+
+        const productIds = ids.split(',').map(Number).filter(id => !isNaN(id));
+        if (productIds.length < 2) {
+            return res.status(400).json({ message: "Cần ít nhất 2 sản phẩm để so sánh" });
+        }
+
+        // 1. Lấy thông tin sản phẩm
+        const ProductItem = require('../models/ProductItem');
+        const products = await ProductItem.findAll({
+            where: { id: { [Op.in]: productIds } },
+            attributes: ['id', 'name', 'image', 'series'],
+            raw: true,
+        });
+
+        // 2. Lấy tất cả spec groups của các sản phẩm
+        const groups = await SpecGroup.findAll({
+            where: { product_id: { [Op.in]: productIds } },
+            include: [{ model: SpecGroupType, as: 'group_type' }],
+            order: [['sort_order', 'ASC']],
+        });
+
+        const groupIds = groups.map(g => g.group_id);
+
+        // 3. Lấy tất cả spec items
+        const items = groupIds.length > 0
+            ? await SpecItem.findAll({
+                where: { group_id: { [Op.in]: groupIds } },
+                include: [{ model: SpecItemType, as: 'item_type' }],
+                order: [['sort_order', 'ASC']],
+            })
+            : [];
+
+        // 4. Tạo map: product_id -> group_type_id -> spec_item_type_id -> value
+        const specMap = {};
+        const allGroupTypeIds = new Set();
+        const allItemTypeIds = new Set();
+
+        for (const group of groups) {
+            const pid = group.product_id;
+            const gtId = group.group_type_id;
+            if (!gtId) continue;
+
+            allGroupTypeIds.add(gtId);
+
+            if (!specMap[pid]) specMap[pid] = {};
+            if (!specMap[pid][gtId]) specMap[pid][gtId] = {};
+
+            const groupItems = items.filter(it => it.group_id === group.group_id);
+            for (const item of groupItems) {
+                const itId = item.spec_item_type_id;
+                if (!itId) continue;
+
+                allItemTypeIds.add(itId);
+                specMap[pid][gtId][itId] = {
+                    spec_value_vi: item.spec_value_vi || '',
+                    spec_value_en: item.spec_value_en || '',
+                };
+            }
+        }
+
+        // 5. Lấy thông tin group types và item types đã sử dụng
+        const groupTypesUsed = await SpecGroupType.findAll({
+            where: { group_type_id: { [Op.in]: [...allGroupTypeIds] } },
+            order: [['sort_order', 'ASC']],
+            raw: true,
+        });
+
+        const itemTypesUsed = await SpecItemType.findAll({
+            where: { spec_item_type_id: { [Op.in]: [...allItemTypeIds] } },
+            order: [['sort_order', 'ASC']],
+            raw: true,
+        });
+
+        // 6. Lấy item types thuộc mỗi group type (từ junction table)
+        const GroupTypeItemType = require('../models/GroupTypeItemType');
+        const junctions = await GroupTypeItemType.findAll({
+            where: { group_type_id: { [Op.in]: [...allGroupTypeIds] } },
+            order: [['sort_order', 'ASC']],
+            raw: true,
+        });
+
+        // Map group_type_id -> ordered item_type_ids
+        const groupTypeItemMap = {};
+        for (const j of junctions) {
+            if (!groupTypeItemMap[j.group_type_id]) groupTypeItemMap[j.group_type_id] = [];
+            groupTypeItemMap[j.group_type_id].push(j.spec_item_type_id);
+        }
+
+        // 7. Tổ chức kết quả theo cấu trúc dễ render
+        const comparisonData = groupTypesUsed.map(gt => {
+            // Item types cho group này: ưu tiên junction, fallback cho tất cả items có data
+            let relevantItemTypeIds = groupTypeItemMap[gt.group_type_id] || [];
+            
+            // Bổ sung item types có data nhưng chưa trong junction
+            const itemTypesWithData = new Set();
+            for (const pid of productIds) {
+                const gtData = specMap[pid]?.[gt.group_type_id];
+                if (gtData) {
+                    Object.keys(gtData).forEach(id => itemTypesWithData.add(Number(id)));
+                }
+            }
+            for (const id of itemTypesWithData) {
+                if (!relevantItemTypeIds.includes(id)) {
+                    relevantItemTypeIds.push(id);
+                }
+            }
+
+            const itemTypesMap = {};
+            for (const it of itemTypesUsed) {
+                itemTypesMap[it.spec_item_type_id] = it;
+            }
+
+            const rows = relevantItemTypeIds
+                .filter(itId => itemTypesMap[itId])
+                .map(itId => {
+                    const itemType = itemTypesMap[itId];
+                    const values = {};
+                    for (const pid of productIds) {
+                        values[pid] = specMap[pid]?.[gt.group_type_id]?.[itId] || {
+                            spec_value_vi: '',
+                            spec_value_en: '',
+                        };
+                    }
+                    return {
+                        spec_item_type_id: itId,
+                        spec_title_vi: itemType.spec_title_vi,
+                        spec_title_en: itemType.spec_title_en,
+                        values, // { product_id: { spec_value_vi, spec_value_en } }
+                    };
+                });
+
+            return {
+                group_type_id: gt.group_type_id,
+                group_title_vi: gt.group_title_vi,
+                group_title_en: gt.group_title_en,
+                rows,
+            };
+        }).filter(gt => gt.rows.length > 0); // Chỉ trả về groups có data
+
+        res.json({
+            products,
+            comparison: comparisonData,
+        });
+    } catch (error) {
+        console.error("Lỗi so sánh specs:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });

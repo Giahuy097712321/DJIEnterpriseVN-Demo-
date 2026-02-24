@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useComparison } from '../../context/ComparisonContext';
 
 const ProductHeader = () => {
   const { id, productId } = useParams();
@@ -7,7 +8,9 @@ const ProductHeader = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [productName, setProductName] = useState('Loading...');
+  const [currentProduct, setCurrentProduct] = useState(null);
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const { addToComparison } = useComparison();
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -22,6 +25,7 @@ const ProductHeader = () => {
           const product = await response.json();
           console.log('Product data:', product);
           setProductName(product.name);
+          setCurrentProduct(product);
         } else {
           console.error('API error:', response.status, response.statusText);
           setProductName('Product');
@@ -46,12 +50,19 @@ const ProductHeader = () => {
     }
   })();
 
+  const handleCompareClick = () => {
+    if (currentProduct) {
+      addToComparison(currentProduct);
+      navigate('/comparison');
+    }
+  };
+
   return (
     <div className="specs-header">
       <div className="specs-product-nav">
         <h1>{productName}</h1>
         <div className="specs-nav-links">
-          <a href="#" className="nav-link">Compare</a>
+          <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); handleCompareClick(); }}>Compare</a>
           <Link
             to={`/product/${currentId}/specs`}
             className={isSpecsActive ? 'nav-link active' : 'nav-link'}
