@@ -2,8 +2,27 @@
 const express = require('express');
 const router = express.Router();
 const SpecGroup = require('../models/SpecGroup');
+const SpecGroupType = require('../models/SpecGroupType');
 const SpecItem = require('../models/SpecItem');
 const { Op } = require('sequelize');
+
+// ============================================================
+// 0. LẤY CÁC TÊN NHÓM ĐÃ CÓ (DISTINCT) — dùng cho combobox
+//    GET /api/specs/groups/distinct
+// ============================================================
+router.get('/groups/distinct', async (req, res) => {
+    try {
+        const groupTypes = await SpecGroupType.findAll({
+            attributes: ['group_type_id', 'group_title_vi', 'group_title_en'],
+            order: [['group_title_vi', 'ASC']],
+            raw: true,
+        });
+        res.json(groupTypes);
+    } catch (error) {
+        console.error("Lỗi lấy tên nhóm distinct:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
 
 // ============================================================
 // 1. LẤY CÁC NHÓM SPEC THEO product_id
@@ -18,6 +37,7 @@ router.get('/groups', async (req, res) => {
 
         const groups = await SpecGroup.findAll({
             where: { product_id },
+            include: [{ model: SpecGroupType, as: 'group_type' }],
             order: [['sort_order', 'ASC']],
         });
 
@@ -61,6 +81,7 @@ router.get('/products/:product_id', async (req, res) => {
 
         const groups = await SpecGroup.findAll({
             where: { product_id },
+            include: [{ model: SpecGroupType, as: 'group_type' }],
             order: [['sort_order', 'ASC']]
         });
 
@@ -93,7 +114,10 @@ router.get('/groups/:group_id/items', async (req, res) => {
     try {
         const { group_id } = req.params;
 
-        const group = await SpecGroup.findOne({ where: { group_id } });
+        const group = await SpecGroup.findOne({ 
+            where: { group_id },
+            include: [{ model: SpecGroupType, as: 'group_type' }]
+        });
         if (!group) {
             return res.status(404).json({ message: "Không tìm thấy nhóm spec" });
         }
@@ -113,23 +137,36 @@ router.get('/groups/:group_id/items', async (req, res) => {
 // ============================================================
 // 5. THÊM NHÓM SPEC MỚI
 //    POST /api/specs/groups
+//    Body: { product_id, group_type_id, sort_order }
 // ============================================================
 router.post('/groups', async (req, res) => {
     try {
-        const { product_id, group_title_vi, group_title_en, sort_order } = req.body;
+        const { product_id, group_type_id, sort_order } = req.body;
 
-        if (!product_id || !group_title_vi) {
-            return res.status(400).json({ message: "product_id và group_title_vi là bắt buộc" });
+        if (!product_id || !group_type_id) {
+            return res.status(400).json({ message: "product_id và group_type_id là bắt buộc" });
         }
 
+        // Verify group_type_id exists
+        const groupType = await SpecGroupType.findOne({ where: { group_type_id } });
+        if (!groupType) {
+            return res.status(404).json({ message: "Loại nhóm không tồn tại" });
+        }
+
+        // Tạo nhóm spec cho sản phẩm này
         const newGroup = await SpecGroup.create({
             product_id,
-            group_title_vi,
-            group_title_en: group_title_en || null,
+            group_type_id,
             sort_order: sort_order || 0
         });
 
-        res.status(201).json(newGroup);
+        // Include group_type relationship khi trả về
+        const groupWithType = await SpecGroup.findOne({ 
+            where: { group_id: newGroup.group_id },
+            include: [{ model: SpecGroupType, as: 'group_type' }]
+        });
+
+        res.status(201).json(groupWithType);
     } catch (error) {
         console.error("Lỗi tạo nhóm spec:", error);
         res.status(500).json({ message: "Lỗi server" });
@@ -171,20 +208,33 @@ router.post('/items', async (req, res) => {
 router.put('/groups/:group_id', async (req, res) => {
     try {
         const { group_id } = req.params;
-        const { group_title_vi, group_title_en, sort_order } = req.body;
+        const { group_type_id, sort_order } = req.body;
 
         const group = await SpecGroup.findOne({ where: { group_id } });
         if (!group) {
             return res.status(404).json({ message: "Không tìm thấy nhóm spec" });
         }
 
+        // Nếu update group_type_id, verify nó tồn tại
+        if (group_type_id !== undefined && group_type_id !== group.group_type_id) {
+            const groupType = await SpecGroupType.findOne({ where: { group_type_id } });
+            if (!groupType) {
+                return res.status(404).json({ message: "Loại nhóm không tồn tại" });
+            }
+        }
+
         await group.update({
-            group_title_vi: group_title_vi !== undefined ? group_title_vi : group.group_title_vi,
-            group_title_en: group_title_en !== undefined ? group_title_en : group.group_title_en,
+            group_type_id: group_type_id !== undefined ? group_type_id : group.group_type_id,
             sort_order: sort_order !== undefined ? sort_order : group.sort_order
         });
 
-        res.json(group);
+        // Include group_type relationship khi trả về
+        const updatedGroup = await SpecGroup.findOne({
+            where: { group_id },
+            include: [{ model: SpecGroupType, as: 'group_type' }]
+        });
+
+        res.json(updatedGroup);
     } catch (error) {
         console.error("Lỗi cập nhật nhóm spec:", error);
         res.status(500).json({ message: "Lỗi server" });

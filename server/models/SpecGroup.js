@@ -13,13 +13,13 @@ const SpecGroup = sequelize.define(
       type: DataTypes.INTEGER, 
       allowNull: false 
     },
-    group_title_vi: { 
-      type: DataTypes.STRING(255), 
-      allowNull: false 
-    },
-    group_title_en: { 
-      type: DataTypes.STRING(255), 
-      allowNull: true 
+    group_type_id: { 
+      type: DataTypes.INTEGER, 
+      allowNull: true,
+      references: {
+        model: 'spec_group_types',
+        key: 'group_type_id'
+      }
     },
     sort_order: { 
       type: DataTypes.INTEGER, 

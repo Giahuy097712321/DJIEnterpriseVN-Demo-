@@ -7,6 +7,7 @@ const ProductItem = require('./ProductItem');
 const Blog = require('./Blog');
 const UserStore = require('./UserStore');
 const LearningCenter = require('./LearningCenter');
+const SpecGroupType = require('./SpecGroupType');
 const SpecGroup = require('./SpecGroup');
 const SpecItem = require('./SpecItem');
 
@@ -15,6 +16,9 @@ ProductCategory.hasMany(ProductItem, { foreignKey: 'categoryId', as: 'items' });
 ProductItem.belongsTo(ProductCategory, { foreignKey: 'categoryId', as: 'category' });
 
 // Specs associations
+SpecGroupType.hasMany(SpecGroup, { foreignKey: 'group_type_id', as: 'spec_groups' });
+SpecGroup.belongsTo(SpecGroupType, { foreignKey: 'group_type_id', as: 'group_type' });
+
 ProductItem.hasMany(SpecGroup, { foreignKey: 'product_id', as: 'spec_groups' });
 SpecGroup.belongsTo(ProductItem, { foreignKey: 'product_id', as: 'product' });
 
@@ -31,6 +35,7 @@ module.exports = {
   Blog,
   UserStore,
   LearningCenter,
+  SpecGroupType,
   SpecGroup,
   SpecItem
 };
