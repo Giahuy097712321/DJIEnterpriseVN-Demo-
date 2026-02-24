@@ -42,7 +42,37 @@ router.get('/items', async (req, res) => {
     }
 });
 
-// 3. API lấy Sản phẩm theo ID (để lấy chi tiết sản phẩm)
+// 3. API lấy Sản phẩm cùng danh mục (cho Dropdown trong Comparison)
+// URL: /api/products/items/category/:categoryId?excludeIds=1,2,3
+// PHẢI ĐẶT TRƯỚC route ITEMS/:ID để tránh conflict
+router.get('/items/category/:categoryId', async (req, res) => {
+    try {
+        const { categoryId } = req.params;
+        const { excludeIds } = req.query;
+
+        let whereCondition = { categoryId: parseInt(categoryId) };
+        
+        // Nếu có excludeIds, loại bỏ những sản phẩm đã chọn
+        if (excludeIds) {
+            const ids = excludeIds.split(',').map(id => parseInt(id));
+            const { Op } = require('sequelize');
+            whereCondition.id = { [Op.notIn]: ids };
+        }
+
+        const items = await ProductItem.findAll({
+            where: whereCondition,
+            order: [['order', 'ASC']],
+            attributes: ['id', 'name', 'image', 'series', 'categoryId']
+        });
+
+        res.json(items);
+    } catch (error) {
+        console.error("Lỗi lấy sản phẩm cùng danh mục:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// 4. API lấy Sản phẩm theo ID (để lấy chi tiết sản phẩm)
 // URL: /api/products/items/:id
 router.get('/items/:id', async (req, res) => {
     try {
