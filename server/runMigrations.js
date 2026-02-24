@@ -4,8 +4,9 @@
  * 
  * This script will:
  * 1. Create spec_group_types table if it doesn't exist
- * 2. Migrate existing spec_groups data to use group_type_id
- * 3. Apply foreign key constraints
+ * 2. Create spec_item_types table if it doesn't exist
+ * 3. Migrate existing data to use group_type_id and spec_item_type_id
+ * 4. Apply foreign key constraints
  */
 
 const sequelize = require('./config/database');
@@ -14,31 +15,47 @@ const path = require('path');
 
 async function runMigrations() {
   try {
-    console.log('🔄 Starting migrations...');
+    console.log('🔄 Starting migrations...\n');
 
-    // Read the migration file
-    const migrationPath = path.join(__dirname, 'migrations', 'fix_group_type_id_migration.sql');
-    const migrationSQL = fs.readFileSync(migrationPath, 'utf8');
+    // List of migration files to run in order
+    const migrationFiles = [
+      'spec_group_types_migration.sql',
+      'fix_group_type_id_migration.sql',
+      'spec_item_types_migration.sql',
+      'fix_spec_item_type_id_migration.sql',
+    ];
 
-    // Split by semicolon and filter empty statements
-    const statements = migrationSQL
-      .split(';')
-      .map(stmt => stmt.trim())
-      .filter(stmt => stmt && !stmt.startsWith('--'));
+    for (const migrationFile of migrationFiles) {
+      const migrationPath = path.join(__dirname, 'migrations', migrationFile);
+      
+      if (!fs.existsSync(migrationPath)) {
+        console.log(`⚠️  Migration file not found: ${migrationFile}`);
+        continue;
+      }
 
-    // Execute each statement
-    for (const statement of statements) {
-      try {
-        console.log(`⏳ Executing: ${statement.substring(0, 60)}...`);
-        await sequelize.query(statement);
-        console.log('✅ Statement executed successfully');
-      } catch (error) {
-        console.error('❌ Error in statement:', error.message);
-        // Continue with next statement (don't stop on error)
+      console.log(`\n📄 Running: ${migrationFile}`);
+      const migrationSQL = fs.readFileSync(migrationPath, 'utf8');
+
+      // Split by semicolon and filter empty statements
+      const statements = migrationSQL
+        .split(';')
+        .map(stmt => stmt.trim())
+        .filter(stmt => stmt && !stmt.startsWith('--'));
+
+      // Execute each statement
+      for (const statement of statements) {
+        try {
+          console.log(`  ⏳ Executing: ${statement.substring(0, 70)}...`);
+          await sequelize.query(statement);
+          console.log('  ✅ Success');
+        } catch (error) {
+          console.error(`  ❌ Error: ${error.message}`);
+          // Continue with next statement (don't stop on error)
+        }
       }
     }
 
-    console.log('✅ Migrations completed!');
+    console.log('\n✅ All migrations completed!');
     process.exit(0);
   } catch (error) {
     console.error('❌ Migration failed:', error);

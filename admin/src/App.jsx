@@ -52,6 +52,7 @@ import ListProducts from "./pages/productsManager/ListProducts";
 import ProductBuilder from "./pages/productsManager/ProductBuilder";
 import SpecsManager from "./pages/productsManager/SpecsManager";
 import GroupTypesManager from "./pages/productsManager/GroupTypesManager";
+import SpecItemTypesManager from "./pages/productsManager/SpecItemTypesManager";
 
 import "./App.css";
 
@@ -186,6 +187,10 @@ function Layout() {
             <Route
               path="/admin/group-types"
               element={<GroupTypesManager />}
+            />
+            <Route
+              path="/admin/item-types"
+              element={<SpecItemTypesManager />}
             />
           </Routes>
         </div>

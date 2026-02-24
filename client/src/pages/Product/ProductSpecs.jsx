@@ -50,7 +50,7 @@ const ProductSpecs = () => {
   }, [productId, API_BASE_URL]);
 
   const SpecItem = ({ spec }) => {
-    const title = t(spec.spec_title_vi, spec.spec_title_en);
+    const title = t(spec.item_type?.spec_title_vi, spec.item_type?.spec_title_en);
     const value = t(spec.spec_value_vi, spec.spec_value_en);
     
     return (
