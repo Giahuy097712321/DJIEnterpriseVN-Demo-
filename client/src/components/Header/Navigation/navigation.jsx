@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MdLanguage } from "react-icons/md";
 import { useLanguage } from "../../../context/LanguageContext";
@@ -15,17 +15,23 @@ const INITIAL_MENU_DATA = {
     columns: [
       {
         title: "Bảo mật dữ liệu",
+        titleEn: "Data Security",
         desc: "Đặt dữ liệu của bạn lên hàng đầu",
+        descEn: "Keep your data protected",
         link: "/support/data-security",
       },
       {
         title: "Yêu cầu dịch vụ",
+        titleEn: "Service Request",
         desc: "Bắt đầu hành trình dịch vụ",
+        descEn: "Start your service journey",
         link: "/support/service-request",
       },
       {
         title: "DJI Care Enterprise",
+        titleEn: "DJI Care Enterprise",
         desc: "Bảo vệ đội bay toàn diện",
+        descEn: "Comprehensive fleet protection",
         link: "/support/care",
       },
     ],
@@ -35,21 +41,30 @@ const INITIAL_MENU_DATA = {
     columns: [
       {
         title: "Blog",
+        titleEn: "Blog",
         desc: "Thông tin mới nhất về drone doanh nghiệp",
+        descEn: "Latest enterprise drone news",
         link: "/blog",
       },
       {
         title: "Câu chuyện người dùng",
+        titleEn: "User Stories",
         desc: "Các nhà lãnh đạo ngành ứng dụng drone như thế nào",
+        descEn: "How industry leaders use drones",
+        link: "/insights/user-stories",
       },
       {
         title: "Tin tức",
+        titleEn: "News",
         desc: "Cập nhật xu hướng drone mới nhất",
+        descEn: "Updates on the latest drone trends",
         link: "/insights/news",
       },
       {
         title: "Bản đồ cứu hộ",
+        titleEn: "Rescue Map",
         desc: "Drone đã giúp cứu người trên khắp thế giới",
+        descEn: "How drones have aided rescues worldwide",
       },
     ],
   },
@@ -68,6 +83,16 @@ const ensureSlug = (name) => {
     .replace(/-+$/g, "");
 };
 
+const MENU_STATIC_TRANSLATIONS = {
+  "Lĩnh vực": { en: "Industries", vi: "Lĩnh vực" },
+  "Sản phẩm": { en: "Products", vi: "Sản phẩm" },
+  "Hỗ trợ": { en: "Support", vi: "Hỗ trợ" },
+  "Tin tức": { en: "News", vi: "Tin tức" },
+  "Hệ sinh thái": { en: "Ecosystem", vi: "Hệ sinh thái" },
+  "Trung tâm đào tạo": { en: "Training Center", vi: "Trung tâm đào tạo" },
+  "Sự kiện": { en: "Events", vi: "Sự kiện" },
+};
+
 const Navigation = () => {
   const [menuData, setMenuData] = useState(INITIAL_MENU_DATA);
   const [isOpenMobile, setIsOpenMobile] = useState(false);
@@ -75,9 +100,44 @@ const Navigation = () => {
   const [activeSubTab, setActiveSubTab] = useState(0);
   const { lang, setLang } = useLanguage();
   const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef(null);
+  const closeTimeoutRef = useRef(null);
   const [productMap, setProductMap] = useState({});
 
   const navigate = useNavigate();
+
+  const getMenuLabel = (item) => {
+    const staticTrans = MENU_STATIC_TRANSLATIONS[item];
+    if (staticTrans) return lang === "vi" ? staticTrans.vi : staticTrans.en;
+
+    const entry = menuData[item];
+    if (!entry) return item;
+
+    if (lang === "vi") return entry.nameVi || entry.titleVi || entry.labelVi || item;
+    return entry.nameEn || entry.titleEn || entry.labelEn || item;
+  };
+
+  const getLocalizedField = (obj, viKeys = [], enKeys = [], fallbackKeys = []) => {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj;
+
+    const tryKeys = (keys) => {
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+      }
+      return null;
+    };
+
+    // Prefer explicit Vietnamese keys, then generic/fallback keys (e.g., `title`, `name`),
+    // then English keys. This ensures items that store Vietnamese under generic keys
+    // display correctly when `lang === 'vi'`.
+    if (lang === "vi") {
+      return tryKeys(viKeys) || tryKeys(fallbackKeys) || tryKeys(enKeys) || "";
+    }
+
+    // For English, prefer explicit English keys, then generic/fallback keys, then Vietnamese.
+    return tryKeys(enKeys) || tryKeys(fallbackKeys) || tryKeys(viKeys) || "";
+  };
 
   // ĐÃ SỬA: Fetch kết hợp cả menu tĩnh và dữ liệu Sản phẩm ĐỘNG
   useEffect(() => {
@@ -128,8 +188,10 @@ const Navigation = () => {
 
             const mapCategory = (cat) => ({
               id: cat.id,
-              category: cat.name,
-              description: cat.description, // Gắn mô tả
+              nameVi: cat.nameVi || cat.name || cat.category || "",
+              nameEn: cat.nameEn || cat.name || cat.category || "",
+              descriptionVi: cat.descriptionVi || cat.description || cat.desc || "",
+              descriptionEn: cat.descriptionEn || cat.description || cat.desc || "",
               image: cat.image, // Gắn ảnh
               items: cat.items || [], // Gắn danh sách máy bay/phụ kiện con
             });
@@ -181,6 +243,20 @@ const Navigation = () => {
     setIsOpenMobile(false);
     setLangOpen(false);
   };
+
+  useEffect(() => {
+    const handleDocClick = (e) => {
+      if (langRef.current && !langRef.current.contains(e.target)) {
+        setLangOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleDocClick);
+    return () => {
+      document.removeEventListener("mousedown", handleDocClick);
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    };
+  }, []);
 
   // HÀM QUAN TRỌNG: Điều hướng theo ID số giống trang products.jsx
   const handleProductNavigate = (e, item) => {
@@ -255,7 +331,7 @@ const Navigation = () => {
                       className="nav-link"
                       style={{ color: "black" }}
                     >
-                      {item}
+                      {getMenuLabel(item)}
                     </a>
                   ) : (
                     <Link
@@ -274,7 +350,7 @@ const Navigation = () => {
                       style={{ color: "black" }}
                       onClick={handleLinkClick}
                     >
-                      {item}
+                      {getMenuLabel(item)}
                     </Link>
                   )}
                 </div>
@@ -284,19 +360,41 @@ const Navigation = () => {
           <div className="nav-buttons">
             <div
               className="lang-dropdown"
-              onMouseEnter={() => setLangOpen(true)}
-              onMouseLeave={() => setLangOpen(false)}
+              ref={langRef}
+              onMouseEnter={() => {
+                if (closeTimeoutRef.current) {
+                  clearTimeout(closeTimeoutRef.current);
+                  closeTimeoutRef.current = null;
+                }
+                setLangOpen(true);
+              }}
+              onMouseLeave={() => {
+                if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+                closeTimeoutRef.current = setTimeout(() => setLangOpen(false), 150);
+              }}
             >
-              <button className="lang-btn">
+              <button
+                className="lang-btn"
+                onClick={() => {
+                  if (closeTimeoutRef.current) {
+                    clearTimeout(closeTimeoutRef.current);
+                    closeTimeoutRef.current = null;
+                  }
+                  setLangOpen((s) => !s);
+                }}
+              >
                 <MdLanguage size={20} />
                 <span>{lang === "vi" ? "VN" : "EN"}</span>
               </button>
-
               {langOpen && (
                 <div className="lang-menu">
                   <div
                     className={`lang-item ${lang === "vi" ? "active" : ""}`}
                     onClick={() => {
+                      if (closeTimeoutRef.current) {
+                        clearTimeout(closeTimeoutRef.current);
+                        closeTimeoutRef.current = null;
+                      }
                       setLang("vi");
                       setLangOpen(false);
                     }}
@@ -306,6 +404,10 @@ const Navigation = () => {
                   <div
                     className={`lang-item ${lang === "en" ? "active" : ""}`}
                     onClick={() => {
+                      if (closeTimeoutRef.current) {
+                        clearTimeout(closeTimeoutRef.current);
+                        closeTimeoutRef.current = null;
+                      }
                       setLang("en");
                       setLangOpen(false);
                     }}
@@ -320,7 +422,7 @@ const Navigation = () => {
               className="btn-contact"
               onClick={handleLinkClick}
             >
-              Liên hệ
+              {lang === "vi" ? "Liên hệ" : "Contact"}
             </Link>
           </div>
         </div>
@@ -344,7 +446,7 @@ const Navigation = () => {
                       onMouseEnter={() => setActiveSubTab(idx)}
                       className={`mm-tab-item ${activeSubTab === idx ? "active" : ""}`}
                     >
-                      {tab.name}
+                      {getLocalizedField(tab, ["nameVi", "name_vi"], ["nameEn", "name_en"], ["name", "label"]) || tab.name || tab.label || ""}
                     </div>
                   ))}
                 </div>
@@ -353,17 +455,19 @@ const Navigation = () => {
                     {menuData[hoveredMenu].tabs[activeSubTab]?.content?.map(
                       (col, idx) => (
                         <div key={idx}>
-                          <h4 className="mm-column-title">{col.title}</h4>
+                          <h4 className="mm-column-title">
+                            {getLocalizedField(col, ["titleVi", "title_vi"], ["titleEn", "title_en"], ["title", "name"]) || col.title || col.name}
+                          </h4>
                           <ul className="mm-list">
                             {col.items?.map((subItem, sIdx) => (
                               <li key={sIdx}>
                                 <Link
-                                  to={`/industries/${subItem.slug || ensureSlug(subItem.label || subItem.name || subItem)}`}
+                                  to={`/industries/${(typeof subItem === "object" ? (subItem.slug || subItem.slug_vi || subItem.slug_en) : null) || ensureSlug((typeof subItem === "object" ? (subItem.label || subItem.name || subItem.labelVi || subItem.labelEn) : subItem))}`}
                                   className="mm-list-link"
                                   onClick={handleLinkClick}
                                 >
                                   {typeof subItem === "object"
-                                    ? subItem.label || subItem.name
+                                    ? getLocalizedField(subItem, ["labelVi", "label_vi"], ["labelEn", "label_en"], ["label", "name", "title"]) || subItem.label || subItem.name || ""
                                     : subItem}
                                 </Link>
                               </li>
@@ -406,13 +510,13 @@ const Navigation = () => {
                           </div>
                           <div className="mm-prod-content">
                             <h4 className="mm-prod-category">
-                              {col.category || col.name}
+                              {getLocalizedField(col, ["nameVi", "name_vi"], ["nameEn", "name_en"], ["name", "category"]) || col.category || col.name}
                             </h4>
 
                             {/* HIỂN THỊ DESCRIPTION TỪ DB */}
-                            {(col.description || col.desc) && (
+                            {getLocalizedField(col, ["descriptionVi", "description_vi"], ["descriptionEn", "description_en"], ["description", "desc"]) && (
                               <span className="mm-prod-desc">
-                                {col.description || col.desc}
+                                {getLocalizedField(col, ["descriptionVi", "description_vi"], ["descriptionEn", "description_en"], ["description", "desc"]) }
                               </span>
                             )}
 
@@ -420,7 +524,9 @@ const Navigation = () => {
                               {col.items?.map((item, iIdx) => {
                                 const label =
                                   typeof item === "object"
-                                    ? item.name || item.label
+                                    ? (lang === "vi"
+                                        ? (item.nameVi || item.labelVi || item.name || item.label)
+                                        : (item.nameEn || item.labelEn || item.name || item.label))
                                     : item;
                                 return (
                                   <li key={iIdx} className="mm-prod-item">
@@ -430,7 +536,7 @@ const Navigation = () => {
                                         handleProductNavigate(e, item)
                                       }
                                     >
-                                      <span>{label}</span>
+                                        <span>{label}</span>
                                     </div>
                                   </li>
                                 );
@@ -461,9 +567,9 @@ const Navigation = () => {
                           className="mm-column-title"
                           style={{ marginBottom: "4px" }}
                         >
-                          {col.title}
+                          {getLocalizedField(col, ["titleVi", "title_vi"], ["titleEn", "title_en"], ["title", "name"]) || col.title || col.name}
                         </h4>
-                        <span>{col.desc}</span>
+                        <span>{getLocalizedField(col, ["descVi", "desc_vi"], ["descEn", "desc_en"], ["desc", "description", "descriptionVi", "descriptionEn"]) || col.desc || col.description}</span>
                       </Link>
                     </div>
                   ))}

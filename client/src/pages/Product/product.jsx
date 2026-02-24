@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom"; // Đảm bảo đã import Link
+import { useLanguage } from "../../context/LanguageContext";
 import { useComparison } from "../../context/ComparisonContext";
 import "./product.css";
 
 export default function Product() {
+  const { lang } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState(null);
   const [products, setProducts] = useState([]);
@@ -54,32 +56,43 @@ export default function Product() {
     <div className="product-page">
       <div className="product-container">
         {/* --- SIDEBAR --- */}
-        <aside className="sidebar">
-          <ul>
-            {categories.map((cat) => (
-              <li
-                key={cat.id}
-                className={activeCategory === cat.id ? "active" : ""}
-                onClick={() => setActiveCategory(cat.id)}
-              >
-                {cat.name}
-              </li>
-            ))}
-          </ul>
-        </aside>
+          <aside className="sidebar">
+            <ul>
+              {categories.map((cat) => {
+                const nameVi = cat.nameVi || cat.name || cat.category || "";
+                const nameEn = cat.nameEn || cat.name || cat.category || "";
+                let label;
+                if (nameVi && nameEn && nameVi !== nameEn) {
+                  label = lang === "vi" ? `${nameVi} (${nameEn})` : `${nameEn} (${nameVi})`;
+                } else {
+                  label = lang === "vi" ? (nameVi || nameEn) : (nameEn || nameVi);
+                }
+
+                return (
+                  <li
+                    key={cat.id}
+                    className={activeCategory === cat.id ? "active" : ""}
+                    onClick={() => setActiveCategory(cat.id)}
+                  >
+                    {label}
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
 
         {/* --- CONTENT --- */}
         <main className="product-content">
           <div className="comparison-link">
             <Link to="/comparison" className="btn btn-comparison">
-              So sánh sản phẩm
+              {lang === "vi" ? "So sánh sản phẩm" : "Compare products"}
             </Link>
           </div>
           {loading ? (
             <div
               style={{ textAlign: "center", padding: "40px", color: "#666" }}
             >
-              Đang tải dữ liệu...
+              {lang === "vi" ? "Đang tải dữ liệu..." : "Loading..."}
             </div>
           ) : (
             <div className="product-grid">
@@ -131,7 +144,7 @@ export default function Product() {
                             justifyContent: "center",
                           }}
                         >
-                          Xem chi tiết
+                          {lang === "vi" ? "Xem chi tiết" : "View details"}
                         </Link>
                         {/* ----------------------- */}
 
@@ -149,14 +162,14 @@ export default function Product() {
                           }}
                         >
                           {selectedProducts.find((p) => p.id === item.id)
-                            ? "Đã chọn"
-                            : "So sánh"}
+                            ? (lang === "vi" ? "Đã chọn" : "Selected")
+                            : (lang === "vi" ? "So sánh" : "Compare")}
                         </button>
                       </div>
                     </div>
                   </div>
                 ))
-              ) : (
+                  ) : (
                 <div
                   style={{
                     gridColumn: "1 / -1",
@@ -165,7 +178,7 @@ export default function Product() {
                     color: "#666",
                   }}
                 >
-                  <p>Chưa có sản phẩm nào trong danh mục này.</p>
+                  <p>{lang === "vi" ? "Chưa có sản phẩm nào trong danh mục này." : "No products in this category yet."}</p>
                 </div>
               )}
             </div>
