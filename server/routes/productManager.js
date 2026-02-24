@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { ProductItem, ProductCategory } = require("../models");
+const { ProductItem, ProductCategory, SpecGroup, SpecItem } = require("../models");
 
 // =========================================================
 // 0. API QUẢN LÝ DANH MỤC & SẢN PHẨM (CRUD)
@@ -121,6 +121,61 @@ router.post("/layout/:id", async (req, res) => {
     await ProductItem.update({ layout_data }, { where: { id } });
     res.json({ success: true, message: "Đã lưu thiết kế thành công!" });
   } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// =========================================================
+// 3. Nhân bản sản phẩm + toàn bộ thông số kỹ thuật (POST)
+//    POST /api/product-manager/item/duplicate
+//    Body: { sourceId, name, categoryId }
+// =========================================================
+router.post("/item/duplicate", async (req, res) => {
+  try {
+    const { sourceId, name, categoryId } = req.body;
+    if (!sourceId) return res.status(400).json({ success: false, message: "sourceId là bắt buộc" });
+
+    // 1. Lấy sản phẩm gốc
+    const source = await ProductItem.findByPk(sourceId);
+    if (!source) return res.status(404).json({ success: false, message: "Không tìm thấy sản phẩm gốc" });
+
+    // 2. Tạo sản phẩm mới
+    const newItem = await ProductItem.create({
+      name: name || `Copy of ${source.name}`,
+      link: source.link,
+      series: source.series,
+      image: source.image,
+      order: source.order,
+      categoryId: categoryId || source.categoryId,
+    });
+
+    // 3. Lấy toàn bộ nhóm thông số của sản phẩm gốc
+    const sourceGroups = await SpecGroup.findAll({ where: { product_id: sourceId } });
+
+    for (const group of sourceGroups) {
+      // 4. Tạo nhóm mới cho sản phẩm mới
+      const newGroup = await SpecGroup.create({
+        product_id: newItem.id,
+        group_type_id: group.group_type_id,
+        sort_order: group.sort_order,
+      });
+
+      // 5. Lấy và copy toàn bộ thông số trong nhóm
+      const sourceItems = await SpecItem.findAll({ where: { group_id: group.group_id } });
+      for (const item of sourceItems) {
+        await SpecItem.create({
+          group_id: newGroup.group_id,
+          spec_item_type_id: item.spec_item_type_id,
+          spec_value_vi: item.spec_value_vi,
+          spec_value_en: item.spec_value_en,
+          sort_order: item.sort_order,
+        });
+      }
+    }
+
+    res.json({ success: true, message: "Nhân bản sản phẩm thành công!", newId: newItem.id });
+  } catch (err) {
+    console.error("Lỗi nhân bản sản phẩm:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
