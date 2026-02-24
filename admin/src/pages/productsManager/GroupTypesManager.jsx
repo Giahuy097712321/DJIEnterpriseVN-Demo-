@@ -33,6 +33,7 @@ export default function GroupTypesManager() {
   const [selectedGroupTypeId, setSelectedGroupTypeId] = useState(null);
   const [selectedItemTypeIds, setSelectedItemTypeIds] = useState([]);
   const [savingItemTypes, setSavingItemTypes] = useState(false);
+  const [searchItemTypes, setSearchItemTypes] = useState("");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -50,7 +51,8 @@ export default function GroupTypesManager() {
 
       const data = await res.json();
       const typesArray = Array.isArray(data) ? data : [];
-      setGroupTypes(typesArray);
+      const sortedArray = typesArray.sort((a, b) => a.group_type_id - b.group_type_id);
+      setGroupTypes(sortedArray);
     } catch (err) {
       console.error("Lỗi tải loại nhóm:", err);
       toast.error("Không thể tải loại nhóm");
@@ -64,7 +66,8 @@ export default function GroupTypesManager() {
       const res = await fetch(`${API_URL}/api/item-types`);
       if (!res.ok) throw new Error("Lỗi tải item types");
       const data = await res.json();
-      setAllItemTypes(Array.isArray(data) ? data : []);
+      const sortedArray = (Array.isArray(data) ? data : []).sort((a, b) => a.spec_item_type_id - b.spec_item_type_id);
+      setAllItemTypes(sortedArray);
     } catch (err) {
       console.error("Lỗi tải loại thông số:", err);
     }
@@ -214,6 +217,15 @@ export default function GroupTypesManager() {
   const selectedGroupType = groupTypes.find(
     (gt) => gt.group_type_id === selectedGroupTypeId
   );
+
+  // Helper: filter item types by search
+  const filteredItemTypes = allItemTypes.filter((it) => {
+    const searchLower = searchItemTypes.toLowerCase();
+    return (
+      it.spec_title_vi.toLowerCase().includes(searchLower) ||
+      (it.spec_title_en && it.spec_title_en.toLowerCase().includes(searchLower))
+    );
+  });
 
   // ─── RENDER ────────────────────────────────────────────────
   return (
@@ -399,6 +411,13 @@ export default function GroupTypesManager() {
                       </strong>
                     </span>
                   </div>
+                  <input
+                    type="text"
+                    className="gt-itp-search"
+                    placeholder="Tìm kiếm thông số..."
+                    value={searchItemTypes}
+                    onChange={(e) => setSearchItemTypes(e.target.value)}
+                  />
                   <div className="gt-itp-actions">
                     <button
                       className="gt-btn-save-items"
@@ -413,6 +432,7 @@ export default function GroupTypesManager() {
                       onClick={() => {
                         setSelectedGroupTypeId(null);
                         setSelectedItemTypeIds([]);
+                        setSearchItemTypes("");
                       }}
                     >
                       <FaTimes />
@@ -425,9 +445,13 @@ export default function GroupTypesManager() {
                       Chưa có loại thông số nào. Hãy tạo trong "Quản Lý Loại
                       Thông Số" trước.
                     </p>
+                  ) : filteredItemTypes.length === 0 ? (
+                    <p className="gt-itp-empty">
+                      {searchItemTypes ? "Không tìm thấy loại thông số" : "Chưa có loại thông số nào"}
+                    </p>
                   ) : (
                     <div className="gt-itp-grid">
-                      {allItemTypes.map((it) => {
+                      {filteredItemTypes.map((it) => {
                         const isSelected = selectedItemTypeIds.includes(
                           it.spec_item_type_id
                         );

@@ -16,6 +16,7 @@ import {
   FaExpandAlt,
   FaMagic,
   FaCogs, // Icon cho trang Thông số kỹ thuật
+  FaCopy,
 } from "react-icons/fa";
 import "./ListProducts.css";
 
@@ -275,6 +276,35 @@ export default function ListProducts() {
       }
     } catch (err) {
       toast.error("Lỗi khi xóa");
+    }
+  };
+
+  const handleDuplicateItem = async (catId, item) => {
+    const confirmName = window.prompt(
+      "Nhập tên cho sản phẩm nhân bản:",
+      `Copy of ${item.name}`
+    );
+    if (confirmName === null) return; // người dùng bấm Cancel
+
+    try {
+      const res = await fetch(`${API_URL}/api/product-manager/item/duplicate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sourceId: item.id,
+          name: confirmName.trim() || `Copy of ${item.name}`,
+          categoryId: catId,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        toast.success("Nhân bản sản phẩm và thông số thành công!");
+        fetchData();
+      } else {
+        toast.error(result.message || "Không thể nhân bản sản phẩm");
+      }
+    } catch (err) {
+      toast.error("Lỗi khi nhân bản sản phẩm");
     }
   };
 
@@ -770,6 +800,14 @@ export default function ListProducts() {
                                   <FaMagic />
                                 </button>
 
+                                <button
+                                  className="btn-icon-s"
+                                  style={{ color: "#16a34a", borderColor: "#16a34a" }}
+                                  title="Nhân bản sản phẩm"
+                                  onClick={() => handleDuplicateItem(cat.id, item)}
+                                >
+                                  <FaCopy />
+                                </button>
                                 <button
                                   className="btn-icon-s"
                                   onClick={() =>
