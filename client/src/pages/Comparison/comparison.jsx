@@ -118,7 +118,16 @@ const Comparison = () => {
             {/* ── HEADER: Product info ── */}
             <thead>
               <tr>
-                <th className="feature-column"></th>
+                <th className="feature-column">
+                  <label className="hide-duplicates">
+                    <input
+                      type="checkbox"
+                      checked={hideDuplicates}
+                      onChange={(e) => setHideDuplicates(e.target.checked)}
+                    />
+                    {t('Ẩn thông tin trùng lặp', 'Hide Duplicated Details')}
+                  </label>
+                </th>
                 {[0, 1, 2].map((index) => {
                   const product = selectedProducts[index];
                   const slotKey = product ? `product-${product.id}` : `slot-${index}`;
@@ -293,12 +302,9 @@ const Comparison = () => {
                     <React.Fragment key={group.group_type_id}>
                       {/* Group Type header row */}
                       <tr className="category-row">
-                        <td className="category-name">
+                        <td colSpan={4} className="category-name">
                           {t(group.group_title_vi, group.group_title_en)}
                         </td>
-                        {[0, 1, 2].map((index) => (
-                          <td key={`category-${index}`} className="category-empty"></td>
-                        ))}
                       </tr>
 
                       {/* Item Type rows */}
