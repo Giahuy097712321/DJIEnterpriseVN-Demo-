@@ -70,10 +70,18 @@ export default function SpecsManager() {
       const groupsArray = Array.isArray(data) ? data : [];
       setGroups(groupsArray);
       
-      // Auto-expand all groups on first load
-      const expanded = {};
-      groupsArray.forEach((g) => (expanded[g.group_id] = true));
-      setExpandedGroups(expanded);
+      // Preserve user's expanded/collapsed preferences
+      // Only auto-expand groups that are NEW (not in the current expandedGroups state)
+      setExpandedGroups((prevExpanded) => {
+        const newExpanded = { ...prevExpanded };
+        groupsArray.forEach((g) => {
+          // If group didn't exist before, auto-expand it
+          if (!(g.group_id in prevExpanded)) {
+            newExpanded[g.group_id] = true;
+          }
+        });
+        return newExpanded;
+      });
     } catch (err) {
       console.error("Lỗi tải specs:", err);
       toast.error("Không thể tải thông số kỹ thuật");
@@ -583,6 +591,9 @@ export default function SpecsManager() {
 
             <div className="spec-bilingual-group">
               <p className="spec-section-label">Giá trị thông số</p>
+              <p style={{ fontSize: '12px', color: '#999', marginBottom: '12px' }}>
+                (Tùy chọn - để trống sẽ hiển thị "N/A")
+              </p>
               <div className="spec-input-row">
                 <label>
                   <FaFlag className="lang-icon vi" /> Giá trị (VI)
@@ -592,7 +603,7 @@ export default function SpecsManager() {
                   onChange={(e) =>
                     setItemForm({ ...itemForm, spec_value_vi: e.target.value })
                   }
-                  placeholder="VD: Khoảng 249 g"
+                  placeholder="VD: Khoảng 249 g (để trống sẽ hiển thị N/A)"
                   rows={2}
                 />
               </div>
@@ -605,7 +616,7 @@ export default function SpecsManager() {
                   onChange={(e) =>
                     setItemForm({ ...itemForm, spec_value_en: e.target.value })
                   }
-                  placeholder="VD: Approx. 249 g"
+                  placeholder="VD: Approx. 249 g (để trống sẽ hiển thị N/A)"
                   rows={2}
                 />
               </div>
@@ -743,7 +754,15 @@ export default function SpecsManager() {
                         </tr>
                       </thead>
                       <tbody>
-                        {items.map((item, idx) => (
+                        {items
+                          .sort((a, b) => {
+                            // Sắp xếp theo sort_order, nếu equal thì theo spec_id (nhập trước thì có ID nhỏ hơn)
+                            if (a.sort_order !== b.sort_order) {
+                              return (a.sort_order || 0) - (b.sort_order || 0);
+                            }
+                            return a.spec_id - b.spec_id;
+                          })
+                          .map((item, idx) => (
                           <tr
                             key={item.spec_id}
                             className={
