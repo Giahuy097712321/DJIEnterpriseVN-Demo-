@@ -493,6 +493,7 @@
   padding: 14px 20px;
   background: rgba(0, 120, 212, 0.06);
   border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
 }
 
 .gt-itp-title {
@@ -502,16 +503,41 @@
   font-size: 14px;
   color: var(--primary-blue);
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .gt-itp-title strong {
   color: var(--text-main);
 }
 
+.gt-itp-search {
+  flex: 1;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-header);
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s;
+  min-width: 150px;
+}
+
+.gt-itp-search:focus {
+  border-color: var(--primary-blue);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+}
+
+.gt-itp-search::placeholder {
+  color: var(--text-sub);
+}
+
 .gt-itp-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .gt-btn-save-items {

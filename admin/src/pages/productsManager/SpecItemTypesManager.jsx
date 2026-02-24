@@ -44,7 +44,8 @@ export default function SpecItemTypesManager() {
 
       const data = await res.json();
       const typesArray = Array.isArray(data) ? data : [];
-      setItemTypes(typesArray);
+      const sortedArray = typesArray.sort((a, b) => a.spec_item_type_id - b.spec_item_type_id);
+      setItemTypes(sortedArray);
     } catch (err) {
       console.error("Lỗi tải loại thông số:", err);
       toast.error("Không thể tải loại thông số");

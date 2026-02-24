@@ -40,6 +40,9 @@ export default function SpecsManager() {
   const [distinctGroups, setDistinctGroups] = useState([]);
   // Distinct item types (for dropdown)
   const [distinctItemTypes, setDistinctItemTypes] = useState([]);
+  // Search states
+  const [searchGroupType, setSearchGroupType] = useState("");
+  const [searchItemType, setSearchItemType] = useState("");
 
   // Form State - Group
   const [groupForm, setGroupForm] = useState({
@@ -89,7 +92,8 @@ export default function SpecsManager() {
       try {
         const res = await fetch(`${API_URL}/api/specs/groups/distinct`);
         const data = await res.json();
-        setDistinctGroups(data);
+        const sortedData = (Array.isArray(data) ? data : []).sort((a, b) => a.group_type_id - b.group_type_id);
+        setDistinctGroups(sortedData);
       } catch (err) {
         console.error("Lỗi tải tên nhóm:", err);
       }
@@ -103,13 +107,31 @@ export default function SpecsManager() {
       try {
         const res = await fetch(`${API_URL}/api/specs/items/types/distinct`);
         const data = await res.json();
-        setDistinctItemTypes(data);
+        const sortedData = (Array.isArray(data) ? data : []).sort((a, b) => a.spec_item_type_id - b.spec_item_type_id);
+        setDistinctItemTypes(sortedData);
       } catch (err) {
         console.error("Lỗi tải loại thông số:", err);
       }
     };
     fetchDistinctItemTypes();
   }, []);
+
+  // ─── FILTER HELPERS ────────────────────────────────────────
+  const filteredGroupTypes = distinctGroups.filter((g) => {
+    const search = searchGroupType.toLowerCase();
+    return (
+      g.group_title_vi.toLowerCase().includes(search) ||
+      (g.group_title_en && g.group_title_en.toLowerCase().includes(search))
+    );
+  });
+
+  const filteredItemTypes = distinctItemTypes.filter((it) => {
+    const search = searchItemType.toLowerCase();
+    return (
+      it.spec_title_vi.toLowerCase().includes(search) ||
+      (it.spec_title_en && it.spec_title_en.toLowerCase().includes(search))
+    );
+  });
 
   // ─── GROUP ACTIONS ──────────────────────────────────────────
   const toggleGroup = (groupId) => {
@@ -120,6 +142,7 @@ export default function SpecsManager() {
     setGroupForm({ group_type_id: null, sort_order: 0 });
     setEditingGroupId(null);
     setShowAddGroup(false);
+    setSearchGroupType("");
   };
 
   const handleEditGroup = (group) => {
@@ -128,6 +151,13 @@ export default function SpecsManager() {
       group_type_id: group.group_type_id || null,
       sort_order: group.sort_order || 0,
     });
+    // Set search text to show current selection
+    const groupType = distinctGroups.find(g => g.group_type_id === group.group_type_id);
+    if (groupType) {
+      setSearchGroupType(`${groupType.group_title_vi} ${groupType.group_title_en ? '(' + groupType.group_title_en + ')' : ''}`);
+    } else {
+      setSearchGroupType("");
+    }
     setShowAddGroup(true);
     setAddingItemToGroup(null);
     setEditingItemId(null);
@@ -203,6 +233,7 @@ export default function SpecsManager() {
     });
     setEditingItemId(null);
     setAddingItemToGroup(null);
+    setSearchItemType("");
   };
 
   const handleAddItemClick = (groupId) => {
@@ -224,6 +255,13 @@ export default function SpecsManager() {
       spec_value_en: item.spec_value_en || "",
       sort_order: item.sort_order || 0,
     });
+    // Set search text to show current selection
+    const itemType = distinctItemTypes.find(it => it.spec_item_type_id === item.spec_item_type_id);
+    if (itemType) {
+      setSearchItemType(`${itemType.spec_title_vi} ${itemType.spec_title_en ? '(' + itemType.spec_title_en + ')' : ''}`);
+    } else {
+      setSearchItemType("");
+    }
     setShowAddGroup(false);
     setEditingGroupId(null);
   };
@@ -351,21 +389,58 @@ export default function SpecsManager() {
                   <FaLayerGroup className="lang-icon vi" /> Loại Nhóm
                   <span className="required">*</span>
                 </label>
-                <select
-                  value={groupForm.group_type_id || ''}
-                  onChange={(e) => {
-                    const typeId = parseInt(e.target.value) || null;
-                    setGroupForm({ ...groupForm, group_type_id: typeId });
-                  }}
-                  className="spec-select-group-type"
-                >
-                  <option value="">-- Chọn Loại Nhóm --</option>
-                  {distinctGroups.map((g) => (
-                    <option key={g.group_type_id} value={g.group_type_id}>
-                      {g.group_title_vi} {g.group_title_en ? `(${g.group_title_en})` : ''}
-                    </option>
-                  ))}
-                </select>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    list="group-types-list"
+                    value={searchGroupType}
+                    onChange={(e) => {
+                      const newValue = e.target.value;
+                      setSearchGroupType(newValue);
+                      
+                      // Auto-detect and set group_type_id when user selects from datalist or exact match
+                      const matched = distinctGroups.find(
+                        (g) => {
+                          const fullName = `${g.group_title_vi} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`.trim();
+                          return fullName.toLowerCase() === newValue.toLowerCase() ||
+                                 g.group_title_vi.toLowerCase() === newValue.toLowerCase() ||
+                                 g.group_title_en?.toLowerCase() === newValue.toLowerCase();
+                        }
+                      );
+                      
+                      if (matched) {
+                        setGroupForm({ ...groupForm, group_type_id: matched.group_type_id });
+                      }
+                    }}
+                    onBlur={() => {
+                      const selected = distinctGroups.find(
+                        (g) =>
+                          g.group_title_vi.toLowerCase() === searchGroupType.toLowerCase() ||
+                          g.group_title_en?.toLowerCase() === searchGroupType.toLowerCase()
+                      );
+                      if (selected) {
+                        setGroupForm({ ...groupForm, group_type_id: selected.group_type_id });
+                        setSearchGroupType(`${selected.group_title_vi} ${selected.group_title_en ? '(' + selected.group_title_en + ')' : ''}`);
+                      } else if (searchGroupType && groupForm.group_type_id) {
+                        const current = distinctGroups.find(g => g.group_type_id === groupForm.group_type_id);
+                        if (current) {
+                          setSearchGroupType(`${current.group_title_vi} ${current.group_title_en ? '(' + current.group_title_en + ')' : ''}`);
+                        }
+                      }
+                    }}
+                    placeholder="-- Chọn Loại Nhóm --"
+                    className="spec-select-group-type"
+                    autoComplete="off"
+                  />
+                  <datalist id="group-types-list">
+                    {filteredGroupTypes.map((g) => (
+                      <option
+                        key={g.group_type_id}
+                        value={`${g.group_title_vi} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`}
+                      />
+                    ))}
+                  </datalist>
+                </div>
               </div>
             </div>
 
@@ -409,43 +484,100 @@ export default function SpecsManager() {
                   <FaListUl className="lang-icon vi" /> Chọn Loại
                   <span className="required">*</span>
                 </label>
-                <select
-                  value={itemForm.spec_item_type_id || ''}
-                  onChange={(e) => {
-                    const typeId = parseInt(e.target.value) || null;
-                    setItemForm({ ...itemForm, spec_item_type_id: typeId });
-                  }}
-                  className="spec-select-item-type"
-                >
-                  <option value="">-- Chọn Loại Thông Số --</option>
-                  {(() => {
-                    // Lọc item types theo group type nếu có cấu hình
-                    const currentGroup = groups.find(
-                      (g) => g.group_id === addingItemToGroup
-                    );
-                    const groupTypeId = currentGroup?.group_type_id;
-                    const groupType = distinctGroups.find(
-                      (dg) => dg.group_type_id === groupTypeId
-                    );
-                    const configuredItemTypes =
-                      groupType?.item_types || [];
-                    const itemsToShow =
-                      configuredItemTypes.length > 0
-                        ? configuredItemTypes
-                        : distinctItemTypes;
-                    return itemsToShow.map((it) => (
-                      <option
-                        key={it.spec_item_type_id}
-                        value={it.spec_item_type_id}
-                      >
-                        {it.spec_title_vi}{" "}
-                        {it.spec_title_en
-                          ? `(${it.spec_title_en})`
-                          : ""}
-                      </option>
-                    ));
-                  })()}
-                </select>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    list={`item-types-list-${addingItemToGroup}`}
+                    value={searchItemType}
+                    onChange={(e) => {
+                      const newValue = e.target.value;
+                      setSearchItemType(newValue);
+                      
+                      // Auto-detect and set spec_item_type_id when user selects from datalist or exact match
+                      const currentGroup = groups.find(
+                        (g) => g.group_id === addingItemToGroup
+                      );
+                      const groupTypeId = currentGroup?.group_type_id;
+                      const groupType = distinctGroups.find(
+                        (dg) => dg.group_type_id === groupTypeId
+                      );
+                      const configuredItemTypes = groupType?.item_types || [];
+                      const itemsToShow =
+                        configuredItemTypes.length > 0
+                          ? configuredItemTypes
+                          : distinctItemTypes;
+                      
+                      // Find exact match or first matching item
+                      const matched = itemsToShow.find(
+                        (it) => {
+                          const fullName = `${it.spec_title_vi} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`.trim();
+                          return fullName.toLowerCase() === newValue.toLowerCase() ||
+                                 it.spec_title_vi.toLowerCase() === newValue.toLowerCase() ||
+                                 it.spec_title_en?.toLowerCase() === newValue.toLowerCase();
+                        }
+                      );
+                      
+                      if (matched) {
+                        setItemForm({ ...itemForm, spec_item_type_id: matched.spec_item_type_id });
+                      }
+                    }}
+                    onBlur={() => {
+                      const currentGroup = groups.find(
+                        (g) => g.group_id === addingItemToGroup
+                      );
+                      const groupTypeId = currentGroup?.group_type_id;
+                      const groupType = distinctGroups.find(
+                        (dg) => dg.group_type_id === groupTypeId
+                      );
+                      const configuredItemTypes = groupType?.item_types || [];
+                      const itemsToShow =
+                        configuredItemTypes.length > 0
+                          ? configuredItemTypes
+                          : distinctItemTypes;
+
+                      const selected = itemsToShow.find(
+                        (it) =>
+                          it.spec_title_vi.toLowerCase() === searchItemType.toLowerCase() ||
+                          it.spec_title_en?.toLowerCase() === searchItemType.toLowerCase()
+                      );
+                      if (selected) {
+                        setItemForm({ ...itemForm, spec_item_type_id: selected.spec_item_type_id });
+                        setSearchItemType(`${selected.spec_title_vi} ${selected.spec_title_en ? '(' + selected.spec_title_en + ')' : ''}`);
+                      } else if (searchItemType && itemForm.spec_item_type_id) {
+                        const current = itemsToShow.find(it => it.spec_item_type_id === itemForm.spec_item_type_id);
+                        if (current) {
+                          setSearchItemType(`${current.spec_title_vi} ${current.spec_title_en ? '(' + current.spec_title_en + ')' : ''}`);
+                        }
+                      }
+                    }}
+                    placeholder="-- Chọn Loại Thông Số --"
+                    className="spec-select-item-type"
+                    autoComplete="off"
+                  />
+                  <datalist id={`item-types-list-${addingItemToGroup}`}>
+                    {(() => {
+                      // Lọc item types theo group type nếu có cấu hình
+                      const currentGroup = groups.find(
+                        (g) => g.group_id === addingItemToGroup
+                      );
+                      const groupTypeId = currentGroup?.group_type_id;
+                      const groupType = distinctGroups.find(
+                        (dg) => dg.group_type_id === groupTypeId
+                      );
+                      const configuredItemTypes = groupType?.item_types || [];
+                      const itemsToShow =
+                        configuredItemTypes.length > 0
+                          ? configuredItemTypes
+                          : filteredItemTypes;
+                      return itemsToShow.map((it) => (
+                        <option
+                          key={it.spec_item_type_id}
+                          value={`${it.spec_title_vi} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`}
+                        />
+                      ));
+                    })()}
+                  </datalist>
+                </div>
               </div>
             </div>
 
