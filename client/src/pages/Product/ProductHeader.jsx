@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useComparison } from '../../context/ComparisonContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 const ProductHeader = () => {
   const { id, productId } = useParams();
@@ -10,7 +11,13 @@ const ProductHeader = () => {
   const [productName, setProductName] = useState('Loading...');
   const [currentProduct, setCurrentProduct] = useState(null);
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-  const { startNewComparison } = useComparison();
+  const { addToComparison } = useComparison();
+  const { lang } = useLanguage();
+
+  const t = (vi, en) => {
+    if (lang === 'en') return en || vi || '';
+    return vi || en || '';
+  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -62,18 +69,18 @@ const ProductHeader = () => {
       <div className="specs-product-nav">
         <h1>{productName}</h1>
         <div className="specs-nav-links">
-          <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); handleCompareClick(); }}>Compare</a>
+          <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); handleCompareClick(); }}>{t('So sánh', 'Compare')}</a>
           <Link
             to={`/product/${currentId}/specs`}
             className={isSpecsActive ? 'nav-link active' : 'nav-link'}
           >
-            Specs
+            {t('Thông số', 'Specs')}
           </Link>
-          <a href="#" className="nav-link">Video</a>
-          <a href="#" className="nav-link">Downloads</a>
-          <a href="#" className="nav-link">FAQ</a>
-          <a href="#" className="nav-link">Buy Now</a>
-          <a href="#" className="nav-link cta">Contact Us</a>
+          <a href="#" className="nav-link">{t('Video', 'Video')}</a>
+          <a href="#" className="nav-link">{t('Tải xuống', 'Downloads')}</a>
+          <a href="#" className="nav-link">{t('FAQ', 'FAQ')}</a>
+          <a href="#" className="nav-link">{t('Mua ngay', 'Buy Now')}</a>
+          <a href="#" className="nav-link cta">{t('Liên hệ', 'Contact Us')}</a>
         </div>
       </div>
     </div>
