@@ -21,20 +21,32 @@ const TabFeatureBlock = ({
         </button>
       </div>
 
-      <div style={{ marginBottom: "30px" }}>
+      <div className="tf-title-wrapper">
         <label className="pb-label">TIÊU ĐỀ LỚN</label>
-        <input
-          className="pb-input large"
-          value={section.title}
-          onChange={(e) => onUpdate(index, "title", e.target.value)}
-        />
+        <div className="tf-input-group">
+          <input
+            className="pb-input large tf-input-flex"
+            value={section.title}
+            onChange={(e) => onUpdate(index, "title", e.target.value)}
+          />
+          <div className="tf-color-picker-group">
+            <span className="tf-color-label">Màu chữ</span>
+            <input
+              type="color"
+              className="tf-color-input"
+              value={section.titleColor || "#ffffff"}
+              onChange={(e) => onUpdate(index, "titleColor", e.target.value)}
+              title="Màu chữ tiêu đề"
+            />
+          </div>
+        </div>
       </div>
 
       <label className="pb-label">QUẢN LÝ CÁC TAB</label>
       {section.tabs.map((tab, tIndex) => (
         <div key={tab.id} className="pb-tab-card">
           <div className="pb-tab-header">
-            <strong style={{ color: "#0050b8" }}>TAB #{tIndex + 1}</strong>
+            <strong className="tf-tab-title">TAB #{tIndex + 1}</strong>
             <button
               onClick={() => onRemoveTab(index, tIndex)}
               className="pb-delete-btn"

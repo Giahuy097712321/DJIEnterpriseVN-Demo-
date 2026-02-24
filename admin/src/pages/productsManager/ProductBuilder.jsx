@@ -18,7 +18,8 @@ import {
   FaChevronRight,
   FaChevronDown,
   FaThLarge,
-  FaPlayCircle, // ICON MỚI CHO MAIN HERO
+  FaPlayCircle,
+  FaTh, // ICON MỚI CHO MAIN HERO
 } from "react-icons/fa";
 
 // Import các Block con
@@ -26,7 +27,8 @@ import ZigZagBlock from "../../components/blocks/ZigZag/ZigZagBlock";
 import TabFeatureBlock from "../../components/blocks/TabFeature/TabFeatureBlock";
 import FeatureBlock from "../../components/blocks/FeatureBlock/FeatureBlock";
 import AccessoryBlock from "../../components/blocks/AccessoryBlock/AccessoryBlock";
-import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock"; // IMPORT BLOCK MỚI
+import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock";
+import IndexBlock from "../../components/blocks/IndexBlock/IndexBlock";
 
 import "./ProductBuilder.css";
 import "../../components/blocks/TabFeature/TabFeatureBlock.css";
@@ -53,7 +55,9 @@ const getBlockIcon = (type, isExpanded = false) => {
     case "accessory_block":
       return <FaLayerGroup color="#9b59b6" size={13} />;
     case "main_hero":
-      return <FaPlayCircle color="#e74c3c" size={13} />; // MÀU ĐỎ CHO NỔI BẬT
+      return <FaPlayCircle color="#e74c3c" size={13} />;
+    case "index_block":
+      return <FaTh color="#34495e" size={13} />;
     default:
       return <FaFileAlt color="#95a5a6" size={13} />;
   }
@@ -232,7 +236,6 @@ export default function ProductBuilder() {
         ],
       };
     } else if (type === "main_hero") {
-      // KHỞI TẠO DỮ LIỆU MẶC ĐỊNH CHO MAIN HERO
       newSection = {
         id: newId,
         type: "main_hero",
@@ -245,6 +248,20 @@ export default function ProductBuilder() {
         buttonText: "Watch Video ►",
         buttonLink: "#",
         image: "",
+      };
+    } else if (type === "index_block") {
+      newSection = {
+        id: newId,
+        type: "index_block",
+        title: "Mục lục điều hướng",
+        parent_id: null,
+        items: [
+          { id: Date.now() + 1, title: "Tính năng 1", image: "", targetId: "" },
+          { id: Date.now() + 2, title: "Tính năng 2", image: "", targetId: "" },
+          { id: Date.now() + 3, title: "Tính năng 3", image: "", targetId: "" },
+          { id: Date.now() + 4, title: "Tính năng 4", image: "", targetId: "" },
+          { id: Date.now() + 5, title: "Tính năng 5", image: "", targetId: "" },
+        ],
       };
     } else {
       newSection = {
@@ -454,19 +471,21 @@ export default function ProductBuilder() {
     );
   };
 
+  // --- HÀM RENDER KHỐI (ĐÃ FIX SCROLL) ---
   const renderEditorBlock = (section) => {
     const index = sections.findIndex((s) => s.id === section.id);
     const commonProps = {
-      key: section.id,
       section,
       index,
       onUpdate: updateSection,
       onDelete: removeSection,
       onUpload: triggerFileUpload,
+      allSections: sections,
     };
 
-    if (section.type === "tab_feature")
-      return (
+    let blockContent;
+    if (section.type === "tab_feature") {
+      blockContent = (
         <TabFeatureBlock
           {...commonProps}
           onAddTab={addTab}
@@ -474,12 +493,28 @@ export default function ProductBuilder() {
           onRemoveTab={removeTab}
         />
       );
-    if (section.type === "hero_feature")
-      return <FeatureBlock {...commonProps} />;
-    if (section.type === "accessory_block")
-      return <AccessoryBlock {...commonProps} />;
-    if (section.type === "main_hero") return <MainHeroBlock {...commonProps} />; // RENDER BLOCK MỚI
-    return <ZigZagBlock {...commonProps} />;
+    } else if (section.type === "hero_feature") {
+      blockContent = <FeatureBlock {...commonProps} />;
+    } else if (section.type === "accessory_block") {
+      blockContent = <AccessoryBlock {...commonProps} />;
+    } else if (section.type === "main_hero") {
+      blockContent = <MainHeroBlock {...commonProps} />;
+    } else if (section.type === "index_block") {
+      blockContent = <IndexBlock {...commonProps} />;
+    } else {
+      blockContent = <ZigZagBlock {...commonProps} />;
+    }
+
+    // Tích hợp ref vào wrapper div để hàm scroll có thể tìm thấy thẻ con
+    return (
+      <div
+        key={section.id}
+        ref={(el) => (sectionRefs.current[section.id] = el)}
+        className="pb-block-wrapper"
+      >
+        {blockContent}
+      </div>
+    );
   };
 
   return (
@@ -515,7 +550,6 @@ export default function ProductBuilder() {
                 justifyContent: "space-between",
               }}
             >
-              {/* THÊM NÚT MAIN HERO VÀO TOOLBAR */}
               <button
                 onClick={() => addSection("main_hero")}
                 className="pb-tool-btn"
@@ -529,6 +563,13 @@ export default function ProductBuilder() {
                 style={{ flex: "1 0 30%" }}
               >
                 <FaList /> Zigzag
+              </button>
+              <button
+                onClick={() => addSection("index_block")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 30%" }}
+              >
+                <FaTh /> Index
               </button>
               <button
                 onClick={() => addSection("tab_feature")}

@@ -1,8 +1,3 @@
-/* Fix lỗi sticky header không hoạt động do overflow trên container con */
-body {
-  overflow-x: hidden;
-}
-
 /* =========================================
    CẤU HÌNH MÀU SẮC (DJI DARK STYLE)
    ========================================= */
@@ -13,31 +8,43 @@ body {
   --dji-accent: #ffffff;
 }
 
-/* Wrapper toàn màn hình */
+/* Wrapper toàn màn hình - Padding = 0 để không có viền đen trên cùng */
 .product-detail-wrapper {
   background-color: var(--dji-bg);
   color: var(--dji-text-main);
   min-height: 100vh;
-  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  padding-top: 0; /* Đổi từ 60px thành 0 */
+  font-family:
+    "Open Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  padding-top: 0;
+  overflow-x: hidden;
 }
+
+/* Đảm bảo Product Header được ghim cố định ở đầu khi cuộn */
+.product-header-sticky-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 1001;
+  background-color: #1a1a1a;
+  width: 100%;
+}
+
 /* =========================================
    SIDEBAR NAV (TỰ ĐỘNG ẨN/HIỆN THÔNG MINH)
    ========================================= */
 .pd-sidebar-nav {
   position: fixed;
   left: 20px;
-  top: 55%; /* Hạ thấp xuống một chút để cân đối */
+  top: 60%; /* Hạ thấp xuống một chút tránh vướng Navbar */
   transform: translateY(-50%);
-  z-index: 100; /* Thấp hơn Navbar chính để không đè lên menu */
+  z-index: 999;
   display: flex;
   flex-direction: column;
   padding: 10px 0;
   width: 38px;
   overflow: visible;
-  opacity: 0;
-  visibility: hidden;
-  transition: width 0.3s ease, opacity 0.5s ease, visibility 0.5s ease;
 
   /* ẨN MẶC ĐỊNH */
   opacity: 0;
@@ -48,7 +55,6 @@ body {
     visibility 0.5s ease;
 }
 
-/* HIỂN THỊ KHI ĐƯỢC GỌI BẰNG CLASS .SHOW */
 .pd-sidebar-nav.show {
   opacity: 1;
   visibility: visible;
@@ -175,19 +181,16 @@ body {
    ========================================= */
 .pd-main-hero-container {
   position: relative;
-  
-  /* Căng Full chiều rộng màn hình */
+
+  /* Căng Full chiều rộng màn hình, chiều cao trừ đi header */
   width: 100vw;
-  /* Chiều cao tính toán: 100% màn hình trừ đi Navbar (giả sử Navbar cao 60px) */
-  height: calc(100vh - 60px); 
-  
-  /* Căn giữa khối khi ép tràn viền */
+  height: calc(100vh - 60px);
   left: 50%;
+  right: 50%;
   margin-left: -50vw;
-  
-  /* Đảm bảo không có khoảng cách thừa ở trên */
-  margin-top: 0; 
-  border-radius: 0; 
+  margin-right: -50vw;
+  margin-top: 0;
+  border-radius: 0;
 
   overflow: hidden;
   margin-bottom: 120px;
@@ -283,195 +286,125 @@ body {
   color: #000000;
 }
 
-@media (max-width: 768px) {
-  .pd-main-hero-title {
-    font-size: 2.5rem;
-  }
-  .pd-main-hero-desc {
-    font-size: 1rem;
-    margin-bottom: 25px;
-  }
-  .pd-main-hero-subtitle {
-    font-size: 0.8rem;
-  }
+/* ============================================================
+   INDEX BLOCK - FIX LỖI KHOẢNG TRỐNG (DENSE GRID)
+   ============================================================ */
+.pd-index-container {
+  max-width: 1400px;
+  margin: 0 auto 120px;
+  padding: 0 20px;
 }
 
-/* =========================================
-   ZIGZAG BLOCK
-   ========================================= */
-.pd-block {
-  display: flex;
-  align-items: center;
-  gap: 80px;
-  margin-bottom: 120px;
+.pd-index-grid {
+  display: grid;
+  gap: 15px;
+  /* Chia làm 6 cột bằng nhau */
+  grid-template-columns: repeat(6, 1fr);
+  /* Tự động nhét các ô nhỏ vào chỗ trống của hàng trên */
+  grid-auto-flow: dense; 
+  
+  /* --- FIX MỚI: Ép chiều cao cố định cho mọi hàng --- */
+  grid-auto-rows: 350px; 
 }
 
-.pd-block.reverse {
-  flex-direction: row-reverse;
-}
-
-.pd-image {
-  flex: 1.2;
-  border-radius: 6px;
+.pd-index-card {
+  position: relative;
+  
+  /* --- FIX MỚI: Bỏ aspect-ratio, ép card cao 100% theo hàng --- */
+  height: 100%; 
+  
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  border: 1px solid #222;
-  background: #000;
+  cursor: pointer;
+  background-color: #111;
+  transition: all 0.4s ease;
+  width: 100%;
 }
 
-.pd-image img,
-.pd-image video {
+.pd-index-card:hover {
+  z-index: 5;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+}
+
+/* Lớp Media (Ảnh/Video) phải luôn tràn đầy Card */
+.pd-index-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.pd-index-bg img,
+.pd-index-bg video,
+.pd-index-bg iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Ép ảnh/video phủ kín, không để lại viền đen */
   display: block;
 }
 
-.pd-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.pd-title {
-  font-size: 2rem;
-  margin-bottom: 24px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1.2;
-}
-
-.pd-description {
-  font-size: 1.1rem;
-  line-height: 1.8;
-  color: var(--dji-text-sub);
-}
-
-.pd-description strong {
-  color: #fff;
-}
-
-.zigzag-video-container {
-  position: relative;
+.pd-index-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  background: #000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  z-index: 2;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 100%);
 }
 
-.zigzag-replay-btn {
+.pd-index-title {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 20px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+
+.pd-index-arrow {
   position: absolute;
   bottom: 20px;
   right: 20px;
-  width: 48px;
-  height: 48px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  cursor: pointer;
-  transition: 0.3s;
-  z-index: 10;
+  color: #ffffff;
+  font-size: 20px;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.zigzag-replay-btn:hover {
-  background: rgba(0, 0, 0, 0.8);
-  transform: scale(1.1);
+.pd-index-card:hover .pd-index-arrow {
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: translateY(4px);
 }
 
-/* =========================================
-   TAB FEATURE BLOCK
-   ========================================= */
-.pd-tab-container {
-  margin-bottom: 120px;
-  text-align: center;
-}
-
-.pd-tab-main-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 40px;
-}
-
-.pd-tab-media {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto 30px;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-}
-
-.pd-tab-nav {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #333;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.pd-tab-btn {
-  background: none;
-  border: none;
-  color: #666;
-  font-size: 16px;
-  font-weight: 600;
-  padding: 15px 0;
-  cursor: pointer;
-  position: relative;
-  transition: 0.3s;
-}
-
-.pd-tab-btn.active {
-  color: #fff;
-}
-
-.pd-tab-btn.active::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--dji-accent);
-}
-
-.pd-tab-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: var(--dji-accent);
-  width: 0%;
-  animation: progressRun 5s linear forwards;
-}
-
-.pd-tab-desc {
-  color: #ccc;
-  max-width: 800px;
-  margin: 0 auto;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-/* =========================================
-   FEATURE BANNER (DJI HERO STYLE)
-   ========================================= */
+/* ============================================================
+   KHỐI FEATURE BANNER (CÓ THÔNG SỐ & SẢN PHẨM LIÊN QUAN)
+   ============================================================ */
 .pd-hero-section {
   margin-bottom: 150px;
   display: flex;
   flex-direction: column;
 }
 
+/* --- 1. NỘI DUNG CHỮ BÊN NGOÀI KHI KHÔNG ĐÈ LÊN ẢNH --- */
 .pd-hero-external {
   text-align: center;
   max-width: 900px;
@@ -483,8 +416,8 @@ body {
   font-size: 3rem;
   font-weight: 700;
   margin-bottom: 20px;
-  color: var(--dji-text-main);
   line-height: 1.1;
+  transition: color 0.3s ease;
 }
 
 .pd-hero-main-desc {
@@ -493,26 +426,52 @@ body {
   color: var(--dji-text-sub);
 }
 
+/* --- 2. KHUNG MEDIA (VIDEO/ẢNH) --- */
+/* Mặc định: Nằm gọn trong khung 1200px, có bo góc */
 .pd-hero-media-wrapper {
   position: relative;
   width: 100%;
   height: 80vh;
   background: #000;
-  border-radius: 8px;
+  border-radius: 8px; /* Bo góc mặc định */
   overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+/* KHI ĐƯỢC BẬT CHẾ ĐỘ TRÀN VIỀN MÀN HÌNH */
+.pd-hero-section.is-fullwidth .pd-hero-media-wrapper {
+  width: 100vw !important;
+  max-width: none !important; /* Xóa bỏ mọi giới hạn chiều rộng */
+  position: relative !important;
+  
+  /* Căn giữa tâm màn hình và dịch sang trái bằng nửa kích thước ảnh */
+  left: 50% !important;
+  right: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  transform: translateX(-50%) !important; 
+  
+  border-radius: 0 !important; /* Bỏ bo góc */
+  
+  /* --- 2 DÒNG QUYẾT ĐỊNH ĐỂ THOÁT KHỎI FLEXBOX KHÔNG BỊ BÓP NHỎ --- */
+  flex-shrink: 0 !important; 
+  align-self: center !important; 
 }
 
 .pd-hero-media {
   width: 100%;
   height: 100%;
 }
+
 .pd-hero-media img,
 .pd-hero-media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
+/* Lớp phủ chứa các thông số đè lên ảnh */
 .pd-hero-overlay {
   position: absolute;
   top: 0;
@@ -522,6 +481,7 @@ body {
   pointer-events: none;
 }
 
+/* --- 3. ĐỊNH DẠNG CÁC CHỮ THÔNG SỐ ĐÈ LÊN ẢNH --- */
 .pd-hero-stat {
   position: absolute;
   padding: 0;
@@ -545,56 +505,245 @@ body {
   display: block;
 }
 
-/* HỆ THỐNG ĐỊNH VỊ 9 Ô */
-.pos-top-left {
-  top: 0;
-  left: 0;
-  text-align: left;
+/* Vị trí 9 ô cơ bản */
+.pos-top-left { top: 0; left: 0; text-align: left; }
+.pos-top-center { top: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+.pos-top-right { top: 0; right: 0; text-align: right; }
+.pos-mid-left { top: 50%; left: 0; transform: translateY(-50%); text-align: left; }
+.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.pos-mid-right { top: 50%; right: 0; transform: translateY(-50%); text-align: right; }
+.pos-bottom-left { bottom: 0; left: 0; text-align: left; }
+.pos-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+.pos-bottom-right { bottom: 0; right: 0; text-align: right; }
+
+/* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) --- */
+.pd-hero-related-container {
+  margin-top: 50px;
+  max-width: 1200px; /* Khóa chiều rộng của Payload ở 1200px, không cho nó bị tràn viền theo ảnh */
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
 }
-.pos-top-center {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+
+.pd-hero-related-desc {
+  color: #bbbbbb;
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 40px auto;
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+
+.pd-hero-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.pd-hero-related-card {
+  background: #111111;
+  padding: 40px 30px;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.pd-hero-related-card:hover {
+  transform: translateY(-5px);
+  background: #181818;
+}
+
+.pd-hero-related-img {
+  width: 100%;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.pd-hero-related-img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.pd-hero-related-title {
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.pd-hero-related-text {
+  color: #888888;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 25px;
+  flex-grow: 1; /* Đẩy thẻ a xuống cuối cùng */
+}
+
+.pd-hero-related-link {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.pd-hero-related-link:hover {
+  color: #e59934;
+}
+
+/* --- 5. ĐIỆN THOẠI RESPONSIVE --- */
+@media (max-width: 768px) {
+  .pd-hero-main-title { font-size: 2.2rem; }
+  .pd-hero-media-wrapper { height: 50vh; }
+  .stat-title { font-size: 1.8rem; }
+  .stat-desc { font-size: 0.85rem; }
+}
+
+/* =========================================
+   ZIGZAG BLOCK
+   ========================================= */
+.pd-block {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  margin-bottom: 120px;
+}
+.pd-block.reverse {
+  flex-direction: row-reverse;
+}
+.pd-image {
+  flex: 1.2;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid #222;
+  background: #000;
+}
+.pd-image img,
+.pd-image video {
+  width: 100%;
+  display: block;
+}
+.pd-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pd-title {
+  font-size: 2rem;
+  margin-bottom: 24px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+.pd-description {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--dji-text-sub);
+}
+.pd-description strong {
+  color: #fff;
+}
+
+.zigzag-video-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.zigzag-replay-btn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  transition: 0.3s;
+  z-index: 10;
+}
+.zigzag-replay-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+/* =========================================
+   TAB FEATURE BLOCK
+   ========================================= */
+.pd-tab-container {
+  margin-bottom: 120px;
   text-align: center;
 }
-.pos-top-right {
-  top: 0;
-  right: 0;
-  text-align: right;
+.pd-tab-main-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 40px;
 }
-.pos-mid-left {
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-  text-align: left;
+.pd-tab-media {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
 }
-.pos-center {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
+.pd-tab-nav {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #333;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
 }
-.pos-mid-right {
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
-  text-align: right;
+.pd-tab-btn {
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 15px 0;
+  cursor: pointer;
+  position: relative;
+  transition: 0.3s;
 }
-.pos-bottom-left {
+.pd-tab-btn.active {
+  color: #fff;
+}
+.pd-tab-btn.active::after {
+  content: "";
+  position: absolute;
   bottom: 0;
   left: 0;
-  text-align: left;
+  width: 100%;
+  height: 2px;
+  background: var(--dji-accent);
 }
-.pos-bottom-center {
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-.pos-bottom-right {
-  bottom: 0;
-  right: 0;
-  text-align: right;
+.pd-tab-desc {
+  color: #ccc;
+  max-width: 800px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 /* ============================================================
@@ -606,7 +755,6 @@ body {
   margin-left: auto;
   margin-right: auto;
 }
-
 .pd-accessory-main-title {
   color: #e59934;
   font-size: 2.5rem;
@@ -615,19 +763,16 @@ body {
   margin-bottom: 60px;
   font-family: inherit;
 }
-
 .pd-accessory-grid {
   display: flex;
   gap: 40px;
   align-items: stretch;
 }
-
 .pd-acc-master {
   flex: 5;
   display: flex;
   flex-direction: column;
 }
-
 .pd-acc-image-wrapper {
   background: transparent;
   width: 100%;
@@ -639,13 +784,11 @@ body {
   border-radius: 0;
   border: none;
 }
-
 .pd-acc-image-wrapper img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
 }
-
 .pd-acc-title {
   font-size: 1.4rem;
   color: #ffffff;
@@ -653,14 +796,12 @@ body {
   font-weight: 700;
   line-height: 1.3;
 }
-
 .pd-acc-desc {
   font-size: 0.85rem;
   color: #a3a3a3;
   line-height: 1.6;
   margin-bottom: 30px;
 }
-
 .pd-acc-btn {
   display: inline-flex;
   padding: 8px 24px;
@@ -673,11 +814,9 @@ body {
   transition: 0.3s;
   font-size: 13px;
 }
-
 .pd-acc-btn:hover {
   background: #dddddd;
 }
-
 .pd-acc-thumbnails {
   flex: 7;
   display: grid;
@@ -685,7 +824,6 @@ body {
   gap: 20px;
   align-content: flex-start;
 }
-
 .pd-acc-thumb-card {
   background: #111111;
   padding: 20px 20px 30px 20px;
@@ -697,16 +835,13 @@ body {
   border-radius: 0;
   border: 1px solid transparent;
 }
-
 .pd-acc-thumb-card:hover {
   background: #181818;
 }
-
 .pd-acc-thumb-card.active {
   background: #111111;
   border-color: #333333;
 }
-
 .pd-acc-thumb-title {
   color: #ffffff;
   font-size: 0.85rem;
@@ -715,7 +850,6 @@ body {
   margin-bottom: 20px;
   width: 100%;
 }
-
 .pd-acc-thumb-img {
   width: 100%;
   height: 180px;
@@ -724,7 +858,6 @@ body {
   justify-content: center;
   background: transparent;
 }
-
 .pd-acc-thumb-img img {
   max-width: 100%;
   max-height: 100%;
@@ -734,61 +867,37 @@ body {
 /* =========================================
    ANIMATIONS & RESPONSIVE
    ========================================= */
-@keyframes progressRun {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
 .animate-fade {
   animation: fadeInMedia 0.6s ease-out;
 }
-
 @keyframes fadeInMedia {
-  from {
-    opacity: 0.4;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeInAcc {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0.4; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 1024px) {
-  .pd-sidebar-nav {
-    display: none;
-  }
-  .pd-layout-container {
-    padding-left: 24px;
-  }
-  .pd-block,
-  .pd-block.reverse {
-    flex-direction: column;
-    gap: 30px;
-  }
-  .pd-group-title {
-    display: block;
-    font-size: 1.8rem;
-    margin-bottom: 30px;
-    border-bottom: 1px solid #333;
-  }
+  .pd-sidebar-nav { display: none; }
+  .pd-layout-container { padding-left: 24px; }
+  .pd-block, .pd-block.reverse { flex-direction: column; gap: 30px; }
+  .pd-group-title { display: block; font-size: 1.8rem; margin-bottom: 30px; border-bottom: 1px solid #333; }
+  .pd-index-title { font-size: 1.3rem; top: 25px; }
 }
 
 @media (max-width: 900px) {
-  .pd-accessory-grid {
-    flex-direction: column;
-  }
+  .pd-accessory-grid { flex-direction: column; }
+  .pd-index-card { grid-column: span 3 !important; }
+  .pd-index-grid { grid-auto-rows: 280px; } /* Thu thấp hàng lại trên Tablet */
+}
+
+@media (max-width: 768px) {
+  .pd-main-hero-title { font-size: 2.5rem; }
+  .pd-main-hero-desc { font-size: 1rem; margin-bottom: 25px;}
+  .pd-main-hero-subtitle { font-size: 0.8rem; }
+}
+
+@media (max-width: 600px) {
+  .pd-index-container { padding: 0 15px; }
+  .pd-index-card { grid-column: span 6 !important; }
+  .pd-index-title { font-size: 1.2rem; }
+  .pd-index-grid { grid-auto-rows: 220px; } /* Thu thấp hàng lại trên Điện thoại */
 }

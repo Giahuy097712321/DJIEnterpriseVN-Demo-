@@ -1,0 +1,189 @@
+/* Container chính */
+.index-block .pb-card-header {
+  margin-bottom: 24px;
+}
+
+/* Lưới các thẻ */
+.ib-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* Thẻ bao bọc mỗi Item */
+.ib-item-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: box-shadow 0.2s;
+}
+.ib-item-card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+  border-color: #cbd5e1;
+}
+
+/* Header của Thẻ */
+.ib-item-header {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  font-size: 13px;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+}
+.ib-remove-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+.ib-remove-btn:hover {
+  color: #ef4444;
+}
+
+/* Phần thân chứa Input */
+.ib-item-body {
+  padding: 16px;
+}
+
+/* Các thành phần Form */
+.ib-form-group {
+  margin-bottom: 16px;
+}
+
+.ib-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ib-col {
+  flex: 1;
+}
+
+.ib-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b; /* Xám xanh dịu mắt */
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+
+.ib-input,
+.ib-select,
+.ib-input-url {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #334155;
+  transition: all 0.2s;
+}
+.ib-input:focus,
+.ib-select:focus,
+.ib-input-url:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ib-select {
+  cursor: pointer;
+}
+
+/* Khu vực Upload Ảnh/Video */
+.ib-image-upload-area {
+  display: flex;
+  gap: 12px;
+  background: #f1f5f9;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed #cbd5e1;
+}
+
+.ib-thumb-preview {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+.ib-thumb-preview img,
+.ib-thumb-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ib-upload-controls {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+
+.ib-btn-upload {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.ib-btn-upload:hover {
+  background: #1d4ed8;
+}
+
+.ib-input-url {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* Nút Thêm Thẻ Mới */
+.ib-add-btn {
+  width: 100%;
+  padding: 14px;
+  border: 2px dashed #cbd5e1;
+  background: transparent;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.ib-add-btn:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background: #eff6ff;
+}

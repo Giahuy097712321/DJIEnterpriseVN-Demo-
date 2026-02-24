@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { MdOutlineReplay } from "react-icons/md";
+import { MdOutlineReplay, MdKeyboardArrowDown } from "react-icons/md";
 import "./ProductDetail.css";
-import "./ProductSpecsHeader.css";
-import ProductHeader from "./ProductHeader";
+import "./ProductSpecsHeader.css"; // Nếu ông có file này
+import ProductHeader from "./ProductHeader"; // File Header xám của ông
 
 // --- CÁC HÀM HELPER ---
 const getYouTubeId = (url) => {
@@ -58,6 +58,7 @@ const ZigzagVideo = ({ src }) => {
   );
 };
 
+// 1. KHỐI MAIN HERO (BANNER CHÍNH)
 const MainHeroSection = ({ data }) => {
   const mediaType = getMediaType(data.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(data.image) : null;
@@ -100,6 +101,77 @@ const MainHeroSection = ({ data }) => {
   );
 };
 
+// 2. KHỐI INDEX (MỤC LỤC LƯỚI TÙY CHỈNH ĐỘ RỘNG)
+const IndexSection = ({ data }) => {
+  const items = data.items || [];
+
+  const scrollToTarget = (targetId) => {
+    if (!targetId) return;
+    const el = document.getElementById(targetId);
+    if (el) {
+      const offset = 120; // Bù trừ Navbar
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = el.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+      window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+    }
+  };
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="pd-index-container animate-fade">
+      <div className="pd-index-grid">
+        {items.map((item) => {
+          const mediaType = getMediaType(item.image);
+          const ytId =
+            mediaType === "youtube" ? getYouTubeId(item.image) : null;
+
+          return (
+            <div
+              key={item.id}
+              className="pd-index-card"
+              style={{ gridColumn: `span ${item.width || 3}` }}
+              onClick={() => scrollToTarget(item.targetId)}
+            >
+              <div className="pd-index-bg">
+                {mediaType === "video" && (
+                  <video src={item.image} autoPlay muted loop playsInline />
+                )}
+                {mediaType === "youtube" && ytId && (
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
+                    frameBorder="0"
+                    allowFullScreen
+                  ></iframe>
+                )}
+                {(mediaType === "image" || mediaType === "none") && (
+                  <img
+                    src={
+                      item.image ||
+                      "https://via.placeholder.com/600x400/111/333?text=No+Image"
+                    }
+                    alt={item.title}
+                  />
+                )}
+                <div className="pd-index-overlay"></div>
+              </div>
+              <h3 className="pd-index-title">{item.title}</h3>
+              <div className="pd-index-arrow">
+                <MdKeyboardArrowDown />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// 3. KHỐI FEATURE BANNER CÓ THÊM SẢN PHẨM LIÊN QUAN VÀ TRÀN VIỀN
 const FeatureBanner = ({ section }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
@@ -107,12 +179,20 @@ const FeatureBanner = ({ section }) => {
   const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
   const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
 
+  const titleColor = section.headerTitleColor || "var(--dji-text-main)";
+
+  // KIỂM TRA TRẠNG THÁI TRÀN VIỀN TỪ ADMIN
+  const isFullWidth =
+    section.isFullWidth === true || section.isFullWidth === "true";
+
   const renderHeader = () => {
     if (!section.headerTitle && !section.headerDesc) return null;
     return (
       <div className="pd-hero-external">
         {section.headerTitle && (
-          <h2 className="pd-hero-main-title">{section.headerTitle}</h2>
+          <h2 className="pd-hero-main-title" style={{ color: titleColor }}>
+            {section.headerTitle}
+          </h2>
         )}
         {section.headerDesc && (
           <p className="pd-hero-main-desc">{section.headerDesc}</p>
@@ -122,53 +202,88 @@ const FeatureBanner = ({ section }) => {
   };
 
   return (
-    <div className={`pd-hero-section pos-${headerPos}`}>
+    // THÊM CLASS 'is-fullwidth' VÀO ĐÂY NẾU BẬT CHẾ ĐỘ TRÀN VIỀN
+    <div
+      className={`pd-hero-section pos-${headerPos} ${isFullWidth ? "is-fullwidth" : ""}`}
+    >
       {headerPos === "top" && renderHeader()}
-      <div className="pd-hero-media-wrapper">
-        <div className="pd-hero-media">
-          {mediaType === "video" && (
-            <video src={section.image} autoPlay muted loop playsInline />
-          )}
-          {mediaType === "youtube" && ytId && (
-            <iframe
-              width="100%"
-              height="100%"
-              src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
-              frameBorder="0"
-              allowFullScreen
-            ></iframe>
-          )}
-          {mediaType === "image" && <img src={section.image} alt="" />}
-        </div>
-        <div className="pd-hero-overlay">
-          <div
-            style={{
-              position: "absolute",
-              top: `${gapY}%`,
-              bottom: `${gapY}%`,
-              left: `${gapX}%`,
-              right: `${gapX}%`,
-              pointerEvents: "none",
-            }}
-          >
-            {section.items?.map((item) => (
-              <div
-                key={item.id}
-                className={`pd-hero-stat pos-${item.position}`}
-                style={{ color: item.color || "#ffffff" }}
-              >
-                <span className="stat-title">{item.title}</span>
-                <span className="stat-desc">{item.description}</span>
-              </div>
-            ))}
+
+      {/* DÙNG THÊM 1 THẺ DIV ĐỂ BỌC MEDIA WRAPPER GIÚP NÓ KHÔNG BỊ FLEXBOX BÓP MÉO */}
+      <div style={{ width: "100%", display: "block" }}>
+        <div className="pd-hero-media-wrapper">
+          <div className="pd-hero-media">
+            {mediaType === "video" && (
+              <video src={section.image} autoPlay muted loop playsInline />
+            )}
+            {mediaType === "youtube" && ytId && (
+              <iframe
+                width="100%"
+                height="100%"
+                src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
+                frameBorder="0"
+                allowFullScreen
+              ></iframe>
+            )}
+            {mediaType === "image" && <img src={section.image} alt="" />}
+          </div>
+          <div className="pd-hero-overlay">
+            <div
+              style={{
+                position: "absolute",
+                top: `${gapY}%`,
+                bottom: `${gapY}%`,
+                left: `${gapX}%`,
+                right: `${gapX}%`,
+                pointerEvents: "none",
+              }}
+            >
+              {section.items?.map((item) => (
+                <div
+                  key={item.id}
+                  className={`pd-hero-stat pos-${item.position}`}
+                  style={{ color: item.color || "#ffffff" }}
+                >
+                  <span className="stat-title">{item.title}</span>
+                  <span className="stat-desc">{item.description}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
       {headerPos === "bottom" && renderHeader()}
+
+      {/* DANH SÁCH SẢN PHẨM LIÊN QUAN */}
+      {(section.relatedProducts?.length > 0 || section.relatedDesc) && (
+        <div className="pd-hero-related-container">
+          {section.relatedDesc && (
+            <p className="pd-hero-related-desc">{section.relatedDesc}</p>
+          )}
+
+          {section.relatedProducts?.length > 0 && (
+            <div className="pd-hero-related-grid">
+              {section.relatedProducts.map((prod) => (
+                <div key={prod.id} className="pd-hero-related-card">
+                  <div className="pd-hero-related-img">
+                    {prod.image && <img src={prod.image} alt={prod.title} />}
+                  </div>
+                  <h4 className="pd-hero-related-title">{prod.title}</h4>
+                  <p className="pd-hero-related-text">{prod.description}</p>
+                  <a href={prod.link || "#"} className="pd-hero-related-link">
+                    Learn More &gt;
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
 
+// 4. KHỐI TAB
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
   const tabs = data.tabs || [];
@@ -239,6 +354,7 @@ const TabSection = ({ data }) => {
   );
 };
 
+// 5. KHỐI ACCESSORY
 const AccessorySection = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const accessories = data.items || data.accessories || [];
@@ -284,6 +400,7 @@ const AccessorySection = ({ data }) => {
   );
 };
 
+// 6. KHỐI ZIGZAG
 const ZigzagItem = ({ section, isReverse }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
@@ -325,14 +442,12 @@ const ZigzagItem = ({ section, isReverse }) => {
   );
 };
 
-// --- COMPONENT GỐC ---
+// --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
   const { id } = useParams();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeGroupId, setActiveGroupId] = useState(null);
-
-  // State quản lý ẩn/hiện thanh Sidebar
   const [showSidebar, setShowSidebar] = useState(false);
 
   const API_URL = "http://localhost:5000";
@@ -348,7 +463,6 @@ const ProductDetail = () => {
       .catch(() => setLoading(false));
   }, [id]);
 
-  // Lọc riêng các Item ngoài cùng (Root) và các Nhóm (Group)
   const rootItems = useMemo(
     () => sections.filter((s) => !s.parent_id),
     [sections],
@@ -358,12 +472,10 @@ const ProductDetail = () => {
     [sections],
   );
 
-  // Logic xử lý cuộn chuột ẩn/hiện Sidebar
   useEffect(() => {
     const handleScroll = () => {
       const groupElements = document.querySelectorAll(".pd-group-section");
 
-      // 1. Logic đổi màu Active cho dấu chấm tròn
       let currentId = null;
       groupElements.forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -372,14 +484,11 @@ const ProductDetail = () => {
       });
       if (currentId) setActiveGroupId(currentId);
 
-      // 2. Logic Ẩn/Hiện thanh Sidebar
       if (groupElements.length > 0) {
         const firstRect = groupElements[0].getBoundingClientRect();
         const lastRect =
           groupElements[groupElements.length - 1].getBoundingClientRect();
 
-        // Hiện Sidebar khi phần đầu của Nhóm đầu tiên lọt vào 80% màn hình,
-        // và ẩn đi khi phần đuôi của Nhóm cuối cùng trôi qua khỏi màn hình.
         if (
           firstRect.top < window.innerHeight * 0.8 &&
           lastRect.bottom > window.innerHeight * 0.2
@@ -399,10 +508,11 @@ const ProductDetail = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [navGroups]);
 
-  // Hàm render chung để tránh lặp code
   const renderBlock = (child, index) => {
     if (child.type === "main_hero")
       return <MainHeroSection key={child.id} data={child} />;
+    if (child.type === "index_block")
+      return <IndexSection key={child.id} data={child} />;
     if (child.type === "tab_feature")
       return <TabSection key={child.id} data={child} />;
     if (child.type === "hero_feature")
@@ -418,11 +528,12 @@ const ProductDetail = () => {
 
   return (
     <main className="product-detail-wrapper">
-      {/* NẾU ÔNG CÓ FILE PRODUCTHEADER RỒI THÌ BỎ COMMENT DÒNG DƯỚI ĐỂ NÓ HIỂN THỊ */}
-      { <ProductHeader /> }
+      {/* THANH NAVBAR XÁM TRÊN CÙNG ĐƯỢC CỐ ĐỊNH BỞI CSS */}
+      <div className="product-header-sticky-wrapper">
+        <ProductHeader />
+      </div>
 
       <div className="pd-layout-container">
-        {/* Gắn class động 'show' vào Sidebar */}
         {navGroups.length > 0 && (
           <aside className={`pd-sidebar-nav ${showSidebar ? "show" : ""}`}>
             <div className="pd-nav-track">
@@ -445,9 +556,7 @@ const ProductDetail = () => {
         )}
 
         <div className="pd-content-area">
-          {/* Duyệt toàn bộ các Khối ở ngoài cùng (Root) */}
           {rootItems.map((item, index) => {
-            // Nếu là Nhóm, in ra Nhóm và các con bên trong
             if (item.type === "group") {
               const children = sections.filter(
                 (child) => child.parent_id === item.id,
@@ -463,9 +572,7 @@ const ProductDetail = () => {
                   </div>
                 </section>
               );
-            }
-            // Nếu không phải nhóm (Khối tự do), in thẳng ra màn hình luôn
-            else {
+            } else {
               return (
                 <div key={item.id} className="pd-standalone-block">
                   {renderBlock(item, index)}

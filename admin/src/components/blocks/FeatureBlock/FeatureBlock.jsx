@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useRef } from "react";
 import {
   FaTrash,
   FaCloudUploadAlt,
@@ -20,7 +20,6 @@ const POSITIONS = [
   { id: "bottom-right", label: "↘" },
 ];
 
-// Helper lấy ID Youtube nếu link là Youtube
 const getYouTubeId = (url) => {
   if (!url) return null;
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -31,7 +30,11 @@ const getYouTubeId = (url) => {
 const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
   const mediaType = getMediaType(section.image);
 
-  // Thêm cụm thông số đè lên ảnh
+  // --- STATE CHO UPLOAD ẢNH SẢN PHẨM LIÊN QUAN ---
+  const fileInputRef = useRef(null);
+  const [uploadProdIndex, setUploadProdIndex] = useState(null);
+
+  // --- LOGIC THÔNG SỐ ĐÈ LÊN ẢNH ---
   const addOverlayItem = () => {
     const newItems = section.items ? [...section.items] : [];
     newItems.push({
@@ -50,15 +53,66 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
     onUpdate(index, "items", newItems);
   };
 
-  // Lấy giá trị khoảng cách căn lề (Mặc định là 8% nếu chưa nhập)
+  // --- LOGIC SẢN PHẨM LIÊN QUAN (PAYLOADS) ---
+  const relatedProducts = section.relatedProducts || [];
+
+  const addProduct = () => {
+    const newProds = [...relatedProducts];
+    newProds.push({
+      id: Date.now(),
+      title: "Tên sản phẩm",
+      description: "Mô tả ngắn gọn về tính năng...",
+      image: "",
+      link: "#",
+    });
+    onUpdate(index, "relatedProducts", newProds);
+  };
+
+  const updateProduct = (prodIdx, field, val) => {
+    const newProds = [...relatedProducts];
+    newProds[prodIdx][field] = val;
+    onUpdate(index, "relatedProducts", newProds);
+  };
+
+  const removeProduct = (prodIdx) => {
+    const newProds = relatedProducts.filter((_, i) => i !== prodIdx);
+    onUpdate(index, "relatedProducts", newProds);
+  };
+
+  const triggerProductUpload = (prodIdx) => {
+    setUploadProdIndex(prodIdx);
+    fileInputRef.current.click();
+  };
+
+  const handleProductFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      updateProduct(uploadProdIndex, "image", reader.result);
+      e.target.value = null;
+      setUploadProdIndex(null);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const gapX = section.overlayGapX !== undefined ? section.overlayGapX : 8;
   const gapY = section.overlayGapY !== undefined ? section.overlayGapY : 8;
 
   return (
     <div className="pb-section-card feature-block">
+      {/* Input ẩn dùng cho việc upload ảnh sản phẩm liên quan */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        onChange={handleProductFileUpload}
+        accept="image/*"
+      />
+
       <div className="pb-card-header">
         <span className="pb-card-title">
-          KHỐI #{index + 1}: HERO FEATURE (DJI STYLE)
+          KHỐI #{index + 1}: HERO FEATURE & PAYLOADS
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -67,27 +121,49 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
 
       {/* --- PHẦN 1: NỘI DUNG BÊN NGOÀI --- */}
       <div className="fb-external-content">
-        <div className="fb-section-header-tool">
-          <label className="pb-label">NỘI DUNG NGOÀI MEDIA</label>
-          <select
-            className="pb-select-mini"
-            value={section.headerPos || "top"}
-            onChange={(e) => onUpdate(index, "headerPos", e.target.value)}
-          >
-            <option value="top">Nằm trên Media</option>
-            <option value="bottom">Nằm dưới Media</option>
-            <option value="none">Ẩn nội dung ngoài</option>
-          </select>
+        <div style={{ display: 'flex', gap: '20px', marginBottom: '15px' }}>
+          <div className="fb-section-header-tool" style={{ flex: 1, margin: 0 }}>
+            <label className="pb-label">VỊ TRÍ NỘI DUNG NGOÀI</label>
+            <select className="pb-select-mini" value={section.headerPos || "top"} onChange={(e) => onUpdate(index, "headerPos", e.target.value)}>
+              <option value="top">Nằm trên Media</option>
+              <option value="bottom">Nằm dưới Media</option>
+              <option value="none">Ẩn nội dung ngoài</option>
+            </select>
+          </div>
+          
+          {/* CÔNG CỤ CHỌN TRÀN VIỀN / THU GỌN */}
+          <div className="fb-section-header-tool" style={{ flex: 1, margin: 0 }}>
+            <label className="pb-label" style={{ color: '#2ecc71' }}>KÍCH THƯỚC MEDIA NỀN</label>
+            <select className="pb-select-mini" value={section.isFullWidth ? "true" : "false"} onChange={(e) => onUpdate(index, "isFullWidth", e.target.value === "true")}>
+              <option value="false">Nằm gọn trong khung (Bo góc)</option>
+              <option value="true">Tràn viền màn hình (100% Width)</option>
+            </select>
+          </div>
         </div>
 
         {section.headerPos !== "none" && (
           <div className="fb-external-inputs">
-            <input
-              className="pb-input large"
-              value={section.headerTitle || ""}
-              onChange={(e) => onUpdate(index, "headerTitle", e.target.value)}
-              placeholder="Tiêu đề lớn (VD: Extended Flight Time...)"
-            />
+            {/* HÀNG TIÊU ĐỀ KÈM NÚT CHỌN MÀU */}
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' }}>
+              <input
+                className="pb-input large"
+                style={{ flex: 1, margin: 0 }}
+                value={section.headerTitle || ""}
+                onChange={(e) => onUpdate(index, "headerTitle", e.target.value)}
+                placeholder="Tiêu đề lớn (VD: Multi-Payload, Multi-Scene)"
+              />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <span style={{fontSize: '9px', color: '#64748b'}}>Màu chữ</span>
+                <input
+                  type="color"
+                  value={section.headerTitleColor || "#ffffff"}
+                  onChange={(e) => onUpdate(index, "headerTitleColor", e.target.value)}
+                  style={{ width: '30px', height: '30px', padding: '0', cursor: 'pointer', border: 'none', background: 'transparent' }}
+                  title="Màu chữ tiêu đề"
+                />
+              </div>
+            </div>
+            
             <textarea
               className="pb-textarea"
               value={section.headerDesc || ""}
@@ -116,9 +192,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
         </div>
 
         <div className="fb-bg-wrapper">
-          {/* VÙNG CHỨA PREVIEW KẾT HỢP */}
           <div className="fb-live-preview-container">
-            {/* Nút xóa Media */}
             {section.image && (
               <button
                 className="fb-remove-media-btn"
@@ -128,8 +202,6 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 <FaTrash size={12} />
               </button>
             )}
-
-            {/* Render Video/Image trực tiếp ép full khung */}
             <div className="fb-media-render">
               {mediaType === "video" && (
                 <video
@@ -138,7 +210,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   muted
                   loop
                   playsInline
-                  controls={false} /* Không dùng controls để tránh viền đen */
+                  controls={false}
                 />
               )}
               {mediaType === "youtube" && (
@@ -150,11 +222,12 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 />
               )}
               {mediaType === "image" && (
-                <img 
-                  src={section.image} 
-                  alt="Preview" 
+                <img
+                  src={section.image}
+                  alt="Preview"
                   onError={(e) => {
-                    e.target.src = "https://via.placeholder.com/800x450?text=Lỗi+Link+Ảnh"; // Hiện thông báo lỗi
+                    e.target.src =
+                      "https://via.placeholder.com/800x450?text=Lỗi+Link+Ảnh";
                   }}
                 />
               )}
@@ -165,7 +238,6 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
               )}
             </div>
 
-            {/* Lớp thông số đè thẳng lên Media */}
             <div className="fb-preview-overlay">
               <div
                 style={{
@@ -175,8 +247,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   left: `${gapX}%`,
                   right: `${gapX}%`,
                   pointerEvents: "none",
-                  border:
-                    "1px dashed rgba(255,255,255,0.4)" /* Viền đứt nét mờ */,
+                  border: "1px dashed rgba(255,255,255,0.4)",
                 }}
               >
                 {section.items?.map((item) => (
@@ -202,7 +273,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
               className="pb-upload-btn-block"
               onClick={() => onUpload(index)}
             >
-              <FaCloudUploadAlt /> Upload File
+              <FaCloudUploadAlt /> Upload File Nền
             </button>
             <input
               className="pb-url-input"
@@ -215,7 +286,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
       </div>
 
       {/* --- PHẦN 3: ĐIỀU KHIỂN THÔNG SỐ & CĂN LỀ --- */}
-      <div className="fb-overlay-control">
+      <div className="fb-overlay-control" style={{ marginBottom: "20px" }}>
         <div
           style={{
             display: "flex",
@@ -227,8 +298,6 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
           <label className="pb-label" style={{ margin: 0 }}>
             THÔNG SỐ ĐÈ LÊN MEDIA
           </label>
-
-          {/* Công cụ căn lề */}
           <div
             style={{
               display: "flex",
@@ -270,7 +339,6 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             </div>
           </div>
         </div>
-
         <div className="fb-items-grid">
           {section.items?.map((item, i) => (
             <div key={item.id} className="fb-item-card">
@@ -318,6 +386,172 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             <FaPlus /> Thêm thông số
           </button>
         </div>
+      </div>
+
+      {/* --- PHẦN 4: SẢN PHẨM LIÊN QUAN (PAYLOADS) BÊN DƯỚI --- */}
+      <div
+        className="fb-related-products"
+        style={{
+          background: "#f8fafc",
+          padding: "15px",
+          borderRadius: "8px",
+          border: "1px solid #e2e8f0",
+        }}
+      >
+        <label className="pb-label">
+          CÁC SẢN PHẨM / PAYLOAD LIÊN QUAN (HIỂN THỊ BÊN DƯỚI)
+        </label>
+        <textarea
+          className="pb-textarea"
+          value={section.relatedDesc || ""}
+          onChange={(e) => onUpdate(index, "relatedDesc", e.target.value)}
+          placeholder="Mô tả chung cho phần sản phẩm liên quan (VD: Depending on the task, Matrice 400 can be equipped...)"
+          rows="2"
+          style={{ marginBottom: "15px" }}
+        />
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: "15px",
+          }}
+        >
+          {relatedProducts.map((prod, pIdx) => (
+            <div
+              key={prod.id}
+              style={{
+                padding: "15px",
+                background: "#fff",
+                border: "1px solid #cbd5e1",
+                borderRadius: "8px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: "10px",
+                  fontSize: "13px",
+                }}
+              >
+                <strong>Sản phẩm #{pIdx + 1}</strong>
+                <button
+                  onClick={() => removeProduct(pIdx)}
+                  style={{
+                    color: "#ef4444",
+                    border: "none",
+                    background: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  <FaTrash />
+                </button>
+              </div>
+              <input
+                className="pb-input-sm"
+                value={prod.title}
+                onChange={(e) => updateProduct(pIdx, "title", e.target.value)}
+                placeholder="Tên sản phẩm (VD: Zenmuse H30 Series)"
+                style={{ marginBottom: 10 }}
+              />
+              <textarea
+                className="pb-textarea"
+                value={prod.description}
+                onChange={(e) =>
+                  updateProduct(pIdx, "description", e.target.value)
+                }
+                placeholder="Mô tả chi tiết tính năng..."
+                rows="3"
+                style={{ marginBottom: 10 }}
+              />
+              <input
+                className="pb-input-sm"
+                value={prod.link}
+                onChange={(e) => updateProduct(pIdx, "link", e.target.value)}
+                placeholder="Link nút (VD: Learn More)"
+                style={{ marginBottom: 15 }}
+              />
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "center",
+                  background: "#f1f5f9",
+                  padding: "10px",
+                  borderRadius: "6px",
+                }}
+              >
+                <div
+                  style={{
+                    width: "60px",
+                    height: "60px",
+                    background: "#fff",
+                    border: "1px solid #ddd",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
+                    borderRadius: "4px",
+                  }}
+                >
+                  {prod.image ? (
+                    <img
+                      src={prod.image}
+                      alt=""
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                      }}
+                    />
+                  ) : (
+                    <FaImage color="#ccc" size={20} />
+                  )}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <button
+                    onClick={() => triggerProductUpload(pIdx)}
+                    className="pb-upload-btn-block"
+                    style={{
+                      padding: "6px",
+                      fontSize: "11px",
+                      marginBottom: "5px",
+                      background: "#475569",
+                    }}
+                  >
+                    <FaCloudUploadAlt /> Upload Ảnh SP
+                  </button>
+                  <input
+                    className="pb-url-input"
+                    style={{ height: "24px", fontSize: "11px" }}
+                    value={prod.image || ""}
+                    onChange={(e) =>
+                      updateProduct(pIdx, "image", e.target.value)
+                    }
+                    placeholder="Hoặc dán link ảnh..."
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <button
+          onClick={addProduct}
+          className="fb-add-item-mini"
+          style={{
+            marginTop: "15px",
+            width: "100%",
+            justifyContent: "center",
+            padding: "12px",
+            background: "#fff",
+            border: "2px dashed #cbd5e1",
+            color: "#64748b",
+          }}
+        >
+          <FaPlus /> Thêm Sản Phẩm Liên Quan
+        </button>
       </div>
     </div>
   );
