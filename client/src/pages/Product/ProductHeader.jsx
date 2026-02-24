@@ -10,7 +10,7 @@ const ProductHeader = () => {
   const [productName, setProductName] = useState('Loading...');
   const [currentProduct, setCurrentProduct] = useState(null);
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-  const { addToComparison } = useComparison();
+  const { startNewComparison } = useComparison();
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -52,7 +52,7 @@ const ProductHeader = () => {
 
   const handleCompareClick = () => {
     if (currentProduct) {
-      addToComparison(currentProduct);
+      startNewComparison(currentProduct);
       navigate('/comparison');
     }
   };

@@ -82,13 +82,19 @@ export const ComparisonProvider = ({ children }) => {
     setSelectedProducts([]);
   };
 
+  // Bắt đầu so sánh mới với 1 sản phẩm (xóa danh sách cũ)
+  const startNewComparison = (product) => {
+    setSelectedProducts([product]);
+  };
+
   return (
     <ComparisonContext.Provider value={{
       selectedProducts,
       addToComparison,
       updateComparisonProduct,
       removeFromComparison,
-      clearComparison
+      clearComparison,
+      startNewComparison
     }}>
       {children}
     </ComparisonContext.Provider>
