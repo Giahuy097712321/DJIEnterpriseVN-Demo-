@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 // Đã thêm FaBoxOpen vào dòng import bên dưới
-import { FaHome, FaAngleRight, FaIndustry, FaWpexplorer, FaBoxOpen } from "react-icons/fa";
+import { FaHome, FaAngleRight, FaIndustry, FaWpexplorer, FaBoxOpen, FaLayerGroup } from "react-icons/fa";
 import { IoNewspaper } from "react-icons/io5";
 import { GiArchiveResearch } from "react-icons/gi";
 import { MdAdminPanelSettings } from "react-icons/md";
@@ -82,6 +82,7 @@ const Sidebar = () => {
           {activeTab === 15 && openSub && (
             <ul className="submenu">
               <li><Link to="/products/list">Danh sách sản phẩm</Link></li>
+              <li><Link to="/admin/group-types">Quản Lý Loại Nhóm</Link></li>
               {/* Bạn có thể thêm link thêm sản phẩm nếu cần */}
               {/* <li><Link to="/products/add">Thêm sản phẩm</Link></li> */}
             </ul>

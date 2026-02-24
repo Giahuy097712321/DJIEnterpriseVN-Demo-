@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom"; // Đảm bảo đã import Link
 import { useLanguage } from "../../context/LanguageContext";
-import { useComparison } from "../../context/ComparisonContext";
+// comparison feature removed here; using buy links instead
 import "./product.css";
 
 export default function Product() {
@@ -11,8 +11,7 @@ export default function Product() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const { selectedProducts, addToComparison, removeFromComparison } =
-    useComparison();
+  // comparison feature removed for now; using buy links instead
 
   // Đường dẫn API
   const API_URL = "http://localhost:5000/api/products";
@@ -83,11 +82,7 @@ export default function Product() {
 
         {/* --- CONTENT --- */}
         <main className="product-content">
-          <div className="comparison-link">
-            <Link to="/comparison" className="btn btn-comparison">
-              {lang === "vi" ? "So sánh sản phẩm" : "Compare products"}
-            </Link>
-          </div>
+          {/* comparison link removed per request */}
           {loading ? (
             <div
               style={{ textAlign: "center", padding: "40px", color: "#666" }}
@@ -128,7 +123,11 @@ export default function Product() {
                       </Link>
                     </h3>
 
-                    <p>{item.series || "Thông tin đang cập nhật..."}</p>
+                    <p>
+                      {lang === "vi"
+                        ? item.seriesVi || item.series || "Thông tin đang cập nhật..."
+                        : item.seriesEn || item.series || "Information updating..."}
+                    </p>
 
                     <div className="actions">
                       <div className="action-buttons">
@@ -148,23 +147,12 @@ export default function Product() {
                         </Link>
                         {/* ----------------------- */}
 
-                        <button
-                          className={`btn btn-outline-black ${selectedProducts.find((p) => p.id === item.id) ? "selected" : ""}`}
-                          onClick={() => {
-                            const isSelected = selectedProducts.find(
-                              (p) => p.id === item.id,
-                            );
-                            if (isSelected) {
-                              removeFromComparison(item.id);
-                            } else {
-                              addToComparison(item);
-                            }
-                          }}
+                        <Link
+                          to={`/product/${item.id}`}
+                          className="btn btn-outline-black"
                         >
-                          {selectedProducts.find((p) => p.id === item.id)
-                            ? (lang === "vi" ? "Đã chọn" : "Selected")
-                            : (lang === "vi" ? "So sánh" : "Compare")}
-                        </button>
+                          {lang === "vi" ? "Mua ở đâu" : "Where to buy"}
+                        </Link>
                       </div>
                     </div>
                   </div>

@@ -36,10 +36,12 @@ export default function SpecsManager() {
   const [addingItemToGroup, setAddingItemToGroup] = useState(null);
   const [showAddGroup, setShowAddGroup] = useState(false);
 
+  // Distinct group names (for dropdown)
+  const [distinctGroups, setDistinctGroups] = useState([]);
+
   // Form State - Group
   const [groupForm, setGroupForm] = useState({
-    group_title_vi: "",
-    group_title_en: "",
+    group_type_id: null,
     sort_order: 0,
   });
 
@@ -59,10 +61,14 @@ export default function SpecsManager() {
     try {
       const res = await fetch(`${API_URL}/api/specs/products/${productId}`);
       const data = await res.json();
-      setGroups(data);
+      
+      // Ensure data is an array
+      const groupsArray = Array.isArray(data) ? data : [];
+      setGroups(groupsArray);
+      
       // Auto-expand all groups on first load
       const expanded = {};
-      data.forEach((g) => (expanded[g.group_id] = true));
+      groupsArray.forEach((g) => (expanded[g.group_id] = true));
       setExpandedGroups(expanded);
     } catch (err) {
       console.error("Lỗi tải specs:", err);
@@ -76,13 +82,27 @@ export default function SpecsManager() {
     fetchSpecs();
   }, [fetchSpecs]);
 
+  // Fetch distinct group names for combobox
+  useEffect(() => {
+    const fetchDistinctGroups = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/specs/groups/distinct`);
+        const data = await res.json();
+        setDistinctGroups(data);
+      } catch (err) {
+        console.error("Lỗi tải tên nhóm:", err);
+      }
+    };
+    fetchDistinctGroups();
+  }, []);
+
   // ─── GROUP ACTIONS ──────────────────────────────────────────
   const toggleGroup = (groupId) => {
     setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
   const resetGroupForm = () => {
-    setGroupForm({ group_title_vi: "", group_title_en: "", sort_order: 0 });
+    setGroupForm({ group_type_id: null, sort_order: 0 });
     setEditingGroupId(null);
     setShowAddGroup(false);
   };
@@ -90,8 +110,7 @@ export default function SpecsManager() {
   const handleEditGroup = (group) => {
     setEditingGroupId(group.group_id);
     setGroupForm({
-      group_title_vi: group.group_title_vi || "",
-      group_title_en: group.group_title_en || "",
+      group_type_id: group.group_type_id || null,
       sort_order: group.sort_order || 0,
     });
     setShowAddGroup(true);
@@ -105,16 +124,15 @@ export default function SpecsManager() {
 
   const handleSaveGroup = async (e) => {
     e.preventDefault();
-    if (!groupForm.group_title_vi.trim()) {
-      toast.warning("Tên nhóm (Tiếng Việt) là bắt buộc!");
+    if (!groupForm.group_type_id) {
+      toast.warning("Vui lòng chọn loại nhóm!");
       return;
     }
 
     try {
       const payload = {
         product_id: parseInt(productId),
-        group_title_vi: groupForm.group_title_vi.trim(),
-        group_title_en: groupForm.group_title_en.trim() || null,
+        group_type_id: groupForm.group_type_id,
         sort_order: parseInt(groupForm.sort_order) || 0,
       };
 
@@ -256,7 +274,7 @@ export default function SpecsManager() {
   };
 
   // ─── HELPERS ───────────────────────────────────────────────
-  const totalSpecs = groups.reduce((sum, g) => sum + (g.items?.length || 0), 0);
+  const totalSpecs = Array.isArray(groups) ? groups.reduce((sum, g) => sum + (g.items?.length || 0), 0) : 0;
 
   // ─── RENDER ────────────────────────────────────────────────
   return (
@@ -318,30 +336,24 @@ export default function SpecsManager() {
             <div className="spec-bilingual-group">
               <div className="spec-input-row">
                 <label>
-                  <FaFlag className="lang-icon vi" /> Tên nhóm (VI)
+                  <FaLayerGroup className="lang-icon vi" /> Loại Nhóm
                   <span className="required">*</span>
                 </label>
-                <input
-                  type="text"
-                  value={groupForm.group_title_vi}
-                  onChange={(e) =>
-                    setGroupForm({ ...groupForm, group_title_vi: e.target.value })
-                  }
-                  placeholder="VD: Máy bay"
-                />
-              </div>
-              <div className="spec-input-row">
-                <label>
-                  <FaGlobe className="lang-icon en" /> Tên nhóm (EN)
-                </label>
-                <input
-                  type="text"
-                  value={groupForm.group_title_en}
-                  onChange={(e) =>
-                    setGroupForm({ ...groupForm, group_title_en: e.target.value })
-                  }
-                  placeholder="VD: Aircraft"
-                />
+                <select
+                  value={groupForm.group_type_id || ''}
+                  onChange={(e) => {
+                    const typeId = parseInt(e.target.value) || null;
+                    setGroupForm({ ...groupForm, group_type_id: typeId });
+                  }}
+                  className="spec-select-group-type"
+                >
+                  <option value="">-- Chọn Loại Nhóm --</option>
+                  {distinctGroups.map((g) => (
+                    <option key={g.group_type_id} value={g.group_type_id}>
+                      {g.group_title_vi} {g.group_title_en ? `(${g.group_title_en})` : ''}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -496,11 +508,11 @@ export default function SpecsManager() {
                   <FaLayerGroup className="spec-group-icon" />
                   <div className="spec-group-titles">
                     <span className="spec-group-name">
-                      {group.group_title_vi}
+                      {group.group_type?.group_title_vi || '(Không rõ)'}
                     </span>
-                    {group.group_title_en && (
+                    {group.group_type?.group_title_en && (
                       <span className="spec-group-name-en">
-                        {group.group_title_en}
+                        {group.group_type.group_title_en}
                       </span>
                     )}
                   </div>

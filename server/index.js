@@ -21,6 +21,7 @@ const userStoreCategoryRoutes = require("./routes/userStoreCategoryRoutes");
 const learningCenterRoutes = require("./routes/learningCenterRoutes");
 const learningCenterCategoryRoutes = require("./routes/learningCenterCategoryRoutes");
 const specsRoutes = require("./routes/specsRoutes");
+const specsGroupTypeRoutes = require("./routes/specsGroupTypeRoutes");
 // (Nếu có route applications thì import ở đây, nếu không thì bỏ qua)
 // const applicationRoutes = require('./routes/applications');
 
@@ -50,6 +51,7 @@ app.use("/api/user-store-categories", userStoreCategoryRoutes);
 app.use("/api/learning-centers", learningCenterRoutes);
 app.use("/api/learning-center-categories", learningCenterCategoryRoutes);
 app.use("/api/specs", specsRoutes);
+app.use("/api/group-types", specsGroupTypeRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---
