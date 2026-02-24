@@ -187,8 +187,12 @@ const FeatureBanner = ({ section }) => {
 
   const renderHeader = () => {
     if (!section.headerTitle && !section.headerDesc) return null;
+
+    // Kiểm tra xem admin có chọn bố cục chia 2 cột không
+    const layoutClass = section.headerLayout === "split" ? "is-split" : "";
+
     return (
-      <div className="pd-hero-external">
+      <div className={`pd-hero-external ${layoutClass}`}>
         {section.headerTitle && (
           <h2 className="pd-hero-main-title" style={{ color: titleColor }}>
             {section.headerTitle}
@@ -209,48 +213,68 @@ const FeatureBanner = ({ section }) => {
       {headerPos === "top" && renderHeader()}
 
       {/* DÙNG THÊM 1 THẺ DIV ĐỂ BỌC MEDIA WRAPPER GIÚP NÓ KHÔNG BỊ FLEXBOX BÓP MÉO */}
-      <div style={{ width: "100%", display: "block" }}>
-        <div className="pd-hero-media-wrapper">
-          <div className="pd-hero-media">
-            {mediaType === "video" && (
-              <video src={section.image} autoPlay muted loop playsInline />
-            )}
-            {mediaType === "youtube" && ytId && (
-              <iframe
-                width="100%"
-                height="100%"
-                src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
-                frameBorder="0"
-                allowFullScreen
-              ></iframe>
-            )}
-            {mediaType === "image" && <img src={section.image} alt="" />}
-          </div>
-          <div className="pd-hero-overlay">
-            <div
-              style={{
-                position: "absolute",
-                top: `${gapY}%`,
-                bottom: `${gapY}%`,
-                left: `${gapX}%`,
-                right: `${gapX}%`,
-                pointerEvents: "none",
-              }}
-            >
-              {section.items?.map((item) => (
-                <div
-                  key={item.id}
-                  className={`pd-hero-stat pos-${item.position}`}
-                  style={{ color: item.color || "#ffffff" }}
-                >
-                  <span className="stat-title">{item.title}</span>
-                  <span className="stat-desc">{item.description}</span>
-                </div>
-              ))}
+      {mediaType !== "none" && (
+        <div style={{ width: "100%", display: "block" }}>
+          <div className="pd-hero-media-wrapper">
+            <div className="pd-hero-media">
+              {mediaType === "video" && (
+                <video src={section.image} autoPlay muted loop playsInline />
+              )}
+              {mediaType === "youtube" && ytId && (
+                <iframe
+                  width="100%"
+                  height="100%"
+                  src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`}
+                  frameBorder="0"
+                  allowFullScreen
+                ></iframe>
+              )}
+              {mediaType === "image" && <img src={section.image} alt="" />}
+            </div>
+            {/* LỚP PHỦ CHỨA THÔNG SỐ VÀ ICON */}
+            <div className="pd-hero-overlay">
+              <div
+                style={{
+                  position: "absolute",
+                  top: `${gapY}%`,
+                  bottom: `${gapY}%`,
+                  left: `${gapX}%`,
+                  right: `${gapX}%`,
+                  pointerEvents: "none",
+                }}
+              >
+                {/* 1. RENDER HÌNH ẢNH / ICON NHỎ */}
+                {section.extraImages?.map((img) => (
+                  <div key={img.id} className={`pd-hero-stat pos-${img.position}`}>
+                    {img.image && (
+                      <img src={img.image} alt="icon" className="pd-hero-extra-image" />
+                    )}
+                  </div>
+                ))}
+
+                {/* 2. RENDER TIÊU ĐỀ NHỎ */}
+                {section.smallHeadlines?.map((hl) => (
+                  <div key={hl.id} className={`pd-hero-stat pos-${hl.position}`} style={{ color: hl.color || "#ffffff" }}>
+                    <span className="pd-hero-small-headline">{hl.title}</span>
+                  </div>
+                ))}
+
+                {/* 3. RENDER THÔNG SỐ (CŨ) */}
+                {section.items?.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`pd-hero-stat pos-${item.position}`}
+                    style={{ color: item.color || "#ffffff" }}
+                  >
+                    <span className="stat-title">{item.title}</span>
+                    <span className="stat-desc">{item.description}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {headerPos === "bottom" && renderHeader()}
 
@@ -286,15 +310,40 @@ const FeatureBanner = ({ section }) => {
 // 4. KHỐI TAB
 const TabSection = ({ data }) => {
   const [activeTab, setActiveTab] = useState(0);
+  const [isFading, setIsFading] = useState(false);
   const tabs = data.tabs || [];
   const currentTab = tabs[activeTab];
+
+  // Refs cho thanh highlight chạy
+  const tabsRef = useRef([]);
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
+
+  useEffect(() => {
+    const btn = tabsRef.current[activeTab];
+    if (btn) {
+      setIndicatorStyle({
+        left: btn.offsetLeft,
+        width: btn.offsetWidth,
+      });
+    }
+  }, [activeTab, tabs.length]);
+
+  // Hàm chuyển tab với hiệu ứng Fade mượt mà (Nhanh hơn: 150ms)
+  const handleSwitchTab = (index) => {
+    if (index === activeTab) return;
+    setIsFading(true); // Bắt đầu làm mờ (Fade Out)
+    setTimeout(() => {
+      setActiveTab(index); // Đổi dữ liệu khi đang mờ
+      setIsFading(false); // Hiện lại (Fade In)
+    }, 150); // Thời gian khớp với CSS transition (0.15s)
+  };
 
   useEffect(() => {
     let timer;
     if (currentTab && getMediaType(currentTab.image) === "image") {
       timer = setTimeout(
-        () => setActiveTab((prev) => (prev + 1) % tabs.length),
-        5000,
+        () => handleSwitchTab((activeTab + 1) % tabs.length),
+        7000,
       );
     }
     return () => clearTimeout(timer);
@@ -308,46 +357,50 @@ const TabSection = ({ data }) => {
     <div className="pd-tab-container">
       <h3 className="pd-tab-main-title">{data.title}</h3>
       <div className="pd-tab-media">
-        {mediaType === "video" && (
-          <video
-            key={currentTab.id}
-            src={currentTab.image}
-            autoPlay
-            muted
-            playsInline
-            className="animate-fade"
-          />
-        )}
-        {mediaType === "youtube" && ytId && (
-          <iframe
-            key={currentTab.id}
-            width="100%"
-            height="100%"
-            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`}
-            frameBorder="0"
-            allowFullScreen
-            className="animate-fade"
-          ></iframe>
-        )}
-        {(mediaType === "image" || mediaType === "none") && (
-          <img
-            key={currentTab.id}
-            src={currentTab.image || "https://via.placeholder.com/800x450"}
-            className="animate-fade"
-            alt=""
-          />
-        )}
+        <div className={`pd-tab-media-inner ${isFading ? "fade-out" : "fade-in"}`}>
+          {mediaType === "video" && (
+            <video
+              src={currentTab.image}
+              autoPlay
+              muted
+              playsInline
+              onEnded={() => handleSwitchTab((activeTab + 1) % tabs.length)}
+            />
+          )}
+          {mediaType === "youtube" && ytId && (
+            <iframe
+              key={currentTab.id}
+              width="100%"
+              height="100%"
+              src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`}
+              frameBorder="0"
+              allowFullScreen
+            ></iframe>
+          )}
+          {(mediaType === "image" || mediaType === "none") && (
+            <img
+              key={currentTab.id}
+              src={currentTab.image || "https://via.placeholder.com/800x450"}
+              alt=""
+            />
+          )}
+        </div>
       </div>
       <div className="pd-tab-nav">
         {tabs.map((tab, idx) => (
           <button
             key={tab.id}
+            ref={(el) => (tabsRef.current[idx] = el)}
             className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`}
-            onClick={() => setActiveTab(idx)}
+            onClick={() => handleSwitchTab(idx)}
           >
             {tab.label}
           </button>
         ))}
+        <div
+          className="pd-tab-indicator"
+          style={{ left: indicatorStyle.left, width: indicatorStyle.width }}
+        />
       </div>
       <div className="pd-tab-desc">{currentTab.description}</div>
     </div>
@@ -441,6 +494,44 @@ const ZigzagItem = ({ section, isReverse }) => {
     </div>
   );
 };
+// 7. KHỐI GRID FEATURE (LƯỚI TÍNH NĂNG 2 CỘT)
+const GridFeatureSection = ({ data }) => {
+  const items = data.items || [];
+  if (items.length === 0) return null;
+
+  return (
+    <div className="pd-grid-feature-container">
+      {data.title && <h2 className="pd-grid-main-title">{data.title}</h2>}
+      
+      <div className="pd-grid-feature-list">
+        {items.map((item) => {
+          const mediaType = getMediaType(item.image);
+          const ytId = mediaType === "youtube" ? getYouTubeId(item.image) : null;
+
+          return (
+            <div key={item.id} className="pd-grid-card">
+              <div className="pd-grid-media">
+                {mediaType === "video" && <video src={item.image} autoPlay muted loop playsInline />}
+                {mediaType === "youtube" && ytId && (
+                  <iframe width="100%" height="100%" src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&controls=0`} frameBorder="0" allowFullScreen></iframe>
+                )}
+                {mediaType === "image" && <img src={item.image} alt={item.title} />}
+              </div>
+              <div className="pd-grid-content">
+                <h3 className="pd-grid-title">{item.title}</h3>
+                <div className="pd-grid-desc">
+                  {item.description.split('\n').map((line, i) => (
+                    <p key={i} style={{ margin: '0 0 10px 0' }}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 // --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
@@ -519,6 +610,8 @@ const ProductDetail = () => {
       return <FeatureBanner key={child.id} section={child} />;
     if (child.type === "accessory_block")
       return <AccessorySection key={child.id} data={child} />;
+    if (child.type === "grid_feature")
+      return <GridFeatureSection key={child.id} data={child} />;
     return (
       <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
     );

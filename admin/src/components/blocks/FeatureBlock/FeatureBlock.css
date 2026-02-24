@@ -2,15 +2,15 @@
    FEATURE BLOCK (HERO STYLE) - PREMIUM ADMIN UI
    ============================================================ */
 
-   :root {
-    --fb-primary: #0050b8;
-    --fb-bg-light: #f8fafc;
-    --fb-border: #e2e8f0;
-    --fb-text-label: #64748b;
-    --fb-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  }
-  
-/* Khung bọc ngoài của khối Feature */
+:root {
+  --fb-primary: #0050b8;
+  --fb-bg-light: #f8fafc;
+  --fb-border: #e2e8f0;
+  --fb-text-label: #64748b;
+  --fb-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Khung bọc ngoài tổng thể */
 .pb-section-card.feature-block {
   border: 1px solid var(--fb-border);
   box-shadow: var(--fb-shadow);
@@ -19,13 +19,19 @@
   padding: 24px;
 }
 
-/* --- 1. NỘI DUNG NGOÀI MEDIA --- */
+/* --- 1. NỘI DUNG NGOÀI MEDIA (HEADER & DESC) --- */
 .fb-external-content {
   margin-bottom: 30px;
   padding: 20px;
   background: var(--fb-bg-light);
   border-radius: 10px;
   border: 1px solid var(--fb-border);
+}
+
+.fb-external-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .fb-section-header-tool {
@@ -35,58 +41,30 @@
   margin-bottom: 12px;
 }
 
-.fb-external-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-/* Style cho ô chọn màu */
-input[type="color"] {
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  transition: 0.2s;
-}
-input[type="color"]:hover {
-  transform: scale(1.1);
-  border-color: var(--fb-primary);
-}
-
 /* --- 2. MEDIA NỀN VÀ LIVE PREVIEW --- */
 .fb-media-control {
   margin-bottom: 35px;
 }
 
-.fb-media-label-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
 .fb-bg-wrapper {
   display: grid;
-  grid-template-columns: 1.8fr 1fr; /* Preview to hơn phần upload */
+  grid-template-columns: 1.8fr 1fr;
   gap: 24px;
   align-items: start;
 }
 
-/* Wrapper mới bọc cả Media Render và Chữ Overlay */
+/* Container Live Preview chuẩn 16:9 */
 .fb-live-preview-container {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  background-color: #000; /* Nền đen chuẩn DJI */
+  background-color: #000;
   border: 2px solid #334155;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
-/* Tự render media để lấp kín 100% khung */
 .fb-media-render {
   position: absolute;
   top: 0;
@@ -96,17 +74,16 @@ input[type="color"]:hover {
   z-index: 1;
 }
 
-.fb-media-render video,
 .fb-media-render img,
+.fb-media-render video,
 .fb-media-render iframe {
   width: 100%;
   height: 100%;
-  object-fit: cover !important; /* Quan trọng nhất: ép video nở ra lấp sạch viền đen */
-  pointer-events: none; /* Không cho click bậy bạ làm video dừng */
+  object-fit: cover !important;
+  pointer-events: none;
   display: block;
 }
 
-/* Badge loại Media (Image/Video) */
 .media-badge {
   padding: 4px 10px;
   border-radius: 20px;
@@ -120,42 +97,7 @@ input[type="color"]:hover {
   gap: 5px;
 }
 
-.fb-empty-state-media {
-  background: repeating-linear-gradient(
-    45deg,
-    #f1f5f9,
-    #f1f5f9 10px,
-    #f8fafc 10px,
-    #f8fafc 20px
-  );
-  color: #94a3b8;
-  font-weight: 500;
-}
-
-.fb-remove-media-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  border: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 20;
-  transition: 0.2s;
-  opacity: 0.7;
-}
-.fb-remove-media-btn:hover {
-  opacity: 1;
-  background-color: #dc2626;
-}
-
-/* Các lớp overlay chữ đè lên video */
+/* Các lớp overlay đè lên video */
 .fb-preview-overlay {
   position: absolute;
   top: 0;
@@ -166,15 +108,32 @@ input[type="color"]:hover {
   z-index: 10;
 }
 
+/* Cập nhật: fb-preview-item để hỗ trợ căn chỉnh linh hoạt */
 .fb-preview-item {
   position: absolute;
   padding: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
+  /* Mặc định căn trái cho các vị trí bên trái */
+  align-items: flex-start;
 }
 
-/* Font size nhỏ lại để vừa với khung 16:9 thu nhỏ trên Admin */
+/* Căn giữa cho các vị trí ở giữa cột */
+.pos-top-center,
+.pos-center,
+.pos-bottom-center {
+  align-items: center;
+}
+
+/* Căn phải cho các vị trí bên phải */
+.pos-top-right,
+.pos-mid-right,
+.pos-bottom-right {
+  align-items: flex-end;
+}
+
+/* Style cho tiêu đề thông số (cũ) */
 .fb-preview-title {
   font-size: 16px;
   font-weight: 800;
@@ -190,7 +149,24 @@ input[type="color"]:hover {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
-/* --- 3. THÔNG SỐ ĐÈ LÊN MEDIA (STAT CARDS) --- */
+/* Style MỚI cho hình ảnh/icon nhỏ trong Live Preview */
+.fb-preview-extra-image {
+  max-width: 80px; /* Giới hạn kích thước */
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); /* Thêm bóng đổ nhẹ */
+}
+
+/* Style MỚI cho tiêu đề nhỏ trong Live Preview */
+.fb-preview-small-headline {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  white-space: nowrap; /* Giữ trên một dòng */
+}
+
+/* --- 3. CÁC KHU VỰC QUẢN LÝ ITEMS (STAT CARDS, ICONS, HEADLINES) --- */
 .fb-overlay-control {
   margin-top: 30px;
   padding-top: 25px;
@@ -225,243 +201,35 @@ input[type="color"]:hover {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 10px;
 }
 
-/* --- 4. BỘ CHỌN VỊ TRÍ 3X3 (9-BUTTON GRID) --- */
-.fb-position-picker {
-  background: #edf2f7;
-  padding: 5px;
-  border-radius: 6px;
-}
-
-.pos-btn {
-  width: 26px;
-  height: 26px;
-  background: #fff;
-  border: 1px solid #cbd5e0;
-  border-radius: 4px;
-  font-size: 10px;
-}
-
-.pos-btn:hover {
-  background: #f8fafc;
-  color: var(--fb-primary);
-  border-color: var(--fb-primary);
-}
-
-.pos-btn.active {
-  background: var(--fb-primary);
-  color: #fff;
-  border-color: var(--fb-primary);
-  box-shadow: 0 2px 4px rgba(0, 80, 184, 0.3);
-}
-
-/* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) - KHU VỰC MỚI --- */
-.fb-related-products {
-  margin-top: 40px;
-  padding: 24px;
-  background: #f1f5f9;
-  border-radius: 12px;
-  border: 1px solid #cbd5e1;
-}
-
-/* Card sản phẩm payload */
-.fb-payload-card {
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  transition: 0.3s;
-}
-
-.fb-payload-card:hover {
-  border-color: var(--fb-primary);
-}
-
-/* Vùng hiển thị ảnh nhỏ của Payload */
-.fb-payload-thumb {
-  width: 70px;
-  height: 70px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+.fb-item-meta {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
 }
 
-/* --- 5. NÚT THÊM THÔNG SỐ (DASHED BOX) --- */
-.fb-add-item-btn-container {
-  margin-top: 15px;
-}
-
-.fb-add-item-mini {
-  border: 2px dashed #cbd5e1;
-  background: #fff;
-  color: #64748b;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.fb-add-item-mini:hover {
-  border-color: var(--fb-primary);
-  color: var(--fb-primary);
-  background: #eff6ff;
-}
-
-.fb-remove-btn {
-  color: #94a3b8;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 5px;
-  transition: 0.2s;
-}
-
-.fb-remove-btn:hover {
-  color: #ef4444;
-  transform: scale(1.1);
-}
-
-/* --- 6. CLASS VỊ TRÍ 9 Ô --- */
-.pos-top-left {
-  top: 0;
-  left: 0;
-  text-align: left;
-}
-.pos-top-center {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-.pos-top-right {
-  top: 0;
-  right: 0;
-  text-align: right;
-}
-
-/* ============================================================
-   SỬA LỖI: BỘ CHỌN VỊ TRÍ (9-GRID POSITION PICKER) - 3X3
-   ============================================================ */
-
+/* Bộ chọn vị trí 3x3 (Giữ nguyên style đã fix trước đó) */
 .fb-position-picker {
-  /* 1. ÉP BUỘC DẠNG LƯỚI 3 CỘT x 3 HÀNG */
   display: grid !important;
-  grid-template-columns: repeat(3, 32px) !important; /* Cố định 3 cột, mỗi cột rộng 32px */
-  grid-template-rows: repeat(3, 32px) !important;    /* Cố định 3 hàng, mỗi hàng cao 32px */
-  gap: 4px !important; /* Khoảng cách nhỏ giữa các nút */
-
-  /* 2. ĐỊNH DẠNG KHUNG CHỨA GỌN GÀNG */
+  grid-template-columns: repeat(3, 32px) !important;
+  grid-template-rows: repeat(3, 32px) !important;
+  gap: 4px !important;
   background: #f1f5f9 !important;
   padding: 6px !important;
   border-radius: 8px !important;
   border: 1px solid #e2e8f0;
-  
-  /* Đảm bảo khung chỉ to vừa đủ ôm lấy 9 nút */
   width: fit-content !important;
   height: fit-content !important;
-  
-  /* Căn giữa bộ chọn trong thẻ card */
-  margin: 0 auto 15px auto !important;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
-}
-
-/* Đảm bảo các nút con bên trong có kích thước chuẩn 32x32 */
-.pos-btn {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important; /* Ngăn không cho bị bóp méo */
-  /* ...các thuộc tính màu sắc, border khác giữ nguyên như cũ... */
-}
-
-/* ============================================================
-   REFINED CONTROLS (SELECT, COLOR, POSITION, NUMBER INPUTS)
-   ============================================================ */
-
-/* 1. Ô CHỌN (SELECT BOXES) - Làm mượt và hiện đại hơn */
-.fb-section-header-tool select,
-.pb-select-mini {
-  appearance: none; /* Xóa icon mũi tên mặc định của Windows */
-  background-color: #ffffff;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  background-size: 14px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 6px 30px 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 160px;
-}
-
-.fb-section-header-tool select:hover,
-.pb-select-mini:hover {
-  border-color: #3b82f6;
-  background-color: #f8fafc;
-}
-
-/* 2. Ô CHỌN MÀU (COLOR PICKER) - Làm tròn và có viền sáng */
-input[type="color"] {
-  -webkit-appearance: none;
-  border: none;
-  width: 28px;
-  height: 28px;
-  cursor: pointer;
-  background: none;
-  padding: 0;
-}
-
-input[type="color"]::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-input[type="color"]::-webkit-color-swatch {
-  border: 2px solid #e2e8f0;
-  border-radius: 50%; /* Biến ô vuông thành hình tròn tinh tế */
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-input[type="color"]:hover::-webkit-color-swatch {
-  border-color: #3b82f6;
-  transform: scale(1.1);
-}
-
-/* 3. Ô NHẬP SỐ (MARGIN/GAP INPUTS) */
-.pb-input-sm {
-  border: 1.5px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #1e293b;
-  text-align: center;
-  transition: border-color 0.2s;
-}
-
-.pb-input-sm:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-/* 4. BỘ CHỌN VỊ TRÍ (9-GRID POSITION PICKER) */
-.fb-position-picker {
-  background: #f1f5f9 !important;
-  padding: 6px !important;
-  border-radius: 8px !important;
-  border: 1px solid #e2e8f0;
 }
 
 .pos-btn {
   width: 32px !important;
   height: 32px !important;
+  min-width: 32px !important;
   background: #fff !important;
   border: 1px solid #cbd5e1 !important;
   color: #64748b !important;
@@ -469,6 +237,11 @@ input[type="color"]:hover::-webkit-color-swatch {
   font-weight: bold;
   border-radius: 4px !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .pos-btn:hover {
@@ -485,44 +258,323 @@ input[type="color"]:hover::-webkit-color-swatch {
   transform: scale(1.1);
 }
 
-/* 5. NHÃN PHỤ (LABEL TEXT) */
-.fb-section-header-tool label {
+/* Style MỚI cho ô upload ảnh nhỏ trong card */
+.fb-upload-box-small {
+  width: 60px;
+  height: 60px;
+  background-color: #f1f5f9;
+  border: 2px dashed #cbd5e1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.fb-upload-box-small:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+/* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) --- */
+.fb-related-products {
+  margin-top: 40px;
+  padding: 24px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.fb-payload-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  transition: 0.3s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-payload-card:hover {
+  border-color: var(--fb-primary);
+}
+
+.fb-payload-thumb {
+  width: 70px;
+  height: 70px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* --- 5. CÁC NÚT CHỨC NĂNG & INPUTS --- */
+.fb-add-item-mini {
+  width: 100%;
+  border: 2px dashed #cbd5e1;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  color: #64748b;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s;
+  min-height: 100px;
+}
+
+.fb-add-item-mini:hover {
+  border-color: var(--fb-primary);
+  color: var(--fb-primary);
+  background: #eff6ff;
+}
+
+.fb-remove-btn {
+  color: #94a3b8;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  transition: 0.2s;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.fb-remove-btn::before {
+  content: "\f2ed"; /* FontAwesome trash icon */
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+.fb-remove-btn:hover {
+  color: #ef4444;
+}
+
+.fb-remove-media-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  transition: 0.2s;
+  opacity: 0.7;
+}
+.fb-remove-media-btn:hover {
+  opacity: 1;
+  background-color: #dc2626;
+}
+
+.fb-empty-state-media {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(
+    45deg,
+    #f1f5f9,
+    #f1f5f9 10px,
+    #f8fafc 10px,
+    #f8fafc 20px
+  );
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Các class tiện ích khác (Giữ nguyên) */
+.pb-label {
   font-size: 11px;
   letter-spacing: 0.5px;
-  color: #94a3b8;
+  color: #64748b;
   text-transform: uppercase;
+  font-weight: 700;
 }
+.fb-label-small {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+input[type="color"] {
+  -webkit-appearance: none;
+  border: none;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 2px solid #e2e8f0;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+input[type="color"]:hover::-webkit-color-swatch {
+  border-color: #3b82f6;
+  transform: scale(1.1);
+}
+.pb-input-sm {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.pb-input-sm:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* ============================================================
+   BẮT BUỘC CÓ: CLASS VỊ TRÍ 9 Ô CHO LIVE PREVIEW
+   ============================================================ */
+.pos-top-left {
+  top: 0;
+  left: 0;
+  text-align: left;
+  align-items: flex-start;
+}
+.pos-top-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  align-items: center;
+}
+.pos-top-right {
+  top: 0;
+  right: 0;
+  text-align: right;
+  align-items: flex-end;
+}
+
 .pos-mid-left {
   top: 50%;
   left: 0;
   transform: translateY(-50%);
   text-align: left;
+  align-items: flex-start;
 }
 .pos-center {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
+  align-items: center;
 }
 .pos-mid-right {
   top: 50%;
   right: 0;
   transform: translateY(-50%);
   text-align: right;
+  align-items: flex-end;
 }
+
 .pos-bottom-left {
   bottom: 0;
   left: 0;
   text-align: left;
+  align-items: flex-start;
 }
 .pos-bottom-center {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
+  align-items: center;
 }
 .pos-bottom-right {
   bottom: 0;
   right: 0;
   text-align: right;
+  align-items: flex-end;
+}
+/* --- SỬA LỖI ICON BỊ TÀNG HÌNH TRONG PREVIEW --- */
+.fb-preview-extra-image {
+  width: 50px !important;  /* Ép buộc chiều rộng */
+  height: 50px !important; /* Ép buộc chiều cao */
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); /* Tạo bóng đen nhẹ để icon trắng nổi bật */
+}
+
+.fb-preview-small-headline {
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  white-space: nowrap;
+}
+/* =========================================
+   CẬP NHẬT CSS KÉO THẢ & ĐỔI TÊN 
+   ========================================= */
+
+/* Hiệu ứng khi đang nắm kéo (Thẻ bị làm mờ, co nhỏ nhẹ) */
+.pb-sidebar-node.is-dragging > .pb-item-row {
+  opacity: 0.4;
+  border: 1px dashed #0050b8;
+  background-color: #f0f7ff;
+  transform: scale(0.98);
+  transition: all 0.2s ease;
+}
+
+.pb-sidebar-node.is-dragging .pb-group-children-list {
+  opacity: 0.3;
+}
+
+/* Khóa sự kiện kéo làm nhảy vùng không liên quan */
+.pb-sidebar-node * {
+  user-select: none;
+}
+
+/* Ô nhập liệu xuất hiện khi Click đúp vào tên Block */
+.pb-sidebar-rename-input {
+  width: 100%;
+  font-size: 13px;
+  padding: 3px 6px;
+  border: 1.5px solid #1890ff;
+  border-radius: 4px;
+  outline: none;
+  background-color: #fff;
+  color: #333;
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }

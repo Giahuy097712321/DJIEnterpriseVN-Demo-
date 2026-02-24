@@ -558,3 +558,15 @@
   border-color: #0050b8;
   box-shadow: 0 0 0 3px rgba(0, 80, 184, 0.1);
 }
+/* CSS MỚI: Dành cho Input sửa tên trong Sidebar */
+.pb-sidebar-rename-input {
+  width: 100%;
+  font-size: 13px;
+  padding: 2px 4px;
+  border: 1px solid #1890ff;
+  border-radius: 4px;
+  outline: none;
+  background-color: #fff;
+  color: #333;
+  box-shadow: 0 0 0 2px rgba(24,144,255,0.2);
+}
