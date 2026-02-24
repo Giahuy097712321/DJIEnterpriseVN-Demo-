@@ -126,6 +126,8 @@
   overflow-x: auto;
 }
 
+/* .comparison-toolbar {\n  display: none;\n} */
+
 .comparison-table {
   width: 100%;
   border-collapse: collapse;
@@ -136,8 +138,8 @@
 .comparison-table th,
 .comparison-table td {
   padding: 24px 20px;
-  text-align: center;
-  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+  border-bottom: none;
 }
 
 .comparison-table th {
@@ -150,7 +152,7 @@
 
 .feature-column {
   text-align: left;
-  width: 200px;
+  width: 250p58x;
   background-color: #fff;
   padding-left: 0;
 }
@@ -245,37 +247,54 @@
 }
 
 .category-row {
-  background-color: #f5f5f5;
+  background-color: #fff;
 }
 
 .category-name {
   font-weight: 700;
-  color: #333;
+  color: #222;
   text-align: left;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 16px 20px 16px 0 !important;
-  width: 200px;
+  font-size: 1.6rem;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 50px 20px 20px 0 !important;
+  border-bottom: none;
 }
 
 .feature-name {
-  font-weight: 600;
-  color: #666;
-  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  font-size: 15px;
   text-align: left;
-  padding: 12px 20px 12px 0 !important;
+  padding: 24px 20px 24px 0 !important;
+  width: 250px;
+  vertical-align: top;
 }
 
 .category-empty {
-  background-color: #f5f5f5;
-  border-bottom: 1px solid #e0e0e0;
+  background-color: #fff;
+}
+
+/* Border chỉ hiển thị ở các ô value, không hiển thị ở feature-name */
+.feature-row td {
+  border-bottom: 1px solid #ebebeb;
+}
+
+.feature-row td.feature-name {
+  border-bottom: none;
+}
+
+.category-row td {
+  border-bottom: none;
 }
 
 .feature-value {
   color: #333;
   font-size: 14px;
-  padding: 16px 20px;
+  padding: 24px 20px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.6;
 }
 
 .feature-value.empty-value {
