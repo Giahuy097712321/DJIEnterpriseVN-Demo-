@@ -65,7 +65,7 @@ router.get('/:group_type_id', async (req, res) => {
 // ============================================================
 router.post('/', async (req, res) => {
     try {
-        const { group_title_vi, group_title_en, sort_order } = req.body;
+        const { group_title_vi, group_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
         if (!group_title_vi) {
             return res.status(400).json({ message: "group_title_vi là bắt buộc" });
@@ -83,7 +83,9 @@ router.post('/', async (req, res) => {
         const newGroupType = await SpecGroupType.create({
             group_title_vi,
             group_title_en: group_title_en || null,
-            sort_order: sort_order || 0
+            sort_order: sort_order || 0,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : true,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : true
         });
 
         res.status(201).json(newGroupType);
@@ -100,7 +102,7 @@ router.post('/', async (req, res) => {
 router.put('/:group_type_id', async (req, res) => {
     try {
         const { group_type_id } = req.params;
-        const { group_title_vi, group_title_en, sort_order } = req.body;
+        const { group_title_vi, group_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
         const groupType = await SpecGroupType.findOne({
             where: { group_type_id }
@@ -124,7 +126,9 @@ router.put('/:group_type_id', async (req, res) => {
         await groupType.update({
             group_title_vi: group_title_vi !== undefined ? group_title_vi : groupType.group_title_vi,
             group_title_en: group_title_en !== undefined ? group_title_en : groupType.group_title_en,
-            sort_order: sort_order !== undefined ? sort_order : groupType.sort_order
+            sort_order: sort_order !== undefined ? sort_order : groupType.sort_order,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : groupType.show_on_comparison,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : groupType.show_on_specs
         });
 
         res.json(groupType);

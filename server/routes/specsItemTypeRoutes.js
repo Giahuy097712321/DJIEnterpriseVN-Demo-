@@ -51,7 +51,7 @@ router.get('/:spec_item_type_id', async (req, res) => {
 // ============================================================
 router.post('/', async (req, res) => {
     try {
-        const { spec_title_vi, spec_title_en, sort_order } = req.body;
+        const { spec_title_vi, spec_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
         if (!spec_title_vi) {
             return res.status(400).json({ message: 'spec_title_vi là bắt buộc' });
@@ -69,7 +69,9 @@ router.post('/', async (req, res) => {
         const newItemType = await SpecItemType.create({
             spec_title_vi,
             spec_title_en: spec_title_en || null,
-            sort_order: sort_order || 0
+            sort_order: sort_order || 0,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : true,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : true
         });
 
         res.status(201).json(newItemType);
@@ -105,10 +107,14 @@ router.put('/:spec_item_type_id', async (req, res) => {
             }
         }
 
+        const { show_on_comparison, show_on_specs } = req.body;
+
         await itemType.update({
             spec_title_vi: spec_title_vi !== undefined ? spec_title_vi : itemType.spec_title_vi,
             spec_title_en: spec_title_en !== undefined ? spec_title_en : itemType.spec_title_en,
-            sort_order: sort_order !== undefined ? sort_order : itemType.sort_order
+            sort_order: sort_order !== undefined ? sort_order : itemType.sort_order,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : itemType.show_on_comparison,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : itemType.show_on_specs
         });
 
         res.json(itemType);
