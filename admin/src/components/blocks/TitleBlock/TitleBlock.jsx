@@ -1,7 +1,7 @@
 import React from "react";
 import { FaTrash, FaHeading, FaArrowsAltV } from "react-icons/fa";
 
-const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
+const TitleBlock = ({ section, index, onUpdate, onDelete, currentLang = "vi" }) => {
   const renderColorCombo = (label, value, onChangeField) => (
     <div
       style={{ display: "flex", flexDirection: "column", gap: "4px", flex: 1 }}
@@ -63,11 +63,25 @@ const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
     section.marginBottom !== undefined ? section.marginBottom : 40;
   const titleGap = section.titleGap !== undefined ? section.titleGap : 15; // Mặc định cách nhau 15px
 
+  // 2. Logic Key Động (Dynamic Keys)
+  const langSuffix = `_${currentLang}`;
+  const mainTitleKey = `mainTitle${langSuffix}`;
+  const subTitleKey = `subTitle${langSuffix}`;
+
+  // 3. Logic cảnh báo Local
+  const isMissingCurrent = currentLang === 'en'
+    ? (!!section.mainTitle_vi && !section.mainTitle_en)
+    : (!!section.mainTitle_en && !section.mainTitle_vi);
+
   return (
-    <div className="pb-section-card feature-block">
+    <div className="pb-section-card feature-block" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
       <div className="pb-card-header" style={{ marginBottom: "20px" }}>
         <span className="pb-card-title">
           <FaHeading /> KHỐI #{index + 1}: TIÊU ĐỀ ĐỘC LẬP
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>
+            {currentLang.toUpperCase()}
+          </span>
+          {isMissingCurrent && <span style={{ color: '#ef4444', fontSize: '11px', marginLeft: '10px', fontWeight: 'bold' }}>⚠️ Thiếu dịch</span>}
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -105,14 +119,14 @@ const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
                     fontWeight: "bold",
                   }}
                 >
-                  Tiêu đề chính lớn
+                  Tiêu đề chính lớn ({currentLang.toUpperCase()})
                 </span>
                 <input
                   className="pb-input large"
                   style={{ margin: 0, width: "100%" }}
-                  value={section.mainTitle || ""}
-                  onChange={(e) => onUpdate(index, "mainTitle", e.target.value)}
-                  placeholder="VD: Crystal Clear Vision..."
+                  value={section[mainTitleKey] || ""}
+                  onChange={(e) => onUpdate(index, mainTitleKey, e.target.value)}
+                  placeholder={currentLang === 'vi' ? "VD: Tầm nhìn rõ nét..." : "VD: Crystal Clear Vision..."}
                 />
               </div>
               {renderColorCombo(
@@ -133,14 +147,14 @@ const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
                     fontWeight: "bold",
                   }}
                 >
-                  Tiêu đề phụ nhỏ
+                  Tiêu đề phụ nhỏ ({currentLang.toUpperCase()})
                 </span>
                 <input
                   className="pb-input"
                   style={{ margin: 0, width: "100%" }}
-                  value={section.subTitle || ""}
-                  onChange={(e) => onUpdate(index, "subTitle", e.target.value)}
-                  placeholder="VD: Capture Every Detail..."
+                  value={section[subTitleKey] || ""}
+                  onChange={(e) => onUpdate(index, subTitleKey, e.target.value)}
+                  placeholder={currentLang === 'vi' ? "VD: Chi tiết..." : "VD: Capture Every Detail..."}
                 />
               </div>
               {renderColorCombo(
@@ -325,7 +339,7 @@ const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
                     : section.mainTitleColor || "#ffffff",
                 }}
               >
-                {section.mainTitle || "Tiêu đề chính"}
+                {section[mainTitleKey] || (currentLang === 'vi' ? "Tiêu đề chính" : "Main Title")}
               </h2>
               <h3
                 style={{
@@ -347,7 +361,7 @@ const TitleBlock = ({ section, index, onUpdate, onDelete }) => {
                     : section.subTitleColor || "#94a3b8",
                 }}
               >
-                {section.subTitle || "Tiêu đề phụ nhỏ"}
+                {section[subTitleKey] || (currentLang === 'vi' ? "Tiêu đề phụ nhỏ" : "Sub Title")}
               </h3>
             </div>
 

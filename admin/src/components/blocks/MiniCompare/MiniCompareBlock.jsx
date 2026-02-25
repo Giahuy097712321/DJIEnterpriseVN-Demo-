@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa";
 import "./MiniCompareBlock.css";
 
-const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
+const MiniCompareBlock = ({ section, index, onUpdate, onDelete, currentLang = "vi" }) => {
   const fileInputRef = useRef(null);
   const [uploadTarget, setUploadTarget] = useState(null);
 
@@ -17,10 +17,9 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
   const handleAddColumn = () => {
     const newCol = {
       id: Date.now(),
-      title: "TÊN PHIÊN BẢN",
       titleColor: "#ffffff",
       image: "",
-      specs: [{ id: Date.now() + 1, name: "Thông số 1", value: "Chi tiết..." }],
+      specs: [{ id: Date.now() + 1 }],
     };
     onUpdate(index, "columns", [...columns, newCol]);
   };
@@ -37,8 +36,6 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
     const newCols = [...columns];
     newCols[colIdx].specs.push({
       id: Date.now(),
-      name: "Thông số mới",
-      value: "Chi tiết...",
     });
     onUpdate(index, "columns", newCols);
   };
@@ -294,6 +291,14 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
     );
   };
 
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const headerTitleKey = `headerTitle${langSuffix}`;
+  const headerDescKey = `headerDesc${langSuffix}`;
+  const colTitleKey = `title${langSuffix}`;
+  const specNameKey = `name${langSuffix}`;
+  const specValueKey = `value${langSuffix}`;
+
   return (
     <div className="pb-section-card feature-block">
       <input
@@ -307,6 +312,7 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
       <div className="pb-card-header" style={{ marginBottom: "20px" }}>
         <span className="pb-card-title">
           KHỐI #{index + 1}: MINI COMPARE (BẢNG SO SÁNH)
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -322,7 +328,7 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
           className="pb-label"
           style={{ color: "#0050b8", fontSize: "13px" }}
         >
-          1. NỘI DUNG MỞ ĐẦU (HERO BANNER)
+          1. NỘI DUNG MỞ ĐẦU (HERO BANNER) ({currentLang.toUpperCase()})
         </label>
 
         <div
@@ -360,9 +366,9 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
           <input
             className="pb-input large"
             style={{ flex: 1, margin: 0 }}
-            value={section.headerTitle || ""}
-            onChange={(e) => onUpdate(index, "headerTitle", e.target.value)}
-            placeholder="Tiêu đề lớn (VD: Two Models, Countless Applications)..."
+            value={section[headerTitleKey] || ""}
+            onChange={(e) => onUpdate(index, headerTitleKey, e.target.value)}
+            placeholder={currentLang === 'vi' ? "Tiêu đề lớn..." : "Main Title..."}
           />
           <div
             style={{
@@ -393,9 +399,9 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
 
         <textarea
           className="pb-textarea"
-          value={section.headerDesc || ""}
-          onChange={(e) => onUpdate(index, "headerDesc", e.target.value)}
-          placeholder="Mô tả phụ..."
+          value={section[headerDescKey] || ""}
+          onChange={(e) => onUpdate(index, headerDescKey, e.target.value)}
+          placeholder={currentLang === 'vi' ? "Mô tả phụ..." : "Sub description..."}
           rows="2"
           style={{ marginBottom: "10px" }}
         />
@@ -510,15 +516,13 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
               placeholder="Hoặc dán link ảnh..."
             />
 
-            <label className="pb-label">TIÊU ĐỀ (TÊN PHIÊN BẢN)</label>
+            <label className="pb-label">TIÊU ĐỀ (TÊN PHIÊN BẢN) ({currentLang.toUpperCase()})</label>
             <input
               className="pb-input"
               style={{ fontWeight: "bold" }}
-              value={col.title}
-              onChange={(e) =>
-                handleUpdateColumn(cIdx, "title", e.target.value)
-              }
-              placeholder="VD: DJI MATRICE 4T..."
+              value={col[colTitleKey] || ""}
+              onChange={(e) => handleUpdateColumn(cIdx, colTitleKey, e.target.value)}
+              placeholder={currentLang === 'vi' ? "Tên phiên bản..." : "Version Name..."}
             />
 
             {/* Tích hợp chọn màu Tiêu đề Cột Kép */}
@@ -600,7 +604,7 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
               }}
             />
 
-            <label className="pb-label">DANH SÁCH THÔNG SỐ</label>
+            <label className="pb-label">DANH SÁCH THÔNG SỐ ({currentLang.toUpperCase()})</label>
             <div className="mc-specs-list">
               {col.specs?.map((spec, sIdx) => (
                 <div key={spec.id} className="mc-spec-item">
@@ -613,11 +617,11 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
                         margin: 0,
                         padding: "6px",
                       }}
-                      value={spec.name}
+                      value={spec[specNameKey] || ""}
                       onChange={(e) =>
-                        handleUpdateSpec(cIdx, sIdx, "name", e.target.value)
+                        handleUpdateSpec(cIdx, sIdx, specNameKey, e.target.value)
                       }
-                      placeholder="Tên thông số..."
+                      placeholder={currentLang === 'vi' ? "Tên thông số..." : "Spec Name..."}
                     />
                     <button
                       className="fb-remove-btn"
@@ -635,11 +639,11 @@ const MiniCompareBlock = ({ section, index, onUpdate, onDelete }) => {
                       marginTop: "5px",
                     }}
                     rows="2"
-                    value={spec.value}
+                    value={spec[specValueKey] || ""}
                     onChange={(e) =>
-                      handleUpdateSpec(cIdx, sIdx, "value", e.target.value)
+                      handleUpdateSpec(cIdx, sIdx, specValueKey, e.target.value)
                     }
-                    placeholder="Chi tiết..."
+                    placeholder={currentLang === 'vi' ? "Chi tiết..." : "Value..."}
                   />
                 </div>
               ))}

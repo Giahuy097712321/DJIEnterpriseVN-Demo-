@@ -85,6 +85,26 @@ export default function ProductBuilder() {
   const fileInputRef = useRef(null);
   const dragItem = useRef(null);
   const dragOverItem = useRef(null);
+  
+  // 1. Thêm State quản lý ngôn ngữ
+  const [currentLang, setCurrentLang] = useState("vi"); // 'vi' hoặc 'en'
+
+  // 2. Hàm kiểm tra xem có block nào bị thiếu ngôn ngữ không
+  const checkMissingTranslations = () => {
+    let missingViId = null;
+    let missingEnId = null;
+
+    sections.forEach(sec => {
+      const hasVi = !!(sec.title_vi || sec.description_vi || sec.mainTitle_vi || sec.headerTitle_vi || sec.headerDesc_vi || sec.subtitle_vi || sec.subTitle_vi);
+      const hasEn = !!(sec.title_en || sec.description_en || sec.mainTitle_en || sec.headerTitle_en || sec.headerDesc_en || sec.subtitle_en || sec.subTitle_en);
+
+      if (!missingViId && hasEn && !hasVi) missingViId = sec.id;
+      if (!missingEnId && hasVi && !hasEn) missingEnId = sec.id;
+    });
+
+    return { missingViId, missingEnId };
+  };
+  const { missingViId, missingEnId } = checkMissingTranslations();
 
   const [uploadContext, setUploadContext] = useState({
     sectionIndex: null,
@@ -571,6 +591,7 @@ export default function ProductBuilder() {
       onDelete: removeSection,
       onUpload: triggerFileUpload,
       allSections: sections,
+      currentLang, // 4. Truyền currentLang xuống block
     };
 
     let blockContent;
@@ -637,6 +658,31 @@ export default function ProductBuilder() {
       <div className="pb-main-content">
         <div className="pb-sidebar">
           <div className="pb-sidebar-toolbar">
+            {/* 3. Bộ chuyển đổi ngôn ngữ */}
+            <div className="language-switcher-container" style={{ display: 'flex', background: '#f1f5f9', padding: '5px', borderRadius: '8px', marginBottom: '20px' }}>
+              <button 
+                onClick={() => {
+                  setCurrentLang("vi");
+                  if (missingViId) scrollToSection(missingViId);
+                }}
+                style={{ flex: 1, padding: '8px', border: 'none', borderRadius: '6px', background: currentLang === 'vi' ? '#ffffff' : 'transparent', boxShadow: currentLang === 'vi' ? '0 2px 4px rgba(0,0,0,0.1)' : 'none', fontWeight: currentLang === 'vi' ? 'bold' : 'normal', color: currentLang === 'vi' ? '#0050b8' : '#64748b', position: 'relative', cursor: 'pointer' }}
+              >
+                Tiếng Việt (VI)
+                {missingViId && currentLang !== 'vi' && <span className="lang-warning-dot" style={{ position: 'absolute', top: '5px', right: '5px', width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }} title="Bấm để đến block thiếu dịch"></span>}
+              </button>
+              
+              <button 
+                onClick={() => {
+                  setCurrentLang("en");
+                  if (missingEnId) scrollToSection(missingEnId);
+                }}
+                style={{ flex: 1, padding: '8px', border: 'none', borderRadius: '6px', background: currentLang === 'en' ? '#ffffff' : 'transparent', boxShadow: currentLang === 'en' ? '0 2px 4px rgba(0,0,0,0.1)' : 'none', fontWeight: currentLang === 'en' ? 'bold' : 'normal', color: currentLang === 'en' ? '#0050b8' : '#64748b', position: 'relative', cursor: 'pointer' }}
+              >
+                English (EN)
+                {missingEnId && currentLang !== 'en' && <span className="lang-warning-dot" style={{ position: 'absolute', top: '5px', right: '5px', width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }} title="Click to jump to missing translation"></span>}
+              </button>
+            </div>
+
             <div
               className="pb-btn-group-mini"
               style={{

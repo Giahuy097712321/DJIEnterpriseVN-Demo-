@@ -4,6 +4,7 @@ import { MdOutlineReplay, MdKeyboardArrowDown } from "react-icons/md";
 import "./ProductDetail.css";
 import "./ProductSpecsHeader.css"; // Nếu ông có file này
 import ProductHeader from "./ProductHeader"; // File Header xám của ông
+import { useLanguage } from "../../context/LanguageContext";
 
 // --- CÁC HÀM HELPER ---
 const getYouTubeId = (url) => {
@@ -43,6 +44,12 @@ const getTextStyle = (color) => {
   return { color: color };
 };
 
+// Hàm Helper lấy text theo ngôn ngữ (Ưu tiên trường có suffix _vi/_en, fallback về trường gốc)
+const getText = (obj, field, lang) => {
+  if (!obj) return "";
+  return obj[`${field}_${lang}`] || obj[field] || "";
+};
+
 // --- CÁC COMPONENT KHỐI (BLOCKS) ---
 const ZigzagVideo = ({ src }) => {
   const videoRef = useRef(null);
@@ -74,9 +81,14 @@ const ZigzagVideo = ({ src }) => {
 };
 
 // 1. KHỐI MAIN HERO (BANNER CHÍNH)
-const MainHeroSection = ({ data }) => {
+const MainHeroSection = ({ data, lang }) => {
   const mediaType = getMediaType(data.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(data.image) : null;
+
+  const subtitle = getText(data, "subtitle", lang);
+  const mainTitle = getText(data, "mainTitle", lang);
+  const description = getText(data, "description", lang);
+  const buttonText = getText(data, "buttonText", lang);
 
   return (
     <div className="pd-main-hero-container">
@@ -97,18 +109,18 @@ const MainHeroSection = ({ data }) => {
         <div className="pd-main-hero-overlay"></div>
       </div>
       <div className="pd-main-hero-content animate-fade">
-        {data.subtitle && (
-          <p className="pd-main-hero-subtitle">{data.subtitle}</p>
+        {subtitle && (
+          <p className="pd-main-hero-subtitle">{subtitle}</p>
         )}
-        {data.mainTitle && (
-          <h1 className="pd-main-hero-title">{data.mainTitle}</h1>
+        {mainTitle && (
+          <h1 className="pd-main-hero-title">{mainTitle}</h1>
         )}
-        {data.description && (
-          <p className="pd-main-hero-desc">{data.description}</p>
+        {description && (
+          <p className="pd-main-hero-desc">{description}</p>
         )}
-        {data.buttonText && (
+        {buttonText && (
           <a href={data.buttonLink || "#"} className="pd-main-hero-btn">
-            {data.buttonText}
+            {buttonText}
           </a>
         )}
       </div>
@@ -117,7 +129,7 @@ const MainHeroSection = ({ data }) => {
 };
 
 // 2. KHỐI INDEX (MỤC LỤC LƯỚI TÙY CHỈNH ĐỘ RỘNG)
-const IndexSection = ({ data }) => {
+const IndexSection = ({ data, lang }) => {
   const items = data.items || [];
 
   const scrollToTarget = (targetId) => {
@@ -142,6 +154,7 @@ const IndexSection = ({ data }) => {
           const mediaType = getMediaType(item.image);
           const ytId =
             mediaType === "youtube" ? getYouTubeId(item.image) : null;
+          const title = getText(item, "title", lang);
 
           return (
             <div
@@ -174,7 +187,7 @@ const IndexSection = ({ data }) => {
                 )}
                 <div className="pd-index-overlay"></div>
               </div>
-              <h3 className="pd-index-title">{item.title}</h3>
+              <h3 className="pd-index-title">{title}</h3>
               <div className="pd-index-arrow">
                 <MdKeyboardArrowDown />
               </div>
@@ -187,7 +200,7 @@ const IndexSection = ({ data }) => {
 };
 
 // 3. KHỐI FEATURE BANNER CÓ THÊM SẢN PHẨM LIÊN QUAN VÀ TRÀN VIỀN
-const FeatureBanner = ({ section }) => {
+const FeatureBanner = ({ section, lang }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
   const headerPos = section.headerPos || "top";
@@ -200,35 +213,39 @@ const FeatureBanner = ({ section }) => {
   const isFullWidth =
     section.isFullWidth === true || section.isFullWidth === "true";
 
+  const headerTitle = getText(section, "headerTitle", lang);
+  const headerDesc = getText(section, "headerDesc", lang);
+  const relatedDesc = getText(section, "relatedDesc", lang);
+
   // 1. RENDER NỘI DUNG NGOÀI (THÔNG MINH + HỖ TRỢ XUỐNG DÒNG)
   const renderHeader = () => {
     const hasFeatures = section.headerFeatures?.length > 0;
 
-    if (!section.headerTitle && !section.headerDesc && !hasFeatures)
+    if (!headerTitle && !headerDesc && !hasFeatures)
       return null;
     const layoutClass = section.headerLayout === "split" ? "is-split" : "";
 
     // Hàm phụ để render Mô tả: Nếu là HTML thì dùng dangerouslySetInnerHTML, nếu không thì in bình thường
     const renderDescription = () => {
-      if (!section.headerDesc) return null;
-      if (isHTML(section.headerDesc)) {
+      if (!headerDesc) return null;
+      if (isHTML(headerDesc)) {
         return (
           <div
             className="pd-hero-main-desc quill-content"
-            dangerouslySetInnerHTML={{ __html: section.headerDesc }}
+            dangerouslySetInnerHTML={{ __html: headerDesc }}
           />
         );
       }
-      return <p className="pd-hero-main-desc">{section.headerDesc}</p>;
+      return <p className="pd-hero-main-desc">{headerDesc}</p>;
     };
 
     // NẾU CHỌN SPLIT NHƯNG KHÔNG CÓ THÔNG SỐ PHỤ -> CHIA 2 CỘT TITLE & DESC
     if (section.headerLayout === "split" && !hasFeatures) {
       return (
         <div className={`pd-hero-external ${layoutClass}`}>
-          {section.headerTitle && (
+          {headerTitle && (
             <h2 className="pd-hero-main-title" style={getTextStyle(titleColor)}>
-              {section.headerTitle}
+              {headerTitle}
             </h2>
           )}
           {renderDescription()}
@@ -240,7 +257,7 @@ const FeatureBanner = ({ section }) => {
     return (
       <div className={`pd-hero-external ${layoutClass}`}>
         <div className="pd-hero-external-main">
-          {section.headerTitle && (
+          {headerTitle && (
             <h2
               className="pd-hero-main-title"
               style={{
@@ -248,7 +265,7 @@ const FeatureBanner = ({ section }) => {
                 marginBottom: layoutClass ? "20px" : "",
               }}
             >
-              {section.headerTitle}
+              {headerTitle}
             </h2>
           )}
           {renderDescription()}
@@ -262,19 +279,23 @@ const FeatureBanner = ({ section }) => {
               gridTemplateColumns: `repeat(${section.headerFeaturesGridCols || 2}, 1fr)`,
             }}
           >
-            {section.headerFeatures.map((hf) => (
-              <div key={hf.id} className="pd-hero-feature-item">
-                {hf.image && (
-                  <img
-                    src={hf.image}
-                    alt={hf.title}
-                    className="pd-hero-feature-icon"
-                  />
-                )}
-                <h4>{hf.title}</h4>
-                <p>{hf.description}</p>
-              </div>
-            ))}
+            {section.headerFeatures.map((hf) => {
+              const hfTitle = getText(hf, "title", lang);
+              const hfDesc = getText(hf, "description", lang);
+              return (
+                <div key={hf.id} className="pd-hero-feature-item">
+                  {hf.image && (
+                    <img
+                      src={hf.image}
+                      alt={hfTitle}
+                      className="pd-hero-feature-icon"
+                    />
+                  )}
+                  <h4>{hfTitle}</h4>
+                  <p>{hfDesc}</p>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
@@ -327,25 +348,29 @@ const FeatureBanner = ({ section }) => {
                     gridTemplateColumns: `repeat(${section.iconGridCols || 4}, 1fr)`,
                   }}
                 >
-                  {section.extraImages?.map((img) => (
-                    <div key={img.id} className="pd-hero-icon-item">
-                      {img.image && (
-                        <img
-                          src={img.image}
-                          alt="icon"
-                          className="pd-hero-icon-img"
-                        />
-                      )}
-                      {img.title && (
-                        <span className="pd-hero-icon-title">{img.title}</span>
-                      )}
-                      {img.description && (
-                        <span className="pd-hero-icon-desc">
-                          {img.description}
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                  {section.extraImages?.map((img) => {
+                    const imgTitle = getText(img, "title", lang);
+                    const imgDesc = getText(img, "description", lang);
+                    return (
+                      <div key={img.id} className="pd-hero-icon-item">
+                        {img.image && (
+                          <img
+                            src={img.image}
+                            alt="icon"
+                            className="pd-hero-icon-img"
+                          />
+                        )}
+                        {imgTitle && (
+                          <span className="pd-hero-icon-title">{imgTitle}</span>
+                        )}
+                        {imgDesc && (
+                          <span className="pd-hero-icon-desc">
+                            {imgDesc}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -361,8 +386,10 @@ const FeatureBanner = ({ section }) => {
                 }}
               >
                 {section.items?.map((item) => {
+                  const itemTitle = getText(item, "title", lang);
+                  const itemDesc = getText(item, "description", lang);
                   // ĐOẠN CHẶN RỖNG MỚI: Nếu không nhập tiêu đề hoặc không có mô tả thì giấu luôn
-                  if (!item.title?.trim() && !item.description?.trim())
+                  if (!itemTitle?.trim() && !itemDesc?.trim())
                     return null;
 
                   return (
@@ -371,11 +398,11 @@ const FeatureBanner = ({ section }) => {
                       className={`pd-hero-stat pos-${item.position}`}
                       style={getTextStyle(item.color || "#ffffff")}
                     >
-                      {item.title && (
-                        <span className="stat-title">{item.title}</span>
+                      {itemTitle && (
+                        <span className="stat-title">{itemTitle}</span>
                       )}
-                      {item.description && (
-                        <span className="stat-desc">{item.description}</span>
+                      {itemDesc && (
+                        <span className="stat-desc">{itemDesc}</span>
                       )}
                     </div>
                   );
@@ -389,10 +416,10 @@ const FeatureBanner = ({ section }) => {
       {headerPos === "bottom" && renderHeader()}
 
       {/* DANH SÁCH SẢN PHẨM LIÊN QUAN */}
-      {(section.relatedProducts?.length > 0 || section.relatedDesc) && (
+      {(section.relatedProducts?.length > 0 || relatedDesc) && (
         <div className="pd-hero-related-container">
-          {section.relatedDesc && (
-            <p className="pd-hero-related-desc">{section.relatedDesc}</p>
+          {relatedDesc && (
+            <p className="pd-hero-related-desc">{relatedDesc}</p>
           )}
 
           {section.relatedProducts?.length > 0 && (
@@ -402,22 +429,26 @@ const FeatureBanner = ({ section }) => {
                 gridTemplateColumns: `repeat(${section.relatedGridCols || 2}, 1fr)`,
               }}
             >
-              {section.relatedProducts.map((prod) => (
-                <div key={prod.id} className="pd-hero-related-card">
-                  {/* Cột chữ bên trái */}
-                  <div className="pd-hero-related-text-content">
-                    <h4 className="pd-hero-related-title">{prod.title}</h4>
-                    <p className="pd-hero-related-text">{prod.description}</p>
-                    <a href={prod.link || "#"} className="pd-hero-related-link">
-                      Learn more &gt;
-                    </a>
+              {section.relatedProducts.map((prod) => {
+                const prodTitle = getText(prod, "title", lang);
+                const prodDesc = getText(prod, "description", lang);
+                return (
+                  <div key={prod.id} className="pd-hero-related-card">
+                    {/* Cột chữ bên trái */}
+                    <div className="pd-hero-related-text-content">
+                      <h4 className="pd-hero-related-title">{prodTitle}</h4>
+                      <p className="pd-hero-related-text">{prodDesc}</p>
+                      <a href={prod.link || "#"} className="pd-hero-related-link">
+                        Learn more &gt;
+                      </a>
+                    </div>
+                    {/* Cột ảnh bên phải */}
+                    <div className="pd-hero-related-img">
+                      {prod.image && <img src={prod.image} alt={prodTitle} />}
+                    </div>
                   </div>
-                  {/* Cột ảnh bên phải */}
-                  <div className="pd-hero-related-img">
-                    {prod.image && <img src={prod.image} alt={prod.title} />}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -426,7 +457,7 @@ const FeatureBanner = ({ section }) => {
   );
 };
 // 4. KHỐI TAB
-const TabSection = ({ data }) => {
+const TabSection = ({ data, lang }) => {
   const [activeTab, setActiveTab] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const tabs = data.tabs || [];
@@ -473,6 +504,11 @@ const TabSection = ({ data }) => {
   const isZigzag = data.tabLayout === "zigzag";
   const mediaPos = data.mediaPosition || "left";
 
+  const title = getText(data, "title", lang);
+  const description = getText(data, "description", lang);
+  const currentTabLabel = getText(currentTab, "label", lang);
+  const currentTabDesc = getText(currentTab, "description", lang);
+
   // Component dùng chung để render Media
   const renderMedia = () => (
     <div className={`pd-tab-media-inner ${isFading ? "fade-out" : "fade-in"}`}>
@@ -510,16 +546,16 @@ const TabSection = ({ data }) => {
       className={`pd-tab-container ${isVertical ? "is-vertical" : ""} ${isZigzag ? "is-zigzag" : ""}`}
     >
       {/* Tiêu đề chung luôn nằm trên cùng */}
-      {data.title && (
+      {title && (
         <h3
           className="pd-tab-main-title"
           style={getTextStyle(data.titleColor || "#ffffff")}
         >
-          {data.title}
+          {title}
         </h3>
       )}
-      {data.description && (
-        <p className="pd-tab-main-desc">{data.description}</p>
+      {description && (
+        <p className="pd-tab-main-desc">{description}</p>
       )}
 
       {/* --- RENDER THEO BỐ CỤC ZIGZAG (MỚI) --- */}
@@ -533,8 +569,8 @@ const TabSection = ({ data }) => {
             <div
               className={`pd-tab-text-zigzag ${isFading ? "fade-out" : "fade-in"}`}
             >
-              <h4 className="pd-tab-zigzag-title">{currentTab.label}</h4>
-              <p className="pd-tab-zigzag-desc">{currentTab.description}</p>
+              <h4 className="pd-tab-zigzag-title">{currentTabLabel}</h4>
+              <p className="pd-tab-zigzag-desc">{currentTabDesc}</p>
             </div>
           </div>
           {/* Thanh Nav nằm ngang bên dưới */}
@@ -545,7 +581,7 @@ const TabSection = ({ data }) => {
                 className={`pd-tab-btn-zigzag ${activeTab === idx ? "active" : ""}`}
                 onClick={() => handleSwitchTab(idx)}
               >
-                {tab.label}
+                {getText(tab, "label", lang)}
               </button>
             ))}
           </div>
@@ -557,18 +593,22 @@ const TabSection = ({ data }) => {
         >
           <div className="pd-tab-media-vert">{renderMedia()}</div>
           <div className="pd-tab-nav-vert">
-            {tabs.map((tab, idx) => (
-              <div
-                key={tab.id}
-                className={`pd-tab-btn-vert ${activeTab === idx ? "active" : ""}`}
-                onClick={() => handleSwitchTab(idx)}
-              >
-                <h4>{tab.label}</h4>
-                {activeTab === idx && (
-                  <p className="fade-in-text">{tab.description}</p>
-                )}
-              </div>
-            ))}
+            {tabs.map((tab, idx) => {
+              const tabLabel = getText(tab, "label", lang);
+              const tabDesc = getText(tab, "description", lang);
+              return (
+                <div
+                  key={tab.id}
+                  className={`pd-tab-btn-vert ${activeTab === idx ? "active" : ""}`}
+                  onClick={() => handleSwitchTab(idx)}
+                >
+                  <h4>{tabLabel}</h4>
+                  {activeTab === idx && (
+                    <p className="fade-in-text">{tabDesc}</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -583,7 +623,7 @@ const TabSection = ({ data }) => {
                 className={`pd-tab-btn ${activeTab === idx ? "active" : ""}`}
                 onClick={() => handleSwitchTab(idx)}
               >
-                {tab.label}
+                {getText(tab, "label", lang)}
               </button>
             ))}
             <div
@@ -591,14 +631,14 @@ const TabSection = ({ data }) => {
               style={{ left: indicatorStyle.left, width: indicatorStyle.width }}
             />
           </div>
-          <div className="pd-tab-desc">{currentTab.description}</div>
+          <div className="pd-tab-desc">{currentTabDesc}</div>
         </div>
       )}
     </div>
   );
 };
 // 5. KHỐI ACCESSORY
-const AccessorySection = ({ data }) => {
+const AccessorySection = ({ data, lang }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const accessories = data.items || data.accessories || [];
@@ -609,6 +649,11 @@ const AccessorySection = ({ data }) => {
   const hideBuyNow = data.hideBuyNow === true;
   const layoutMode = data.layout || "master_detail";
   const mediaPos = data.mediaPosition || "left";
+
+  const title = getText(data, "title", lang);
+  const activeTitle = getText(activeAcc, "title", lang);
+  const activeDesc = getText(activeAcc, "description", lang);
+  const activeBtnText = getText(activeAcc, "buttonText", lang);
 
   const handleSwitchTab = (index) => {
     if (index === activeIndex) return;
@@ -661,7 +706,7 @@ const AccessorySection = ({ data }) => {
         className="pd-accessory-main-title"
         style={getTextStyle(data.titleColor || "#ffffff")}
       >
-        {data.title}
+        {title}
       </h2>
 
       {layoutMode === "master_detail" ? (
@@ -670,7 +715,7 @@ const AccessorySection = ({ data }) => {
           <div className="pd-acc-master animate-fade" key={activeAcc.id}>
             <div className="pd-acc-image-wrapper">
               {activeAcc.image && (
-                <img src={activeAcc.image} alt={activeAcc.title} />
+                <img src={activeAcc.image} alt={activeTitle} />
               )}
             </div>
             {/* THÊM GETTEXTSTYLE CHO TIÊU ĐỀ MASTER */}
@@ -678,21 +723,23 @@ const AccessorySection = ({ data }) => {
               className="pd-acc-title"
               style={getTextStyle(activeAcc.titleColor || "#ffffff")}
             >
-              {activeAcc.title}
+              {activeTitle}
             </h3>
-            <p className="pd-acc-desc">{activeAcc.description}</p>
+            <p className="pd-acc-desc">{activeDesc}</p>
 
             {!hideBuyNow &&
               activeAcc.showBuyNow !== false &&
-              activeAcc.buttonText && (
+              activeBtnText && (
                 <a href={activeAcc.buttonLink || "#"} className="pd-acc-btn">
-                  {activeAcc.buttonText}
+                  {activeBtnText}
                 </a>
               )}
           </div>
 
           <div className="pd-acc-thumbnails">
-            {accessories.map((acc, index) => (
+            {accessories.map((acc, index) => {
+              const accTitle = getText(acc, "title", lang);
+              return (
               <div
                 key={acc.id}
                 className={`pd-acc-thumb-card ${activeIndex === index ? "active" : ""}`}
@@ -703,15 +750,16 @@ const AccessorySection = ({ data }) => {
                   className="pd-acc-thumb-title"
                   style={getTextStyle(acc.titleColor || "#ffffff")}
                 >
-                  {acc.title}
+                  {accTitle}
                 </h4>
                 <div className="pd-acc-thumb-img">
                   {(acc.thumbImage || acc.image) && (
-                    <img src={acc.thumbImage || acc.image} alt={acc.title} />
+                    <img src={acc.thumbImage || acc.image} alt={accTitle} />
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -740,18 +788,18 @@ const AccessorySection = ({ data }) => {
                 className="pd-acc-modern-title"
                 style={getTextStyle(activeAcc.titleColor || "#ffffff")}
               >
-                {activeAcc.title}
+                {activeTitle}
               </h3>
-              <p className="pd-acc-modern-desc">{activeAcc.description}</p>
+              <p className="pd-acc-modern-desc">{activeDesc}</p>
 
               {!hideBuyNow &&
                 activeAcc.showBuyNow !== false &&
-                activeAcc.buttonText && (
+                activeBtnText && (
                   <a
                     href={activeAcc.buttonLink || "#"}
                     className="pd-acc-modern-btn"
                   >
-                    {activeAcc.buttonText}
+                    {activeBtnText}
                   </a>
                 )}
             </div>
@@ -764,7 +812,7 @@ const AccessorySection = ({ data }) => {
                 className={`pd-acc-modern-tab ${activeIndex === index ? "active" : ""}`}
                 onClick={() => handleSwitchTab(index)}
               >
-                {acc.title}
+                {getText(acc, "title", lang)}
               </button>
             ))}
           </div>
@@ -774,9 +822,13 @@ const AccessorySection = ({ data }) => {
   );
 };
 // 6. KHỐI ZIGZAG
-const ZigzagItem = ({ section, isReverse }) => {
+const ZigzagItem = ({ section, isReverse, lang }) => {
   const mediaType = getMediaType(section.image);
   const ytId = mediaType === "youtube" ? getYouTubeId(section.image) : null;
+
+  const title = getText(section, "title", lang);
+  const subTitle = getText(section, "subTitle", lang);
+  const description = getText(section, "description", lang);
 
   return (
     <div className={`pd-block ${isReverse ? "reverse" : ""}`}>
@@ -794,27 +846,27 @@ const ZigzagItem = ({ section, isReverse }) => {
           </div>
         )}
         {mediaType === "image" && (
-          <img src={section.image} alt={section.title} />
+          <img src={section.image} alt={title} />
         )}
       </div>
       <div className="pd-content">
         <h2 className="pd-title" style={getTextStyle(section.titleColor)}>
-          {section.title}
+          {title}
         </h2>
-        {section.subTitle && (
+        {subTitle && (
           <h3
             className="pd-sub-title"
             style={getTextStyle(section.subTitleColor || "#888888")}
           >
-            {section.subTitle}
+            {subTitle}
           </h3>
         )}
         <div className="pd-description">
-          {isHTML(section.description) ? (
-            <div dangerouslySetInnerHTML={{ __html: section.description }} />
+          {isHTML(description) ? (
+            <div dangerouslySetInnerHTML={{ __html: description }} />
           ) : (
             <ul style={{ listStyle: "none", padding: 0 }}>
-              {section.description
+              {description
                 ?.split("\n")
                 .map((text, i) => text.trim() && <li key={i}>• {text}</li>)}
             </ul>
@@ -825,26 +877,29 @@ const ZigzagItem = ({ section, isReverse }) => {
   );
 };
 // 7. KHỐI GRID FEATURE (LƯỚI TÍNH NĂNG 2 CỘT)
-const GridFeatureSection = ({ data }) => {
+const GridFeatureSection = ({ data, lang }) => {
   const items = data.items || [];
   if (items.length === 0) return null;
 
+  const title = getText(data, "title", lang);
+  const subTitle = getText(data, "subTitle", lang);
+
   return (
     <div className="pd-grid-feature-container">
-      {data.title && (
+      {title && (
         <h2
           className="pd-grid-main-title"
           style={getTextStyle(data.titleColor)}
         >
-          {data.title}
+          {title}
         </h2>
       )}
-      {data.subTitle && (
+      {subTitle && (
         <p
           className="pd-grid-sub-title"
           style={getTextStyle(data.subTitleColor || "#aaaaaa")}
         >
-          {data.subTitle}
+          {subTitle}
         </p>
       )}
 
@@ -853,6 +908,8 @@ const GridFeatureSection = ({ data }) => {
           const mediaType = getMediaType(item.image);
           const ytId =
             mediaType === "youtube" ? getYouTubeId(item.image) : null;
+          const itemTitle = getText(item, "title", lang);
+          const itemDesc = getText(item, "description", lang);
 
           return (
             <div key={item.id} className="pd-grid-card">
@@ -870,7 +927,7 @@ const GridFeatureSection = ({ data }) => {
                   ></iframe>
                 )}
                 {mediaType === "image" && (
-                  <img src={item.image} alt={item.title} />
+                  <img src={item.image} alt={itemTitle} />
                 )}
               </div>
               <div className="pd-grid-content">
@@ -878,10 +935,10 @@ const GridFeatureSection = ({ data }) => {
                   className="pd-grid-title"
                   style={getTextStyle(item.titleColor)}
                 >
-                  {item.title}
+                  {itemTitle}
                 </h3>
                 <div className="pd-grid-desc">
-                  {item.description.split("\n").map((line, i) => (
+                  {itemDesc.split("\n").map((line, i) => (
                     <p key={i} style={{ margin: "0 0 10px 0" }}>
                       {line}
                     </p>
@@ -896,7 +953,7 @@ const GridFeatureSection = ({ data }) => {
   );
 };
 // 8. KHỐI MINI COMPARE (SO SÁNH THÔNG SỐ)
-const MiniCompareSection = ({ data }) => {
+const MiniCompareSection = ({ data, lang }) => {
   const columns = data.columns || [];
   if (columns.length === 0) return null;
 
@@ -932,25 +989,27 @@ const MiniCompareSection = ({ data }) => {
   const colBgStyle = getBgStyle("colBg", "columnBgColor", "#0c0f16");
 
   const isFullWidth = data.isFullWidth === true || data.isFullWidth === "true";
+  const headerTitle = getText(data, "headerTitle", lang);
+  const headerDesc = getText(data, "headerDesc", lang);
 
   return (
     <div className="pd-mini-compare-wrapper" style={bgStyle}>
       {/* 1. RENDER HEADER BANNER */}
-      {(data.headerTitle || data.headerDesc || data.headerImage) && (
+      {(headerTitle || headerDesc || data.headerImage) && (
         <div
           className={`pd-mc-header-section ${isFullWidth ? "is-fullwidth" : ""}`}
         >
           <div className="pd-mc-header-text">
-            {data.headerTitle && (
+            {headerTitle && (
               <h2
                 className="pd-mc-main-title"
                 style={getTextStyle(data.headerTitleColor || "#ffffff")}
               >
-                {data.headerTitle}
+                {headerTitle}
               </h2>
             )}
-            {data.headerDesc && (
-              <p className="pd-mc-main-desc">{data.headerDesc}</p>
+            {headerDesc && (
+              <p className="pd-mc-main-desc">{headerDesc}</p>
             )}
           </div>
 
@@ -968,12 +1027,14 @@ const MiniCompareSection = ({ data }) => {
           className="pd-mc-grid"
           style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
         >
-          {columns.map((col) => (
+          {columns.map((col) => {
+            const colTitle = getText(col, "title", lang);
+            return (
             <div key={col.id} className="pd-mc-column">
               {/* CHỈ HIỆN ẢNH KHI CÓ ẢNH, TRÁNH KHOẢNG TRỐNG */}
               {col.image && (
                 <div className="pd-mc-image">
-                  <img src={col.image} alt={col.title} />
+                  <img src={col.image} alt={colTitle} />
                 </div>
               )}
 
@@ -983,26 +1044,31 @@ const MiniCompareSection = ({ data }) => {
                   className="pd-mc-title"
                   style={getTextStyle(col.titleColor || "#ffffff")}
                 >
-                  {col.title}
+                  {colTitle}
                 </h3>
 
                 <div className="pd-mc-specs-list">
-                  {col.specs?.map((spec) => (
+                  {col.specs?.map((spec) => {
+                    const specName = getText(spec, "name", lang);
+                    const specValue = getText(spec, "value", lang);
+                    return (
                     <div key={spec.id} className="pd-mc-spec-item">
-                      <h4 className="pd-mc-spec-name">{spec.name}</h4>
+                      <h4 className="pd-mc-spec-name">{specName}</h4>
                       <div className="pd-mc-spec-value">
-                        {spec.value.split("\n").map((line, i) => (
+                        {specValue.split("\n").map((line, i) => (
                           <p key={i} style={{ margin: "0 0 6px 0" }}>
                             {line}
                           </p>
                         ))}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
@@ -1010,8 +1076,11 @@ const MiniCompareSection = ({ data }) => {
 };
 
 // 9. KHỐI TIÊU ĐỀ ĐỘC LẬP (TITLE BLOCK)
-const TitleBlockSection = ({ data }) => {
-  if (!data.mainTitle && !data.subTitle) return null;
+const TitleBlockSection = ({ data, lang }) => {
+  const mainTitle = getText(data, "mainTitle", lang);
+  const subTitle = getText(data, "subTitle", lang);
+
+  if (!mainTitle && !subTitle) return null;
 
   // Lấy khoảng cách 2 tiêu đề, mặc định là 15px
   const titleGap = data.titleGap !== undefined ? data.titleGap : 15;
@@ -1025,7 +1094,7 @@ const TitleBlockSection = ({ data }) => {
         textAlign: data.textAlign || "center",
       }}
     >
-      {data.mainTitle && (
+      {mainTitle && (
         <h2
           className="pd-tb-main-title"
           // Chèn thêm titleGap vào thuộc tính marginBottom
@@ -1034,15 +1103,15 @@ const TitleBlockSection = ({ data }) => {
             marginBottom: `${titleGap}px`,
           }}
         >
-          {data.mainTitle}
+          {mainTitle}
         </h2>
       )}
-      {data.subTitle && (
+      {subTitle && (
         <h3
           className="pd-tb-sub-title"
           style={getTextStyle(data.subTitleColor || "#aaaaaa")}
         >
-          {data.subTitle}
+          {subTitle}
         </h3>
       )}
     </div>
@@ -1052,6 +1121,7 @@ const TitleBlockSection = ({ data }) => {
 // --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
   const { id } = useParams();
+  const { lang } = useLanguage();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeGroupId, setActiveGroupId] = useState(null);
@@ -1117,23 +1187,23 @@ const ProductDetail = () => {
 
   const renderBlock = (child, index) => {
     if (child.type === "main_hero")
-      return <MainHeroSection key={child.id} data={child} />;
+      return <MainHeroSection key={child.id} data={child} lang={lang} />;
     if (child.type === "index_block")
-      return <IndexSection key={child.id} data={child} />;
+      return <IndexSection key={child.id} data={child} lang={lang} />;
     if (child.type === "tab_feature")
-      return <TabSection key={child.id} data={child} />;
+      return <TabSection key={child.id} data={child} lang={lang} />;
     if (child.type === "hero_feature")
-      return <FeatureBanner key={child.id} section={child} />;
+      return <FeatureBanner key={child.id} section={child} lang={lang} />;
     if (child.type === "accessory_block")
-      return <AccessorySection key={child.id} data={child} />;
+      return <AccessorySection key={child.id} data={child} lang={lang} />;
     if (child.type === "grid_feature")
-      return <GridFeatureSection key={child.id} data={child} />;
+      return <GridFeatureSection key={child.id} data={child} lang={lang} />;
     if (child.type === "mini_compare")
-      return <MiniCompareSection key={child.id} data={child} />;
+      return <MiniCompareSection key={child.id} data={child} lang={lang} />;
     if (child.type === "title_block")
-      return <TitleBlockSection key={child.id} data={child} />;
+      return <TitleBlockSection key={child.id} data={child} lang={lang} />;
     return (
-      <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} />
+      <ZigzagItem key={child.id} section={child} isReverse={index % 2 !== 0} lang={lang} />
     );
   };
 
@@ -1150,7 +1220,9 @@ const ProductDetail = () => {
         {navGroups.length > 0 && (
           <aside className={`pd-sidebar-nav ${showSidebar ? "show" : ""}`}>
             <div className="pd-nav-track">
-              {navGroups.map((group) => (
+              {navGroups.map((group) => {
+                const groupTitle = getText(group, "title", lang);
+                return (
                 <div
                   key={group.id}
                   className={`pd-nav-item ${activeGroupId === String(group.id) ? "active" : ""}`}
@@ -1161,9 +1233,10 @@ const ProductDetail = () => {
                     })
                   }
                 >
-                  <span className="pd-nav-text">{group.title}</span>
+                  <span className="pd-nav-text">{groupTitle}</span>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </aside>
         )}

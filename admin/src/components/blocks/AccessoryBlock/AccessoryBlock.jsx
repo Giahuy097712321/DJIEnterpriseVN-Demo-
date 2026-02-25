@@ -24,7 +24,7 @@ const getYouTubeId = (url) => {
   return match && match[2].length === 11 ? match[2] : null;
 };
 
-const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
+const AccessoryBlock = ({ section, index, onUpdate, onDelete, currentLang = "vi" }) => {
   const fileInputRef = useRef(null);
   const [uploadState, setUploadState] = useState({ index: null, type: null });
   const [previewIndex, setPreviewIndex] = useState(0);
@@ -35,14 +35,19 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
   const accessories = section.items || [];
   const layoutMode = section.layout || "master_detail";
 
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const titleKey = `title${langSuffix}`;
+  const accTitleKey = `title${langSuffix}`;
+  const accDescKey = `description${langSuffix}`;
+  const accBtnTextKey = `buttonText${langSuffix}`;
+
   const addAccessory = () => {
     const newAcc = [
       ...accessories,
       {
         id: Date.now(),
-        title: "Tên phụ kiện",
         titleColor: "#ffffff", // THÊM MÀU MẶC ĐỊNH CHO PHỤ KIỆN
-        description: "Mô tả phụ kiện...",
         image: "",
         thumbImage: "",
         buttonText: "Buy Now",
@@ -112,6 +117,8 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
   };
 
   const renderLivePreview = () => {
+    // Lưu ý: Live Preview hiện tại chỉ hiển thị dữ liệu của ngôn ngữ đang chọn
+    // hoặc fallback về key cũ nếu chưa có dữ liệu mới
     const activeAcc = accessories[previewIndex] || {};
     const hideBuyNow = section.hideBuyNow === true;
     const mediaPos = section.mediaPosition || "left";
@@ -154,7 +161,7 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
           className="ab-preview-main-title"
           style={{ color: section.titleColor || "#ffffff" }}
         >
-          {section.title || "Accessory Upgrades, Performance Leap"}
+          {section[titleKey] || section.title || "Accessory Upgrades..."}
         </h3>
 
         {layoutMode === "master_detail" ? (
@@ -170,16 +177,16 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
                 className="ab-master-title"
                 style={{ color: activeAcc.titleColor || "#ffffff" }}
               >
-                {activeAcc.title || "Tên phụ kiện"}
+                {activeAcc[accTitleKey] || activeAcc.title || "Tên phụ kiện"}
               </h4>
               <p className="ab-master-desc">
-                {activeAcc.description || "Mô tả phụ kiện..."}
+                {activeAcc[accDescKey] || activeAcc.description || "Mô tả phụ kiện..."}
               </p>
               {!hideBuyNow &&
                 activeAcc.showBuyNow !== false &&
-                activeAcc.buttonText && (
+                (activeAcc[accBtnTextKey] || activeAcc.buttonText) && (
                   <button className="ab-master-btn">
-                    {activeAcc.buttonText}
+                    {activeAcc[accBtnTextKey] || activeAcc.buttonText}
                   </button>
                 )}
             </div>
@@ -191,7 +198,7 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
                   onClick={() => setPreviewIndex(i)}
                 >
                   <div className="ab-thumb-title">
-                    {acc.title || `Accessory ${i + 1}`}
+                    {acc[accTitleKey] || acc.title || `Accessory ${i + 1}`}
                   </div>
                   <div className="ab-thumb-img-wrapper">
                     {acc.thumbImage || acc.image ? (
@@ -229,13 +236,13 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
               <div className="ab-modern-text">
                 {/* ĐỔI MÀU Ở DÒNG DƯỚI ĐÂY */}
                 <h4 style={{ color: activeAcc.titleColor || "#ffffff" }}>
-                  {activeAcc.title || "Tên phụ kiện"}
+                  {activeAcc[accTitleKey] || activeAcc.title || "Tên phụ kiện"}
                 </h4>
-                <p>{activeAcc.description || "Mô tả..."}</p>
+                <p>{activeAcc[accDescKey] || activeAcc.description || "Mô tả..."}</p>
                 {!hideBuyNow &&
                   activeAcc.showBuyNow !== false &&
-                  activeAcc.buttonText && (
-                    <button>{activeAcc.buttonText}</button>
+                  (activeAcc[accBtnTextKey] || activeAcc.buttonText) && (
+                    <button>{activeAcc[accBtnTextKey] || activeAcc.buttonText}</button>
                   )}
               </div>
             </div>
@@ -246,7 +253,7 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
                   className={`ab-modern-tab ${previewIndex === i ? "active" : ""}`}
                   onClick={() => setPreviewIndex(i)}
                 >
-                  {a.title}
+                  {a[accTitleKey] || a.title}
                 </div>
               ))}
             </div>
@@ -268,7 +275,8 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
 
       <div className="pb-card-header" style={{ marginBottom: "20px" }}>
         <span className="pb-card-title">
-          KHỐI #{index + 1}: ACCESSORY UPGRADES
+          KHỐI #{index + 1}: ACCESSORY UPGRADES 
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -297,14 +305,14 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
             <span
               style={{ fontSize: "10px", color: "#64748b", fontWeight: "bold" }}
             >
-              Tiêu đề khối
+              Tiêu đề khối ({currentLang.toUpperCase()})
             </span>
             <input
               className="pb-input large"
               style={{ margin: 0, width: "100%" }}
-              value={section.title || ""}
-              onChange={(e) => onUpdate(index, "title", e.target.value)}
-              placeholder="VD: Accessory Upgrades..."
+              value={section[titleKey] || ""}
+              onChange={(e) => onUpdate(index, titleKey, e.target.value)}
+              placeholder={currentLang === 'vi' ? "VD: Phụ kiện nâng cấp..." : "VD: Accessory Upgrades..."}
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -520,9 +528,9 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
                         margin: 0,
                         padding: "6px 10px",
                       }}
-                      value={acc.title}
+                      value={acc[accTitleKey] || ""}
                       onChange={(e) =>
-                        updateAccessory(i, "title", e.target.value)
+                        updateAccessory(i, accTitleKey, e.target.value)
                       }
                       placeholder="Tên Phụ kiện..."
                     />
@@ -625,9 +633,9 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
 
             <textarea
               className="pb-textarea"
-              value={acc.description}
+              value={acc[accDescKey] || ""}
               onChange={(e) =>
-                updateAccessory(i, "description", e.target.value)
+                updateAccessory(i, accDescKey, e.target.value)
               }
               placeholder="Mô tả..."
               rows="2"
@@ -672,9 +680,9 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
                     <input
                       className="pb-input-sm"
                       style={{ margin: 0, width: "90px" }}
-                      value={acc.buttonText || "Buy Now"}
+                      value={acc[accBtnTextKey] || ""}
                       onChange={(e) =>
-                        updateAccessory(i, "buttonText", e.target.value)
+                        updateAccessory(i, accBtnTextKey, e.target.value)
                       }
                       placeholder="Tên nút..."
                     />

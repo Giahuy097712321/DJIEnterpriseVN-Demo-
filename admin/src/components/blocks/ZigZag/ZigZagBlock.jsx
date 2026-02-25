@@ -1,5 +1,5 @@
 import React from "react";
-import { FaTrash, FaCloudUploadAlt } from "react-icons/fa";
+import { FaTrash, FaCloudUploadAlt, FaList } from "react-icons/fa";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { MediaPreview } from "../MediaHelper";
@@ -22,7 +22,7 @@ const formats = [
   "link",
 ];
 
-const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
+const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload, currentLang = "vi" }) => {
   const renderColorCombo = (label, value, onChangeField) => (
     <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 0 140px" }}>
       {label && <span style={{ fontSize: "10px", color: "#64748b", fontWeight: 'bold' }}>{label}</span>}
@@ -46,10 +46,25 @@ const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
     </div>
   );
 
+  // 1. Logic Key Động (Dynamic Keys)
+  const langSuffix = `_${currentLang}`;
+  const titleKey = `title${langSuffix}`;
+  const subTitleKey = `subTitle${langSuffix}`;
+  const descKey = `description${langSuffix}`;
+
+  // 2. Logic cảnh báo thiếu dịch
+  const isMissingCurrent = currentLang === 'en'
+    ? (!!section.title_vi && !section.title_en)
+    : (!!section.title_en && !section.title_vi);
+
   return (
-    <div className="pb-section-card">
+    <div className="pb-section-card" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
       <div className="pb-card-header">
-        <span className="pb-card-title">KHỐI #{index + 1}: ZIGZAG</span>
+        <span className="pb-card-title">
+          <FaList /> KHỐI #{index + 1}: ZIGZAG
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
+          {isMissingCurrent && <span style={{ color: '#ef4444', fontSize: '11px', marginLeft: '10px', fontWeight: 'bold' }}>⚠️ Thiếu dịch</span>}
+        </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa khối
         </button>
@@ -57,14 +72,14 @@ const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
 
       <div className="pb-grid-2">
         <div>
-          <label className="pb-label">TIÊU ĐỀ</label>
+          <label className="pb-label">TIÊU ĐỀ ({currentLang.toUpperCase()})</label>
           <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", marginBottom: "10px" }}>
             <input
               className="pb-input"
               style={{ flex: 1, margin: 0 }}
-              value={section.title}
-              onChange={(e) => onUpdate(index, "title", e.target.value)}
-              placeholder="Tiêu đề..."
+              value={section[titleKey] || ""}
+              onChange={(e) => onUpdate(index, titleKey, e.target.value)}
+              placeholder={currentLang === 'vi' ? "Tiêu đề..." : "Title..."}
             />
             {renderColorCombo(null, section.titleColor, "titleColor")}
           </div>
@@ -73,19 +88,19 @@ const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             <input
               className="pb-input"
               style={{ flex: 1, margin: 0, fontSize: '13px' }}
-              value={section.subTitle || ""}
-              onChange={(e) => onUpdate(index, "subTitle", e.target.value)}
-              placeholder="Tiêu đề nhỏ (Subtitle)..."
+              value={section[subTitleKey] || ""}
+              onChange={(e) => onUpdate(index, subTitleKey, e.target.value)}
+              placeholder={currentLang === 'vi' ? "Tiêu đề nhỏ..." : "Subtitle..."}
             />
             {renderColorCombo(null, section.subTitleColor, "subTitleColor")}
           </div>
 
-          <label className="pb-label">NỘI DUNG</label>
+          <label className="pb-label">NỘI DUNG ({currentLang.toUpperCase()})</label>
           <div className="pb-quill-wrapper">
             <ReactQuill
               theme="snow"
-              value={section.description}
-              onChange={(val) => onUpdate(index, "description", val)}
+              value={section[descKey] || ""}
+              onChange={(val) => onUpdate(index, descKey, val)}
               modules={modules}
               formats={formats}
               style={{ height: "200px", marginBottom: "50px" }}

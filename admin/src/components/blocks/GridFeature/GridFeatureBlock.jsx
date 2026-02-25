@@ -10,7 +10,7 @@ const getYouTubeId = (url) => {
   return match && match[2].length === 11 ? match[2] : null;
 };
 
-const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
+const GridFeatureBlock = ({ section, index, onUpdate, onDelete, currentLang = "vi" }) => {
   const fileInputRef = useRef(null);
   const [uploadIndex, setUploadIndex] = useState(null);
 
@@ -37,12 +37,18 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
     </div>
   );
 
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const titleKey = `title${langSuffix}`;
+  const subTitleKey = `subTitle${langSuffix}`;
+  const descKey = `description${langSuffix}`;
+
   const items = section.items || [];
 
   const handleAddItem = () => {
     const newItems = [...items, {
       id: Date.now(),
-      title: "Tiêu đề tính năng",
+      // Không set cứng title/description nữa để placeholder hoạt động
       description: "Mô tả chi tiết tính năng...",
       image: ""
     }];
@@ -82,20 +88,23 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
       <input type="file" ref={fileInputRef} style={{ display: "none" }} onChange={handleFileUpload} accept="image/*,video/*" />
 
       <div className="pb-card-header">
-        <span className="pb-card-title">KHỐI #{index + 1}: LƯỚI TÍNH NĂNG (GRID FEATURE)</span>
+        <span className="pb-card-title">
+          KHỐI #{index + 1}: LƯỚI TÍNH NĂNG (GRID FEATURE)
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
+        </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn"><FaTrash /> Xóa</button>
       </div>
 
       {/* --- TIÊU ĐỀ CHÍNH --- */}
       <div className="fb-external-content" style={{ marginBottom: '20px' }}>
-        <label className="pb-label">TIÊU ĐỀ KHỐI CHÍNH</label>
+        <label className="pb-label">TIÊU ĐỀ KHỐI CHÍNH ({currentLang.toUpperCase()})</label>
         <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", marginBottom: "10px" }}>
           <input
             className="pb-input large"
             style={{ flex: 1, margin: 0 }}
-            value={section.title || ""}
-            onChange={(e) => onUpdate(index, "title", e.target.value)}
-            placeholder="Nhập tiêu đề lớn (VD: Robust Video Transmission)"
+            value={section[titleKey] || ""}
+            onChange={(e) => onUpdate(index, titleKey, e.target.value)}
+            placeholder={currentLang === 'vi' ? "Nhập tiêu đề lớn..." : "Enter main title..."}
           />
           {renderColorCombo(null, section.titleColor, "titleColor")}
         </div>
@@ -104,9 +113,9 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
           <input
             className="pb-input"
             style={{ flex: 1, margin: 0 }}
-            value={section.subTitle || ""}
-            onChange={(e) => onUpdate(index, "subTitle", e.target.value)}
-            placeholder="Nhập tiêu đề nhỏ (Subtitle)..."
+            value={section[subTitleKey] || ""}
+            onChange={(e) => onUpdate(index, subTitleKey, e.target.value)}
+            placeholder={currentLang === 'vi' ? "Nhập tiêu đề nhỏ..." : "Enter subtitle..."}
           />
           {renderColorCombo(null, section.subTitleColor, "subTitleColor")}
         </div>
@@ -147,9 +156,9 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
                   <input
                     className="pb-input"
                     style={{ fontWeight: 'bold', margin: 0, flex: 1 }}
-                    value={item.title}
-                    onChange={(e) => handleUpdateItem(idx, "title", e.target.value)}
-                    placeholder="Tiêu đề thẻ..."
+                    value={item[titleKey] || ""}
+                    onChange={(e) => handleUpdateItem(idx, titleKey, e.target.value)}
+                    placeholder={currentLang === 'vi' ? "Tiêu đề thẻ..." : "Card title..."}
                   />
                   <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                     <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: item.titleColor || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }} title="Màu tiêu đề thẻ">
@@ -171,9 +180,9 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
                 </div>
                 <textarea
                   className="pb-textarea"
-                  value={item.description}
-                  onChange={(e) => handleUpdateItem(idx, "description", e.target.value)}
-                  placeholder="Mô tả chi tiết..."
+                  value={item[descKey] || ""}
+                  onChange={(e) => handleUpdateItem(idx, descKey, e.target.value)}
+                  placeholder={currentLang === 'vi' ? "Mô tả chi tiết..." : "Detailed description..."}
                   rows="4"
                   style={{ marginBottom: 0 }}
                 />

@@ -11,24 +11,41 @@ const TabFeatureBlock = ({
   onAddTab,
   onUpdateTab,
   onRemoveTab,
+  currentLang = "vi",
 }) => {
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const titleKey = `title${langSuffix}`;
+  const descKey = `description${langSuffix}`;
+  const tabLabelKey = `label${langSuffix}`;
+  const tabDescKey = `description${langSuffix}`;
+
+  // Logic cảnh báo thiếu dịch
+  const isMissingCurrent = currentLang === 'en'
+    ? (!!section.title_vi && !section.title_en)
+    : (!!section.title_en && !section.title_vi);
+
   return (
-    <div className="pb-section-card">
+    <div className="pb-section-card" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
       <div className="pb-card-header">
-        <span className="pb-card-title">KHỐI #{index + 1}: GIAO DIỆN TAB</span>
+        <span className="pb-card-title">
+          KHỐI #{index + 1}: GIAO DIỆN TAB
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
+          {isMissingCurrent && <span style={{ color: '#ef4444', fontSize: '11px', marginLeft: '10px', fontWeight: 'bold' }}>⚠️ Thiếu dịch</span>}
+        </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa khối
         </button>
       </div>
 
       <div className="tf-title-wrapper" style={{ marginBottom: "20px" }}>
-        <label className="pb-label">TIÊU ĐỀ LỚN & MÔ TẢ CHUNG</label>
+        <label className="pb-label">TIÊU ĐỀ LỚN & MÔ TẢ CHUNG ({currentLang.toUpperCase()})</label>
         <div className="tf-input-group" style={{ marginBottom: "10px" }}>
           <input
             className="pb-input large tf-input-flex"
-            value={section.title || ""}
-            onChange={(e) => onUpdate(index, "title", e.target.value)}
-            placeholder="Ví dụ: Next-Gen Intelligent Battery Station"
+            value={section[titleKey] || ""}
+            onChange={(e) => onUpdate(index, titleKey, e.target.value)}
+            placeholder={currentLang === 'vi' ? "Ví dụ: Trạm pin thông minh..." : "Example: Next-Gen Intelligent Battery Station..."}
           />
           <div className="tf-color-picker-group" style={{ alignItems: 'flex-start' }}>
             <span className="tf-color-label">Màu chữ / Gradient</span>
@@ -54,9 +71,9 @@ const TabFeatureBlock = ({
         <textarea
           className="pb-textarea"
           rows="2"
-          value={section.description || ""}
-          onChange={(e) => onUpdate(index, "description", e.target.value)}
-          placeholder="Mô tả phụ bên dưới tiêu đề chính (Tuỳ chọn)..."
+          value={section[descKey] || ""}
+          onChange={(e) => onUpdate(index, descKey, e.target.value)}
+          placeholder={currentLang === 'vi' ? "Mô tả phụ bên dưới tiêu đề chính (Tuỳ chọn)..." : "Sub description..."}
           style={{ marginBottom: "0" }}
         />
       </div>
@@ -94,7 +111,7 @@ const TabFeatureBlock = ({
         )}
       </div>
 
-      <label className="pb-label">QUẢN LÝ CÁC TAB CHI TIẾT</label>
+      <label className="pb-label">QUẢN LÝ CÁC TAB CHI TIẾT ({currentLang.toUpperCase()})</label>
       {section.tabs?.map((tab, tIndex) => (
         <div key={tab.id} className="pb-tab-card">
           <div className="pb-tab-header">
@@ -111,20 +128,21 @@ const TabFeatureBlock = ({
               <label className="pb-label">TÊN NÚT TAB (TIÊU ĐỀ NHỎ)</label>
               <input
                 className="pb-input"
-                value={tab.label}
+                value={tab[tabLabelKey] || ""}
                 onChange={(e) =>
-                  onUpdateTab(index, tIndex, "label", e.target.value)
+                  onUpdateTab(index, tIndex, tabLabelKey, e.target.value)
                 }
-                placeholder="VD: Multiple Charging Modes"
+                placeholder={currentLang === 'vi' ? "VD: Chế độ sạc..." : "VD: Multiple Charging Modes..."}
               />
               <label className="pb-label">MÔ TẢ CHI TIẾT CỦA TAB NÀY</label>
               <textarea
                 className="pb-textarea"
                 rows="4"
-                value={tab.description}
+                value={tab[tabDescKey] || ""}
                 onChange={(e) =>
-                  onUpdateTab(index, tIndex, "description", e.target.value)
+                  onUpdateTab(index, tIndex, tabDescKey, e.target.value)
                 }
+                placeholder={currentLang === 'vi' ? "Mô tả chi tiết..." : "Detailed description..."}
               />
             </div>
             <div>

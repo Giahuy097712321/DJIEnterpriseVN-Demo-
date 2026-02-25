@@ -20,7 +20,7 @@ const getYouTubeId = (url) => {
   return match && match[2].length === 11 ? match[2] : null;
 };
 
-const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
+const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload, currentLang = "vi" }) => {
   const mediaType = getMediaType(section.image);
   const fileInputRef = useRef(null);
   const [uploadContext, setUploadContext] = useState(null);
@@ -28,6 +28,19 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
   // --- REFS CHO KÉO THẢ SẢN PHẨM ---
   const dragProductItem = useRef();
   const dragProductNode = useRef();
+
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const headerTitleKey = `headerTitle${langSuffix}`;
+  const headerDescKey = `headerDesc${langSuffix}`;
+  const relatedDescKey = `relatedDesc${langSuffix}`;
+  const titleKey = `title${langSuffix}`;
+  const descKey = `description${langSuffix}`;
+
+  // Logic cảnh báo thiếu dịch
+  const isMissingCurrent = currentLang === 'en'
+    ? ((!!section.headerTitle_vi && !section.headerTitle_en) || (!!section.headerDesc_vi && !section.headerDesc_en))
+    : ((!!section.headerTitle_en && !section.headerTitle_vi) || (!!section.headerDesc_en && !section.headerDesc_vi));
 
   const triggerInternalUpload = (type, idx) => {
     setUploadContext({ type, idx });
@@ -254,7 +267,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
       >
         {isSplit && !hasFeatures ? (
           <>
-            {section.headerTitle && (
+            {(section[headerTitleKey] || section.headerTitle) && (
               <h3
                 style={{
                   flex: 1,
@@ -263,10 +276,10 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   margin: 0,
                 }}
               >
-                {section.headerTitle}
+                {section[headerTitleKey] || section.headerTitle}
               </h3>
             )}
-            {section.headerDesc && (
+            {(section[headerDescKey] || section.headerDesc) && (
               <div
                 style={{
                   flex: 1.5,
@@ -274,14 +287,14 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   color: "#666",
                   margin: 0,
                 }}
-                dangerouslySetInnerHTML={{ __html: section.headerDesc }}
+                dangerouslySetInnerHTML={{ __html: section[headerDescKey] || section.headerDesc }}
               />
             )}
           </>
         ) : (
           <>
             <div style={{ flex: 1 }}>
-              {section.headerTitle && (
+              {(section[headerTitleKey] || section.headerTitle) && (
                 <h3
                   style={{
                     color: titleColor,
@@ -289,17 +302,17 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                     margin: "0 0 10px 0",
                   }}
                 >
-                  {section.headerTitle}
+                  {section[headerTitleKey] || section.headerTitle}
                 </h3>
               )}
-              {section.headerDesc && (
+              {(section[headerDescKey] || section.headerDesc) && (
                 <div
                   style={{
                     fontSize: "12px",
                     color: "#666",
                     margin: "0 0 15px 0",
                   }}
-                  dangerouslySetInnerHTML={{ __html: section.headerDesc }}
+                  dangerouslySetInnerHTML={{ __html: section[headerDescKey] || section.headerDesc }}
                 />
               )}
             </div>
@@ -329,10 +342,10 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                       />
                     )}
                     <strong style={{ fontSize: "12px", display: "block" }}>
-                      {hf.title}
+                      {hf[titleKey] || hf.title}
                     </strong>
                     <span style={{ fontSize: "10px", color: "#888" }}>
-                      {hf.description}
+                      {hf[descKey] || hf.description}
                     </span>
                   </div>
                 ))}
@@ -412,7 +425,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                         textShadow: "0 2px 4px rgba(0,0,0,0.8)",
                       }}
                     >
-                      {img.title}
+                      {img[titleKey] || img.title}
                     </div>
                     <div
                       style={{
@@ -421,7 +434,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                         textShadow: "0 2px 4px rgba(0,0,0,0.8)",
                       }}
                     >
-                      {img.description}
+                      {img[descKey] || img.description}
                     </div>
                   </div>
                 ))}
@@ -445,8 +458,8 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                   className={`fb-preview-item pos-${item.position}`}
                   style={{ color: item.color || "#ffffff" }}
                 >
-                  <span className="fb-preview-title">{item.title}</span>
-                  <span className="fb-preview-desc">{item.description}</span>
+                  <span className="fb-preview-title">{item[titleKey] || item.title}</span>
+                  <span className="fb-preview-desc">{item[descKey] || item.description}</span>
                 </div>
               ))}
             </div>
@@ -458,7 +471,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
   };
 
   return (
-    <div className="pb-section-card feature-block">
+    <div className="pb-section-card feature-block" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
       <input
         type="file"
         ref={fileInputRef}
@@ -470,6 +483,8 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
       <div className="pb-card-header" style={{ marginBottom: "20px" }}>
         <span className="pb-card-title">
           KHỐI #{index + 1}: HERO FEATURE & PAYLOADS
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
+          {isMissingCurrent && <span style={{ color: '#ef4444', fontSize: '11px', marginLeft: '10px', fontWeight: 'bold' }}>⚠️ Thiếu dịch</span>}
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -543,9 +558,9 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
               <input
                 className="pb-input large"
                 style={{ flex: 1, margin: 0 }}
-                value={section.headerTitle || ""}
-                onChange={(e) => onUpdate(index, "headerTitle", e.target.value)}
-                placeholder="Tiêu đề chính lớn..."
+                value={section[headerTitleKey] || ""}
+                onChange={(e) => onUpdate(index, headerTitleKey, e.target.value)}
+                placeholder={currentLang === 'vi' ? "Tiêu đề chính lớn..." : "Main Title..."}
               />
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                 <span style={{ fontSize: "9px", color: "#64748b" }}>Màu chữ / Gradient</span>
@@ -573,9 +588,9 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             <div style={{ marginBottom: "15px", backgroundColor: "#fff" }}>
               <ReactQuill
                 theme="snow"
-                value={section.headerDesc || ""}
-                onChange={(content) => onUpdate(index, "headerDesc", content)}
-                placeholder="Nhập mô tả chính (có thể xuống dòng, in đậm...)"
+                value={section[headerDescKey] || ""}
+                onChange={(content) => onUpdate(index, headerDescKey, content)}
+                placeholder={currentLang === 'vi' ? "Nhập mô tả chính..." : "Main description..."}
               />
             </div>
 
@@ -596,7 +611,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 }}
               >
                 <label className="pb-label">
-                  CÁC TIÊU ĐỀ PHỤ / THÔNG SỐ BÊN DƯỚI (TUỲ CHỌN)
+                  CÁC TIÊU ĐỀ PHỤ / THÔNG SỐ BÊN DƯỚI ({currentLang.toUpperCase()})
                 </label>
                 <div
                   style={{ display: "flex", alignItems: "center", gap: "10px" }}
@@ -692,15 +707,15 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                             fontWeight: "bold",
                             padding: "6px 10px",
                           }}
-                          value={hf.title}
+                          value={hf[titleKey] || ""}
                           onChange={(e) =>
                             handleUpdateHeaderFeature(
                               idx,
-                              "title",
+                              titleKey,
                               e.target.value,
                             )
                           }
-                          placeholder="Tiêu đề phụ..."
+                          placeholder={currentLang === 'vi' ? "Tiêu đề phụ..." : "Sub title..."}
                         />
                         <input
                           className="pb-input"
@@ -732,15 +747,15 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                       className="pb-textarea"
                       style={{ margin: 0, fontSize: "11px" }}
                       rows="2"
-                      value={hf.description}
+                      value={hf[descKey] || ""}
                       onChange={(e) =>
                         handleUpdateHeaderFeature(
                           idx,
-                          "description",
+                          descKey,
                           e.target.value,
                         )
                       }
-                      placeholder="Mô tả phụ..."
+                      placeholder={currentLang === 'vi' ? "Mô tả phụ..." : "Sub description..."}
                     />
                   </div>
                 ))}
@@ -848,7 +863,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             marginBottom: "15px",
           }}
         >
-          <label className="pb-label">1. LƯỚI ICON NẰM GIỮA MEDIA</label>
+          <label className="pb-label">1. LƯỚI ICON NẰM GIỮA MEDIA ({currentLang.toUpperCase()})</label>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <span
               style={{ fontSize: "12px", fontWeight: "bold", color: "#64748b" }}
@@ -907,20 +922,20 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
               />
               <input
                 className="pb-input"
-                value={img.title}
+                value={img[titleKey] || ""}
                 onChange={(e) =>
-                  handleUpdateExtraImage(idx, "title", e.target.value)
+                  handleUpdateExtraImage(idx, titleKey, e.target.value)
                 }
-                placeholder="Tiêu đề (VD: 55 mins)"
+                placeholder={currentLang === 'vi' ? "Tiêu đề (VD: 55 mins)" : "Title..."}
                 style={{ fontWeight: "bold", marginBottom: "5px" }}
               />
               <input
                 className="pb-input"
-                value={img.description}
+                value={img[descKey] || ""}
                 onChange={(e) =>
-                  handleUpdateExtraImage(idx, "description", e.target.value)
+                  handleUpdateExtraImage(idx, descKey, e.target.value)
                 }
-                placeholder="Mô tả (VD: Max Flight Time)"
+                placeholder={currentLang === 'vi' ? "Mô tả (VD: Max Flight Time)" : "Description..."}
                 style={{ fontSize: "11px", marginBottom: 0 }}
               />
             </div>
@@ -944,7 +959,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
           className="pb-label"
           style={{ display: "block", marginBottom: "15px" }}
         >
-          2. THÔNG SỐ TỰ DO ĐÈ LÊN MEDIA (9 VỊ TRÍ GÓC)
+          2. THÔNG SỐ TỰ DO ĐÈ LÊN MEDIA (9 VỊ TRÍ GÓC) ({currentLang.toUpperCase()})
         </label>
         <div className="fb-items-grid">
           {section.items?.map((item, idx) => (
@@ -957,11 +972,11 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                 <input
                   className="pb-input"
                   style={{ flex: 1, fontWeight: "600", borderColor: "#86efac" }}
-                  value={item.title}
+                  value={item[titleKey] || ""}
                   onChange={(e) =>
-                    handleUpdateItem(idx, "title", e.target.value)
+                    handleUpdateItem(idx, titleKey, e.target.value)
                   }
-                  placeholder="Tiêu đề..."
+                  placeholder={currentLang === 'vi' ? "Tiêu đề..." : "Title..."}
                 />
                 <div style={{ display: "flex", alignItems: "center", gap: "5px", marginLeft: "10px" }}>
                   <div style={{ width: "24px", height: "24px", borderRadius: "4px", border: "1px solid #e2e8f0", background: item.color || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }}>
@@ -991,11 +1006,11 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
               <input
                 className="pb-input"
                 style={{ borderColor: "#86efac" }}
-                value={item.description}
+                value={item[descKey] || ""}
                 onChange={(e) =>
-                  handleUpdateItem(idx, "description", e.target.value)
+                  handleUpdateItem(idx, descKey, e.target.value)
                 }
-                placeholder="Mô tả ngắn..."
+                placeholder={currentLang === 'vi' ? "Mô tả ngắn..." : "Short description..."}
               />
               <div className="fb-item-meta">
                 <span className="fb-label-small" style={{ color: "#166534" }}>
@@ -1031,7 +1046,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
             marginBottom: "15px",
           }}
         >
-          <label className="pb-label">CÁC SẢN PHẨM / PAYLOAD LIÊN QUAN</label>
+          <label className="pb-label">CÁC SẢN PHẨM / PAYLOAD LIÊN QUAN ({currentLang.toUpperCase()})</label>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <span
               style={{ fontSize: "12px", fontWeight: "bold", color: "#64748b" }}
@@ -1056,9 +1071,9 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
 
         <textarea
           className="pb-textarea"
-          value={section.relatedDesc || ""}
-          onChange={(e) => onUpdate(index, "relatedDesc", e.target.value)}
-          placeholder="Mô tả chung cho nhóm sản phẩm liên quan (tùy chọn)..."
+          value={section[relatedDescKey] || ""}
+          onChange={(e) => onUpdate(index, relatedDescKey, e.target.value)}
+          placeholder={currentLang === 'vi' ? "Mô tả chung cho nhóm sản phẩm liên quan (tùy chọn)..." : "Related products description..."}
           rows="2"
           style={{ marginBottom: "20px" }}
         />
@@ -1119,11 +1134,11 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
                         margin: 0,
                         padding: "6px 10px",
                       }}
-                      value={prod.title}
+                      value={prod[titleKey] || ""}
                       onChange={(e) =>
-                        handleUpdateProduct(pIdx, "title", e.target.value)
+                        handleUpdateProduct(pIdx, titleKey, e.target.value)
                       }
-                      placeholder="Tên Sản phẩm..."
+                      placeholder={currentLang === 'vi' ? "Tên Sản phẩm..." : "Product Name..."}
                     />
 
                     {/* ĐÃ TRẢ LẠI Ô NHẬP LINK ẢNH VÀO ĐÂY */}
@@ -1165,11 +1180,11 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload }) => {
 
               <textarea
                 className="pb-textarea"
-                value={prod.description}
+                value={prod[descKey] || ""}
                 onChange={(e) =>
-                  handleUpdateProduct(pIdx, "description", e.target.value)
+                  handleUpdateProduct(pIdx, descKey, e.target.value)
                 }
-                placeholder="Mô tả..."
+                placeholder={currentLang === 'vi' ? "Mô tả..." : "Description..."}
                 rows="2"
                 style={{
                   marginBottom: "10px",

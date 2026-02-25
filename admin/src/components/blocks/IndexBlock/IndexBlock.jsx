@@ -16,18 +16,26 @@ const getType = (url) => {
   return "image";
 };
 
-const IndexBlock = ({ section, index, onUpdate, onDelete, allSections }) => {
+const IndexBlock = ({ section, index, onUpdate, onDelete, allSections, currentLang = "vi" }) => {
   const fileInputRef = useRef(null);
   const [uploadIndex, setUploadIndex] = useState(null);
 
   const items = section.items || [];
   const availableGroups = allSections.filter((s) => s.type === "group");
 
+  // Logic Key Động
+  const langSuffix = `_${currentLang}`;
+  const titleKey = `title${langSuffix}`;
+
+  // Logic cảnh báo thiếu dịch
+  const isMissingCurrent = currentLang === 'en'
+    ? section.items?.some(item => !!item.title_vi && !item.title_en)
+    : section.items?.some(item => !!item.title_en && !item.title_vi);
+
   const addItem = () => {
     const newItems = [...items];
     newItems.push({
       id: Date.now(),
-      title: "Tên mục lục mới",
       image: "",
       targetId: "",
       width: "3", // Mặc định 50%
@@ -64,7 +72,7 @@ const IndexBlock = ({ section, index, onUpdate, onDelete, allSections }) => {
   };
 
   return (
-    <div className="pb-section-card index-block">
+    <div className="pb-section-card index-block" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
       <input
         type="file"
         ref={fileInputRef}
@@ -76,6 +84,8 @@ const IndexBlock = ({ section, index, onUpdate, onDelete, allSections }) => {
       <div className="pb-card-header">
         <span className="pb-card-title">
           KHỐI #{index + 1}: MỤC LỤC ĐIỀU HƯỚNG (INDEX GRID)
+          <span style={{ marginLeft: '10px', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', color: '#333' }}>{currentLang.toUpperCase()}</span>
+          {isMissingCurrent && <span style={{ color: '#ef4444', fontSize: '11px', marginLeft: '10px', fontWeight: 'bold' }}>⚠️ Thiếu dịch</span>}
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
@@ -99,12 +109,12 @@ const IndexBlock = ({ section, index, onUpdate, onDelete, allSections }) => {
               <div className="ib-item-body">
                 {/* Dòng 1: Tiêu đề */}
                 <div className="ib-form-group">
-                  <label className="ib-label">TIÊU ĐỀ THẺ</label>
+                  <label className="ib-label">TIÊU ĐỀ THẺ ({currentLang.toUpperCase()})</label>
                   <input
                     className="ib-input"
-                    value={item.title}
-                    onChange={(e) => updateItem(i, "title", e.target.value)}
-                    placeholder="VD: Safe and Reliable Flight"
+                    value={item[titleKey] || ""}
+                    onChange={(e) => updateItem(i, titleKey, e.target.value)}
+                    placeholder={currentLang === 'vi' ? "VD: Chuyến bay an toàn..." : "VD: Safe and Reliable Flight..."}
                   />
                 </div>
 
