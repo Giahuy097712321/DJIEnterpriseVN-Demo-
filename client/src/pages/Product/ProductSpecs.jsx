@@ -61,7 +61,9 @@ const ProductSpecs = () => {
             <span className="main-value" style={{ whiteSpace: 'pre-wrap' }}>
               {value}
             </span>
-          ) : null}
+          ) : (
+            <span className="main-value na">N/A</span>
+          )}
         </dd>
       </div>
     );
@@ -105,7 +107,7 @@ const ProductSpecs = () => {
 
       {/* Main Content */}
       <div className="specs-container">
-        <h2 className="specs-main-title">Specs</h2>
+        <h2 className="specs-main-title">{lang === 'vi' ? 'Thông số kỹ thuật' : 'Specs'}</h2>
 
         {/* Render từng spec group */}
         {specGroups && specGroups.length > 0 ? (
@@ -113,7 +115,16 @@ const ProductSpecs = () => {
             <section key={group.group_id} className="specs-section">
               <h3 className="section-title">{t(group.group_type?.group_title_vi, group.group_type?.group_title_en)}</h3>
               <dl className="specs-list">
-                {group.items && group.items.map((item) => (
+                {group.items && 
+                  group.items
+                    .sort((a, b) => {
+                      // Sắp xếp theo sort_order, nếu equal thì theo spec_id (nhập trước thì có ID nhỏ hơn)
+                      if (a.sort_order !== b.sort_order) {
+                        return (a.sort_order || 0) - (b.sort_order || 0);
+                      }
+                      return a.spec_id - b.spec_id;
+                    })
+                    .map((item) => (
                   <SpecItem 
                     key={item.spec_id} 
                     spec={item} 

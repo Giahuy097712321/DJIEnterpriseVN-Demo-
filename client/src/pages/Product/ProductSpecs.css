@@ -3,7 +3,7 @@
 .matrice-specs {
   width: 100%;
   background-color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .specs-container {
@@ -74,9 +74,9 @@
 }
 
 .spec-title {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: #595959;
   margin: 0;
   padding: 0;
   text-transform: none;
@@ -102,6 +102,11 @@
   line-height: 1.7;
   white-space: pre-wrap;
   word-wrap: break-word;
+}
+
+.main-value.na {
+  color: #999999;
+  font-style: italic;
 }
 
 .spec-details {
