@@ -70,12 +70,12 @@ const AddEditEvents = ({ isEdit = false }) => {
             });
           } else {
             toast.error("Event not found");
-            navigate("/events/list");
+            navigate("/events");
           }
         } catch (err) {
           toast.error("Failed to load event");
           console.error(err);
-          navigate("/events/list");
+          navigate("/events");
         } finally {
           setLoading(false);
         }
@@ -133,7 +133,7 @@ const AddEditEvents = ({ isEdit = false }) => {
       }
 
       toast.success(isEdit ? "Event updated successfully" : "Event created successfully");
-      navigate("/events/list");
+      navigate("/events");
     } catch (err) {
       toast.error(err.message || "Failed to save event");
       console.error(err);
@@ -150,7 +150,7 @@ const AddEditEvents = ({ isEdit = false }) => {
     <div className="event-form-container">
       <div className="form-header">
         <h1>{isEdit ? "✏️ Edit Event" : "➕ Add New Event"}</h1>
-        <Link to="/events/list" className="btn-back">
+        <Link to="/events" className="btn-back">
           ← Back to List
         </Link>
       </div>
@@ -498,7 +498,7 @@ const AddEditEvents = ({ isEdit = false }) => {
               : "✅ Create Event"}
           </button>
 
-          <Link to="/events/list" className="btn-cancel">
+          <Link to="/events" className="btn-cancel">
             Cancel
           </Link>
         </div>
