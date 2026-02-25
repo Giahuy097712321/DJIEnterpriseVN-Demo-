@@ -70,12 +70,12 @@ const AddEditEvents = ({ isEdit = false }) => {
             });
           } else {
             toast.error("Event not found");
-            navigate("/events/list");
+            navigate("/events");
           }
         } catch (err) {
           toast.error("Failed to load event");
           console.error(err);
-          navigate("/events/list");
+          navigate("/events");
         } finally {
           setLoading(false);
         }
@@ -133,7 +133,7 @@ const AddEditEvents = ({ isEdit = false }) => {
       }
 
       toast.success(isEdit ? "Event updated successfully" : "Event created successfully");
-      navigate("/events/list");
+      navigate("/events");
     } catch (err) {
       toast.error(err.message || "Failed to save event");
       console.error(err);
@@ -143,26 +143,26 @@ const AddEditEvents = ({ isEdit = false }) => {
   };
 
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return <div className="loading">Đang tải...</div>;
   }
 
   return (
     <div className="event-form-container">
       <div className="form-header">
-        <h1>{isEdit ? "✏️ Edit Event" : "➕ Add New Event"}</h1>
-        <Link to="/events/list" className="btn-back">
-          ← Back to List
+        <h1>{isEdit ? "✏️ Chỉnh sửa sự kiện" : "➕ Thêm sự kiện mới"}</h1>
+        <Link to="/events" className="btn-back">
+          ← Quay lại danh sách
         </Link>
       </div>
 
       <form onSubmit={handleSubmit} className="event-form">
         {/* ============ BASIC INFO ============ */}
         <fieldset>
-          <legend>📋 Basic Information</legend>
+          <legend>📋 Thông tin cơ bản</legend>
 
           <div className="form-group">
             <label htmlFor="titleEn">
-              Title (English) <span className="required">*</span>
+              Tiêu đề (Tiếng Anh) <span className="required">*</span>
             </label>
             <input
               type="text"
@@ -170,14 +170,14 @@ const AddEditEvents = ({ isEdit = false }) => {
               name="titleEn"
               value={formData.titleEn}
               onChange={handleChange}
-              placeholder="e.g., Build Expo 2026"
+              placeholder="ví dụ: Build Expo 2026"
               required
             />
           </div>
 
           <div className="form-group">
             <label htmlFor="titleVi">
-              Title (Vietnamese) <span className="required">*</span>
+              Tiêu đề (Tiếng Việt) <span className="required">*</span>
             </label>
             <input
               type="text"
@@ -185,14 +185,14 @@ const AddEditEvents = ({ isEdit = false }) => {
               name="titleVi"
               value={formData.titleVi}
               onChange={handleChange}
-              placeholder="e.g., Triển lãm xây dựng 2026"
+              placeholder="ví dụ: Triển lãm xây dựng 2026"
               required
             />
           </div>
 
           <div className="form-group">
             <label htmlFor="eventType">
-              Event Type <span className="required">*</span>
+              Loại sự kiện <span className="required">*</span>
             </label>
             <select
               id="eventType"
@@ -201,14 +201,14 @@ const AddEditEvents = ({ isEdit = false }) => {
               onChange={handleChange}
               required
             >
-              <option value="In-Person">In-Person</option>
-              <option value="Virtual">Virtual</option>
-              <option value="Hybrid">Hybrid</option>
+              <option value="In-Person">Trực tiếp</option>
+              <option value="Virtual">Trực tuyến</option>
+              <option value="Hybrid">Kết hợp</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="image">Event Image URL</label>
+            <label htmlFor="image">URL ảnh sự kiện</label>
             <input
               type="url"
               id="image"
@@ -227,52 +227,52 @@ const AddEditEvents = ({ isEdit = false }) => {
 
         {/* ============ DESCRIPTION ============ */}
         <fieldset>
-          <legend>📝 Description</legend>
+          <legend>📝 Mô tả</legend>
 
           <div className="form-group">
-            <label htmlFor="descriptionEn">Description (English)</label>
+            <label htmlFor="descriptionEn">Mô tả (Tiếng Anh)</label>
             <textarea
               id="descriptionEn"
               name="descriptionEn"
               value={formData.descriptionEn}
               onChange={handleChange}
-              placeholder="Brief description in English"
+              placeholder="Mô tả ngắn bằng tiếng Anh"
               rows="3"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="descriptionVi">Description (Vietnamese)</label>
+            <label htmlFor="descriptionVi">Mô tả (Tiếng Việt)</label>
             <textarea
               id="descriptionVi"
               name="descriptionVi"
               value={formData.descriptionVi}
               onChange={handleChange}
-              placeholder="Brief description in Vietnamese"
+              placeholder="Mô tả ngắn bằng tiếng Việt"
               rows="3"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="contentEn">Content (English)</label>
+            <label htmlFor="contentEn">Nội dung (Tiếng Anh)</label>
             <textarea
               id="contentEn"
               name="contentEn"
               value={formData.contentEn}
               onChange={handleChange}
-              placeholder="Detailed content in English"
+              placeholder="Nội dung chi tiết bằng tiếng Anh"
               rows="6"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="contentVi">Content (Vietnamese)</label>
+            <label htmlFor="contentVi">Nội dung (Tiếng Việt)</label>
             <textarea
               id="contentVi"
               name="contentVi"
               value={formData.contentVi}
               onChange={handleChange}
-              placeholder="Detailed content in Vietnamese"
+              placeholder="Nội dung chi tiết bằng tiếng Việt"
               rows="6"
             />
           </div>
@@ -280,12 +280,12 @@ const AddEditEvents = ({ isEdit = false }) => {
 
         {/* ============ DATE & LOCATION ============ */}
         <fieldset>
-          <legend>📍 Date & Location</legend>
+          <legend>📍 Ngày & Địa điểm</legend>
 
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="startDate">
-                Start Date <span className="required">*</span>
+                Ngày bắt đầu <span className="required">*</span>
               </label>
               <input
                 type="date"
@@ -298,7 +298,7 @@ const AddEditEvents = ({ isEdit = false }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="startTime">Start Time</label>
+              <label htmlFor="startTime">Thời gian bắt đầu</label>
               <input
                 type="time"
                 id="startTime"
@@ -311,52 +311,52 @@ const AddEditEvents = ({ isEdit = false }) => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="locationEn">Location (English)</label>
+              <label htmlFor="locationEn">Địa điểm (Tiếng Anh)</label>
               <input
                 type="text"
                 id="locationEn"
                 name="locationEn"
                 value={formData.locationEn}
                 onChange={handleChange}
-                placeholder="e.g., Ho Chi Minh City"
+                placeholder="ví dụ: Ho Chi Minh City"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="locationVi">Location (Vietnamese)</label>
+              <label htmlFor="locationVi">Địa điểm (Tiếng Việt)</label>
               <input
                 type="text"
                 id="locationVi"
                 name="locationVi"
                 value={formData.locationVi}
                 onChange={handleChange}
-                placeholder="e.g., TP Hồ Chí Minh"
+                placeholder="ví dụ: TP Hồ Chí Minh"
               />
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="venueEn">Venue (English)</label>
+              <label htmlFor="venueEn">Địa điểm tổ chức (Tiếng Anh)</label>
               <input
                 type="text"
                 id="venueEn"
                 name="venueEn"
                 value={formData.venueEn}
                 onChange={handleChange}
-                placeholder="e.g., Saigon Convention Centre"
+                placeholder="ví dụ: Saigon Convention Centre"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="venueVi">Venue (Vietnamese)</label>
+              <label htmlFor="venueVi">Địa điểm tổ chức (Tiếng Việt)</label>
               <input
                 type="text"
                 id="venueVi"
                 name="venueVi"
                 value={formData.venueVi}
                 onChange={handleChange}
-                placeholder="e.g., Trung tâm Hội nghị Sài Gòn"
+                placeholder="ví dụ: Trung tâm Hội nghị Sài Gòn"
               />
             </div>
           </div>
@@ -364,18 +364,18 @@ const AddEditEvents = ({ isEdit = false }) => {
 
         {/* ============ INDUSTRY & REGION ============ */}
         <fieldset>
-          <legend>🏢 Industry & Region</legend>
+          <legend>🏢 Ngành & Khu vực</legend>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="industryEn">Industry (English)</label>
+              <label htmlFor="industryEn">Ngành (Tiếng Anh)</label>
               <select
                 id="industryEn"
                 name="industryEn"
                 value={formData.industryEn}
                 onChange={handleChange}
               >
-                <option value="">Select Industry</option>
+                <option value="">Chọn ngành</option>
                 <option value="AEC and Surveying">AEC and Surveying</option>
                 <option value="Technology and Innovation">Technology and Innovation</option>
                 <option value="Infrastructure">Infrastructure</option>
@@ -386,14 +386,14 @@ const AddEditEvents = ({ isEdit = false }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="industryVi">Industry (Vietnamese)</label>
+              <label htmlFor="industryVi">Ngành (Tiếng Việt)</label>
               <select
                 id="industryVi"
                 name="industryVi"
                 value={formData.industryVi}
                 onChange={handleChange}
               >
-                <option value="">Chọn Ngành</option>
+                <option value="">Chọn ngành</option>
                 <option value="AEC và Khảo sát">AEC và Khảo sát</option>
                 <option value="Công nghệ và Đổi mới">Công nghệ và Đổi mới</option>
                 <option value="Cơ sở hạ tầng">Cơ sở hạ tầng</option>
@@ -408,14 +408,14 @@ const AddEditEvents = ({ isEdit = false }) => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="regionEn">Region (English)</label>
+              <label htmlFor="regionEn">Khu vực (Tiếng Anh)</label>
               <select
                 id="regionEn"
                 name="regionEn"
                 value={formData.regionEn}
                 onChange={handleChange}
               >
-                <option value="">Select Region</option>
+                <option value="">Chọn khu vực</option>
                 <option value="Asia Pacific">Asia Pacific</option>
                 <option value="Southeast Asia">Southeast Asia</option>
                 <option value="North Asia">North Asia</option>
@@ -426,14 +426,14 @@ const AddEditEvents = ({ isEdit = false }) => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="regionVi">Region (Vietnamese)</label>
+              <label htmlFor="regionVi">Khu vực (Tiếng Việt)</label>
               <select
                 id="regionVi"
                 name="regionVi"
                 value={formData.regionVi}
                 onChange={handleChange}
               >
-                <option value="">Chọn Khu Vực</option>
+                <option value="">Chọn khu vực</option>
                 <option value="Châu Á Thái Bình Dương">Châu Á Thái Bình Dương</option>
                 <option value="Đông Nam Á">Đông Nam Á</option>
                 <option value="Bắc Á">Bắc Á</option>
@@ -447,10 +447,10 @@ const AddEditEvents = ({ isEdit = false }) => {
 
         {/* ============ REGISTRATION ============ */}
         <fieldset>
-          <legend>🔗 Registration & Status</legend>
+          <legend>🔗 Đăng ký & Trạng thái</legend>
 
           <div className="form-group">
-            <label htmlFor="registrationUrl">Registration URL</label>
+            <label htmlFor="registrationUrl">URL đăng ký</label>
             <input
               type="url"
               id="registrationUrl"
@@ -469,7 +469,7 @@ const AddEditEvents = ({ isEdit = false }) => {
                 checked={formData.isActive}
                 onChange={handleChange}
               />
-              <span>Is Active</span>
+              <span>Đang hoạt động</span>
             </label>
 
             <label className="checkbox-label">
@@ -479,7 +479,7 @@ const AddEditEvents = ({ isEdit = false }) => {
                 checked={formData.isFeatured}
                 onChange={handleChange}
               />
-              <span>Is Featured</span>
+              <span>Nổi bật</span>
             </label>
           </div>
         </fieldset>
@@ -492,14 +492,14 @@ const AddEditEvents = ({ isEdit = false }) => {
             disabled={submitting}
           >
             {submitting
-              ? "Saving..."
+              ? "Đang lưu..."
               : isEdit
-              ? "💾 Update Event"
-              : "✅ Create Event"}
+              ? "💾 Cập nhật"
+              : "✅ Tạo sự kiện"}
           </button>
 
-          <Link to="/events/list" className="btn-cancel">
-            Cancel
+          <Link to="/events" className="btn-cancel">
+            Hủy
           </Link>
         </div>
       </form>

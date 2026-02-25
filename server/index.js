@@ -23,8 +23,6 @@ const learningCenterCategoryRoutes = require("./routes/learningCenterCategoryRou
 const specsRoutes = require("./routes/specsRoutes");
 const specsGroupTypeRoutes = require("./routes/specsGroupTypeRoutes");
 const specsItemTypeRoutes = require("./routes/specsItemTypeRoutes");
-// (Nếu có route applications thì import ở đây, nếu không thì bỏ qua)
-// const applicationRoutes = require('./routes/applications');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -35,7 +33,6 @@ app.use(express.json());
 // --- 2. ĐĂNG KÝ ROUTES (QUAN TRỌNG NHẤT) ---
 // Frontend gọi /api/product-manager -> Server chạy vào productManagerRoutes
 app.use("/api/product-manager", productManagerRoutes);
-
 app.use("/api/login", loginRoutes);
 app.use("/api/navigation", navigationRoutes);
 app.use("/api/industries", industryRoutes);
@@ -57,22 +54,6 @@ app.use("/api/item-types", specsItemTypeRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---
-// Disabled auto-sync: using manual migrations instead
-// sequelize
-//   .sync({ alter: true })
-//   .then(() => {
-//     console.log("✅ MySQL Database connected & synced");
-//     app.listen(PORT, () => {
-//       console.log(`🚀 Server running on port ${PORT}`);
-//       // In ra để kiểm tra xem route đã được nạp chưa
-//       console.log("👉 Route /api/product-manager is ready!");
-//     });
-//   })
-//   .catch((err) => {
-//     console.error("❌ Database connection error:", err);
-//   });
-
-// Test database connection only
 sequelize
   .authenticate()
   .then(() => {

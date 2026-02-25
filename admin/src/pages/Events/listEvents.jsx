@@ -19,7 +19,7 @@ const EventsList = () => {
   // ================= FETCH =================
   const fetchEvents = async () => {
     try {
-      let url = `${API_URL}/api/events?limit=1000&lang=en`;
+      let url = `${API_URL}/api/events?limit=1000&lang=vi`;
       if (typeFilter) url += `&eventType=${typeFilter}`;
 
       const res = await fetch(url);
@@ -119,23 +119,31 @@ const EventsList = () => {
   );
 
   const formatDate = (date) => {
-    return new Date(date).toLocaleDateString("en-US", {
+    return new Date(date).toLocaleDateString("vi-VN", {
       year: "numeric",
       month: "short",
       day: "numeric",
     });
   };
 
+  const translateEventType = (type) => {
+    if (!type) return "";
+    if (type === "In-Person") return "Trực tiếp";
+    if (type === "Virtual") return "Trực tuyến";
+    if (type === "Hybrid") return "Kết hợp";
+    return type;
+  };
+
   if (loading) {
-    return <div className="loading">Loading events...</div>;
+    return <div className="loading">Đang tải sự kiện...</div>;
   }
 
   return (
     <div className="events-admin-container">
       <div className="events-admin-header">
-        <h1>Event Management</h1>
+        <h1>Quản lý sự kiện</h1>
         <Link to="/events/add" className="btn-add">
-          + Add New Event
+          + Thêm sự kiện
         </Link>
       </div>
 
@@ -144,7 +152,7 @@ const EventsList = () => {
         <div className="search-group">
           <input
             type="text"
-            placeholder="Search by title or description..."
+            placeholder="Tìm theo tiêu đề hoặc mô tả..."
             value={searchTerm}
             onChange={handleSearch}
             className="search-input"
@@ -157,10 +165,10 @@ const EventsList = () => {
             onChange={(e) => setTypeFilter(e.target.value)}
             className="filter-select"
           >
-            <option value="">All Event Types</option>
-            <option value="In-Person">In-Person</option>
-            <option value="Virtual">Virtual</option>
-            <option value="Hybrid">Hybrid</option>
+            <option value="">Tất cả loại sự kiện</option>
+            <option value="In-Person">Trực tiếp</option>
+            <option value="Virtual">Trực tuyến</option>
+            <option value="Hybrid">Kết hợp</option>
           </select>
 
           <select
@@ -168,14 +176,14 @@ const EventsList = () => {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="filter-select"
           >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="featured">Featured</option>
+            <option value="">Tất cả trạng thái</option>
+            <option value="active">Hoạt động</option>
+            <option value="inactive">Không hoạt động</option>
+            <option value="featured">Nổi bật</option>
           </select>
 
           <button onClick={fetchEvents} className="btn-refresh">
-            Refresh
+            Làm mới
           </button>
         </div>
       </div>
@@ -186,22 +194,22 @@ const EventsList = () => {
           <thead>
             <tr>
               <th>ID</th>
-              <th>Title</th>
-              <th>Type</th>
-              <th>Date</th>
-              <th>Location</th>
-              <th>Industry</th>
-              <th>Region</th>
-              <th>Status</th>
-              <th>Featured</th>
-              <th>Actions</th>
+              <th>Tiêu đề</th>
+              <th>Loại</th>
+              <th>Ngày</th>
+              <th>Địa điểm</th>
+              <th>Ngành</th>
+              <th>Khu vực</th>
+              <th>Trạng thái</th>
+              <th>Nổi bật</th>
+              <th>Hành động</th>
             </tr>
           </thead>
           <tbody>
             {paginatedEvents.length === 0 ? (
               <tr>
                 <td colSpan="10" className="no-data">
-                  No events found
+                  Không có sự kiện
                 </td>
               </tr>
             ) : (
@@ -214,7 +222,7 @@ const EventsList = () => {
                   </td>
                   <td>
                     <span className={`badge badge-${event.eventType.toLowerCase()}`}>
-                      {event.eventType}
+                      {translateEventType(event.eventType)}
                     </span>
                   </td>
                   <td className="date-col">
@@ -222,7 +230,7 @@ const EventsList = () => {
                     {event.endDate && event.startDate !== event.endDate && (
                       <>
                         <br />
-                        <small>to {formatDate(event.endDate)}</small>
+                        <small>đến {formatDate(event.endDate)}</small>
                       </>
                     )}
                   </td>
@@ -231,28 +239,28 @@ const EventsList = () => {
                   <td className="region-col">{event.region}</td>
                   <td>
                     <span className={`status ${event.isActive ? "active" : "inactive"}`}>
-                      {event.isActive ? "✓ Active" : "✗ Inactive"}
+                      {event.isActive ? "✓ Hoạt động" : "✗ Không hoạt động"}
                     </span>
                   </td>
                   <td>
                     <span className={event.isFeatured ? "featured yes" : "featured no"}>
-                      {event.isFeatured ? "★ Yes" : "No"}
+                      {event.isFeatured ? "★ Có" : "Không"}
                     </span>
                   </td>
                   <td className="actions-col">
                     <Link
                       to={`/events/edit/${event.id}`}
                       className="btn-edit"
-                      title="Edit"
+                      title="Sửa"
                     >
-                      ✏️ Edit
+                      ✏️ Sửa
                     </Link>
                     <button
                       onClick={() => setDeleteId(event.id)}
                       className="btn-delete"
-                      title="Delete"
+                      title="Xóa"
                     >
-                      🗑️ Delete
+                      🗑️ Xóa
                     </button>
                   </td>
                 </tr>
@@ -270,11 +278,11 @@ const EventsList = () => {
             disabled={currentPage === 1}
             className="pagination-btn"
           >
-            ← Previous
+            ← Trước
           </button>
 
           <div className="page-info">
-            Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+            Trang <strong>{currentPage}</strong> trên <strong>{totalPages}</strong>
           </div>
 
           <button
@@ -282,7 +290,7 @@ const EventsList = () => {
             disabled={currentPage === totalPages}
             className="pagination-btn"
           >
-            Next →
+            Tiếp →
           </button>
         </div>
       )}
@@ -290,7 +298,7 @@ const EventsList = () => {
       {/* DELETE CONFIRMATION */}
       {deleteId && (
         <ConfirmDeleteDialog
-          message="Are you sure you want to delete this event? This action cannot be undone."
+          message="Bạn có chắc chắn muốn xóa sự kiện này? Hành động này không thể hoàn tác."
           onConfirm={() => handleDelete(deleteId)}
           onCancel={() => setDeleteId(null)}
         />

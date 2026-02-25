@@ -222,7 +222,7 @@ const Sidebar = () => {
           </div>
           {activeTab === 8 && openSub && (
             <ul className="submenu">
-              <li><Link to="/events/list">Danh sách sự kiện</Link></li>
+              <li><Link to="/events">Danh sách sự kiện</Link></li>
               <li><Link to="/events/add">Thêm sự kiện</Link></li>
             </ul>
           )}

@@ -111,7 +111,7 @@ const LearningCenter = () => {
       {/* SUB NAV */}
       <div className="blog-sub-nav">
         <a href="/blog">Blog</a>
-        <a href="/user-stores">User Stores</a>
+        <a href="/user-stores">User Stories</a>
         <a href="/learning-center" className="active">Learning Center</a>
       </div>
 
