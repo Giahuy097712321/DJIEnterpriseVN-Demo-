@@ -24,9 +24,9 @@
 /* Đảm bảo Product Header được ghim cố định ở đầu khi cuộn */
 .product-header-sticky-wrapper {
   position: sticky;
-  top: 0;
+  top: 60px; /* Đẩy xuống dưới Navbar chính (giả sử cao 60px) */
   left: 0;
-  z-index: 9999;
+  z-index: 990; /* Giảm z-index để thấp hơn Navbar chính */
   background-color: #1a1a1a;
   width: 100%;
 }
