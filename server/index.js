@@ -57,13 +57,28 @@ app.use("/api/item-types", specsItemTypeRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---
+// Disabled auto-sync: using manual migrations instead
+// sequelize
+//   .sync({ alter: true })
+//   .then(() => {
+//     console.log("✅ MySQL Database connected & synced");
+//     app.listen(PORT, () => {
+//       console.log(`🚀 Server running on port ${PORT}`);
+//       // In ra để kiểm tra xem route đã được nạp chưa
+//       console.log("👉 Route /api/product-manager is ready!");
+//     });
+//   })
+//   .catch((err) => {
+//     console.error("❌ Database connection error:", err);
+//   });
+
+// Test database connection only
 sequelize
-  .sync({ alter: true })
+  .authenticate()
   .then(() => {
-    console.log("✅ MySQL Database connected & synced");
+    console.log("✅ MySQL Database connected");
     app.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
-      // In ra để kiểm tra xem route đã được nạp chưa
       console.log("👉 Route /api/product-manager is ready!");
     });
   })
