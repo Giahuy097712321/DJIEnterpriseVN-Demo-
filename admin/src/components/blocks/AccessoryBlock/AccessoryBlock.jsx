@@ -1,50 +1,73 @@
 import React, { useState, useRef } from "react";
-import { FaTrash, FaCloudUploadAlt, FaPlus, FaImage } from "react-icons/fa";
+import {
+  FaTrash,
+  FaPlus,
+  FaImage,
+  FaGripVertical,
+  FaEye,
+  FaVideo,
+} from "react-icons/fa";
 import "./AccessoryBlock.css";
 
+const getMediaType = (url) => {
+  if (!url) return "none";
+  if (url.match(/\.(mp4|webm|ogg|mov)($|\?)/i) || url.startsWith("data:video"))
+    return "video";
+  if (url.match(/(youtube\.com|youtu\.be)/i)) return "youtube";
+  return "image";
+};
+const getYouTubeId = (url) => {
+  if (!url) return null;
+  if (url.includes("shorts/")) return url.split("shorts/")[1].split("?")[0];
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return match && match[2].length === 11 ? match[2] : null;
+};
+
 const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
   const fileInputRef = useRef(null);
-  const thumbInputRef = useRef(null); // Ref riêng cho ảnh Thumb
   const [uploadState, setUploadState] = useState({ index: null, type: null });
+  const [previewIndex, setPreviewIndex] = useState(0);
+
+  const dragItem = useRef();
+  const dragNode = useRef();
 
   const accessories = section.items || [];
+  const layoutMode = section.layout || "master_detail";
 
   const addAccessory = () => {
-    const newAcc = [...accessories];
-    newAcc.push({
-      id: Date.now(),
-      title: "Tên phụ kiện",
-      description: "Mô tả phụ kiện...",
-      image: "", // Ảnh chính (bên trái)
-      thumbImage: "", // Ảnh nhỏ (bên phải)
-      buttonText: "Buy Now",
-      buttonLink: "#",
-    });
+    const newAcc = [
+      ...accessories,
+      {
+        id: Date.now(),
+        title: "Tên phụ kiện",
+        titleColor: "#ffffff", // THÊM MÀU MẶC ĐỊNH CHO PHỤ KIỆN
+        description: "Mô tả phụ kiện...",
+        image: "",
+        thumbImage: "",
+        buttonText: "Buy Now",
+        buttonLink: "#",
+        showBuyNow: true,
+      },
+    ];
     onUpdate(index, "items", newAcc);
-    setActiveIndex(newAcc.length - 1);
   };
-
   const updateAccessory = (accIndex, field, val) => {
     const newAcc = [...accessories];
     newAcc[accIndex][field] = val;
     onUpdate(index, "items", newAcc);
   };
-
-  const removeAccessory = (accIndex, e) => {
-    e.stopPropagation();
+  const removeAccessory = (accIndex) => {
     const newAcc = accessories.filter((_, i) => i !== accIndex);
     onUpdate(index, "items", newAcc);
-    if (activeIndex >= newAcc.length)
-      setActiveIndex(Math.max(0, newAcc.length - 1));
+    if (previewIndex >= newAcc.length)
+      setPreviewIndex(Math.max(0, newAcc.length - 1));
   };
 
   const triggerUpload = (accIndex, type) => {
     setUploadState({ index: accIndex, type });
-    if (type === "thumb") thumbInputRef.current.click();
-    else fileInputRef.current.click();
+    fileInputRef.current.click();
   };
-
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -61,11 +84,180 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
     reader.readAsDataURL(file);
   };
 
-  const activeAcc = accessories[activeIndex] || {};
+  const handleDragStart = (e, idx) => {
+    dragItem.current = idx;
+    dragNode.current = e.currentTarget;
+    setTimeout(() => {
+      if (dragNode.current) dragNode.current.classList.add("dragging");
+    }, 0);
+  };
+  const handleDragEnter = (e, targetIdx) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const dragIdx = dragItem.current;
+    if (dragIdx === null || dragIdx === targetIdx) return;
+    const newAcc = [...accessories];
+    const draggedItem = newAcc[dragIdx];
+    newAcc.splice(dragIdx, 1);
+    newAcc.splice(targetIdx, 0, draggedItem);
+    onUpdate(index, "items", newAcc);
+    dragItem.current = targetIdx;
+  };
+  const handleDragEnd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (dragNode.current) dragNode.current.classList.remove("dragging");
+    dragItem.current = null;
+    dragNode.current = null;
+  };
+
+  const renderLivePreview = () => {
+    const activeAcc = accessories[previewIndex] || {};
+    const hideBuyNow = section.hideBuyNow === true;
+    const mediaPos = section.mediaPosition || "left";
+
+    const renderMediaPreview = (url) => {
+      const type = getMediaType(url);
+      const ytId = type === "youtube" ? getYouTubeId(url) : null;
+      if (type === "video")
+        return (
+          <video
+            src={url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        );
+      if (type === "youtube" && ytId)
+        return (
+          <iframe
+            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1`}
+            frameBorder="0"
+            allowFullScreen
+            style={{ width: "100%", height: "100%", pointerEvents: "none" }}
+          ></iframe>
+        );
+      return (
+        <img
+          src={url}
+          alt=""
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      );
+    };
+
+    return (
+      <div className="ab-live-preview">
+        <h3
+          className="ab-preview-main-title"
+          style={{ color: section.titleColor || "#ffffff" }}
+        >
+          {section.title || "Accessory Upgrades, Performance Leap"}
+        </h3>
+
+        {layoutMode === "master_detail" ? (
+          <div className="ab-preview-grid">
+            <div className="ab-preview-master">
+              {activeAcc.image ? (
+                <img src={activeAcc.image} alt="" className="ab-master-img" />
+              ) : (
+                <div className="ab-master-empty">Chưa có Ảnh</div>
+              )}
+              {/* ĐỔI MÀU Ở DÒNG DƯỚI ĐÂY */}
+              <h4
+                className="ab-master-title"
+                style={{ color: activeAcc.titleColor || "#ffffff" }}
+              >
+                {activeAcc.title || "Tên phụ kiện"}
+              </h4>
+              <p className="ab-master-desc">
+                {activeAcc.description || "Mô tả phụ kiện..."}
+              </p>
+              {!hideBuyNow &&
+                activeAcc.showBuyNow !== false &&
+                activeAcc.buttonText && (
+                  <button className="ab-master-btn">
+                    {activeAcc.buttonText}
+                  </button>
+                )}
+            </div>
+            <div className="ab-preview-thumbnails">
+              {accessories.map((acc, i) => (
+                <div
+                  key={acc.id}
+                  className={`ab-thumb-card ${previewIndex === i ? "active" : ""}`}
+                  onClick={() => setPreviewIndex(i)}
+                >
+                  <div className="ab-thumb-title">
+                    {acc.title || `Accessory ${i + 1}`}
+                  </div>
+                  <div className="ab-thumb-img-wrapper">
+                    {acc.thumbImage || acc.image ? (
+                      <img src={acc.thumbImage || acc.image} alt="" />
+                    ) : (
+                      <FaImage color="#555" size={24} />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="ab-preview-modern">
+            <div
+              className={`ab-modern-content ${mediaPos === "right" ? "row-reverse" : ""}`}
+            >
+              <div className="ab-modern-media">
+                {activeAcc.image ? (
+                  renderMediaPreview(activeAcc.image)
+                ) : (
+                  <div
+                    style={{
+                      display: "flex",
+                      height: "100%",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#555",
+                    }}
+                  >
+                    No Media
+                  </div>
+                )}
+              </div>
+              <div className="ab-modern-text">
+                {/* ĐỔI MÀU Ở DÒNG DƯỚI ĐÂY */}
+                <h4 style={{ color: activeAcc.titleColor || "#ffffff" }}>
+                  {activeAcc.title || "Tên phụ kiện"}
+                </h4>
+                <p>{activeAcc.description || "Mô tả..."}</p>
+                {!hideBuyNow &&
+                  activeAcc.showBuyNow !== false &&
+                  activeAcc.buttonText && (
+                    <button>{activeAcc.buttonText}</button>
+                  )}
+              </div>
+            </div>
+            <div className="ab-modern-nav">
+              {accessories.map((a, i) => (
+                <div
+                  key={a.id}
+                  className={`ab-modern-tab ${previewIndex === i ? "active" : ""}`}
+                  onClick={() => setPreviewIndex(i)}
+                >
+                  {a.title}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="pb-section-card accessory-block">
-      {/* 2 Input ẩn để xử lý upload riêng biệt */}
       <input
         type="file"
         ref={fileInputRef}
@@ -73,47 +265,96 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
         onChange={handleFileUpload}
         accept="image/*"
       />
-      <input
-        type="file"
-        ref={thumbInputRef}
-        style={{ display: "none" }}
-        onChange={handleFileUpload}
-        accept="image/*"
-      />
 
-      <div className="pb-card-header">
+      <div className="pb-card-header" style={{ marginBottom: "20px" }}>
         <span className="pb-card-title">
-          KHỐI #{index + 1}: ACCESSORY (MASTER-DETAIL)
+          KHỐI #{index + 1}: ACCESSORY UPGRADES
         </span>
         <button onClick={() => onDelete(index)} className="pb-delete-btn">
           <FaTrash /> Xóa
         </button>
       </div>
 
-      <div className="ab-main-title-config">
-        <label className="pb-label">TIÊU ĐỀ CHÍNH CỦA SECTION</label>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <input
-            className="pb-input large"
-            style={{ flex: 1, margin: 0 }}
-            value={section.title || ""}
-            onChange={(e) => onUpdate(index, "title", e.target.value)}
-            placeholder="VD: Comprehensive Accessory Upgrades"
-          />
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <span style={{ fontSize: "9px", color: "#64748b" }}>Màu chữ / Gradient</span>
+      <div
+        className="ab-main-title-config"
+        style={{
+          background: "#f8fafc",
+          padding: "20px",
+          borderRadius: "8px",
+          marginBottom: "20px",
+          border: "1px solid #e2e8f0",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            gap: "15px",
+            alignItems: "flex-end",
+            marginBottom: "15px",
+          }}
+        >
+          <div style={{ flex: 1 }}>
+            <span
+              style={{ fontSize: "10px", color: "#64748b", fontWeight: "bold" }}
+            >
+              Tiêu đề khối
+            </span>
+            <input
+              className="pb-input large"
+              style={{ margin: 0, width: "100%" }}
+              value={section.title || ""}
+              onChange={(e) => onUpdate(index, "title", e.target.value)}
+              placeholder="VD: Accessory Upgrades..."
+            />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+            <span
+              style={{ fontSize: "10px", color: "#64748b", fontWeight: "bold" }}
+            >
+              Màu Tiêu đề chính
+            </span>
             <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-              <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: section.titleColor || "#e59934", position: "relative", overflow: "hidden", flexShrink: 0 }}>
+              <div
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  borderRadius: "4px",
+                  border: "1px solid #e2e8f0",
+                  background: section.titleColor || "#ffffff",
+                  position: "relative",
+                  overflow: "hidden",
+                }}
+              >
                 <input
                   type="color"
-                  style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
-                  value={/^#[0-9A-F]{6}$/i.test(section.titleColor) ? section.titleColor : "#e59934"}
-                  onChange={(e) => onUpdate(index, "titleColor", e.target.value)}
+                  style={{
+                    opacity: 0,
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    cursor: "pointer",
+                  }}
+                  value={
+                    /^#[0-9A-F]{6}$/i.test(section.titleColor)
+                      ? section.titleColor
+                      : "#ffffff"
+                  }
+                  onChange={(e) =>
+                    onUpdate(index, "titleColor", e.target.value)
+                  }
                 />
               </div>
               <input
                 className="pb-input"
-                style={{ margin: 0, fontSize: "11px", padding: "4px 8px", width: "120px", height: "30px" }}
+                style={{
+                  margin: 0,
+                  fontSize: "11px",
+                  padding: "4px 8px",
+                  width: "120px",
+                  height: "30px",
+                }}
                 value={section.titleColor || ""}
                 onChange={(e) => onUpdate(index, "titleColor", e.target.value)}
                 placeholder="#Hex or Gradient"
@@ -121,205 +362,346 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
             </div>
           </div>
         </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+          <div style={{ flex: 1 }}>
+            <span
+              style={{
+                fontSize: "10px",
+                color: "#0050b8",
+                fontWeight: "bold",
+                display: "block",
+                marginBottom: "5px",
+              }}
+            >
+              Giao diện hiển thị
+            </span>
+            <select
+              className="pb-select-mini"
+              style={{ width: "100%", height: "36px" }}
+              value={layoutMode}
+              onChange={(e) => onUpdate(index, "layout", e.target.value)}
+            >
+              <option value="master_detail">
+                Giao diện Master-Detail (Bản cũ)
+              </option>
+              <option value="modern_tabs">Giao diện Tab Ngang (Bản mới)</option>
+            </select>
+          </div>
+          {layoutMode === "modern_tabs" && (
+            <div style={{ flex: 1 }}>
+              <span
+                style={{
+                  fontSize: "10px",
+                  color: "#e59934",
+                  fontWeight: "bold",
+                  display: "block",
+                  marginBottom: "5px",
+                }}
+              >
+                Hướng (Trái/Phải)
+              </span>
+              <select
+                className="pb-select-mini"
+                style={{ width: "100%", height: "36px" }}
+                value={section.mediaPosition || "left"}
+                onChange={(e) =>
+                  onUpdate(index, "mediaPosition", e.target.value)
+                }
+              >
+                <option value="left">Media Trái - Chữ Phải</option>
+                <option value="right">Media Phải - Chữ Trái</option>
+              </select>
+            </div>
+          )}
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "bold",
+              cursor: "pointer",
+              color: "#10b981",
+              flex: 1,
+              marginTop: "15px",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={section.hideBuyNow !== true}
+              onChange={(e) => onUpdate(index, "hideBuyNow", !e.target.checked)}
+              style={{ width: "16px", height: "16px" }}
+            />
+            Bật nút "Buy Now" toàn cục
+          </label>
+        </div>
       </div>
 
-      <div className="ab-layout-editor">
-        <div className="ab-list-editor">
-          <label className="pb-label">DANH SÁCH PHỤ KIỆN</label>
-          <div className="ab-items-list">
-            {accessories.map((acc, i) => (
-              <div
-                key={acc.id}
-                className={`ab-item-card ${activeIndex === i ? "active" : ""}`}
-                onClick={() => setActiveIndex(i)}
-              >
-                <div className="ab-item-header">
-                  <strong>Phụ kiện #{i + 1}</strong>
-                  <button
-                    className="ab-remove-btn"
-                    onClick={(e) => removeAccessory(i, e)}
-                  >
-                    <FaTrash size={12} />
-                  </button>
-                </div>
+      <div style={{ marginBottom: "20px" }}>
+        <label
+          className="pb-label"
+          style={{
+            color: "#10b981",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+          }}
+        >
+          <FaEye /> XEM TRƯỚC (LIVE PREVIEW)
+        </label>
+        {renderLivePreview()}
+      </div>
 
-                {activeIndex === i && (
+      <label
+        className="pb-label"
+        style={{ color: "#e59934", display: "block", marginBottom: "15px" }}
+      >
+        DANH SÁCH PHỤ KIỆN
+      </label>
+      <div className="ab-items-grid">
+        {accessories.map((acc, i) => (
+          <div
+            key={acc.id}
+            className="ab-payload-card"
+            draggable
+            onDragStart={(e) => handleDragStart(e, i)}
+            onDragEnter={(e) => handleDragEnter(e, i)}
+            onDragEnd={handleDragEnd}
+            onDragOver={(e) => e.preventDefault()}
+          >
+            <div className="ab-item-header">
+              <div className="ab-drag-handle" title="Kéo thả">
+                <FaGripVertical />
+              </div>
+
+              <div style={{ display: 'flex', gap: '15px', flex: 1, marginLeft: '5px' }}>
+                
+                {layoutMode === 'master_detail' ? (
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'center' }}>
+                       <span style={{ fontSize: '9px', color: '#64748b', fontWeight: 'bold' }}>ẢNH LỚN</span>
+                       <div className="ab-payload-thumb" onClick={() => triggerUpload(i, "main")} style={{ width: '60px', height: '60px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {acc.image ? <img src={acc.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <FaImage color="#cbd5e1" size={24} />}
+                       </div>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'center' }}>
+                       <span style={{ fontSize: '9px', color: '#64748b', fontWeight: 'bold' }}>ẢNH THUMB</span>
+                       <div className="ab-payload-thumb" onClick={() => triggerUpload(i, "thumb")} style={{ width: '60px', height: '60px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {acc.thumbImage ? <img src={acc.thumbImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <FaImage color="#cbd5e1" size={24} />}
+                       </div>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'center' }}>
+                     <span style={{ fontSize: '9px', color: '#0050b8', fontWeight: 'bold' }}>MEDIA (ẢNH/VIDEO)</span>
+                     <div className="ab-payload-thumb" onClick={() => triggerUpload(i, "main")} style={{ width: '80px', height: '80px', border: '2px dashed #0050b8', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {acc.image ? (
+                          getMediaType(acc.image) === 'video' ? <FaVideo color="#0050b8" size={24}/> : <img src={acc.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+                        ) : <FaImage color="#cbd5e1" size={24} />}
+                     </div>
+                  </div>
+                )}
+
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {/* --- KHU VỰC TÊN PHỤ KIỆN VÀ CHỌN MÀU KÉP --- */}
                   <div
-                    className="ab-item-form"
-                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                      display: "flex",
+                      gap: "10px",
+                      alignItems: "center",
+                    }}
                   >
                     <input
-                      className="pb-input-sm"
+                      className="pb-input"
+                      style={{
+                        flex: 1,
+                        fontWeight: "600",
+                        margin: 0,
+                        padding: "6px 10px",
+                      }}
                       value={acc.title}
                       onChange={(e) =>
                         updateAccessory(i, "title", e.target.value)
                       }
-                      placeholder="Tên phụ kiện..."
+                      placeholder="Tên Phụ kiện..."
                     />
-                    <textarea
-                      className="pb-textarea"
-                      rows="3"
-                      value={acc.description}
-                      onChange={(e) =>
-                        updateAccessory(i, "description", e.target.value)
-                      }
-                      placeholder="Mô tả phụ kiện..."
-                      style={{ marginBottom: "10px" }}
-                    />
-
-                    {/* KHUNG UPLOAD ẢNH CHÍNH */}
-                    <div className="ab-image-upload-row">
-                      <div className="ab-thumb-preview">
-                        {acc.image ? (
-                          <img src={acc.image} alt="" />
-                        ) : (
-                          <FaImage color="#ccc" />
-                        )}
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <button
-                          className="pb-upload-btn-block"
-                          style={{
-                            marginBottom: "5px",
-                            padding: "4px",
-                            fontSize: "11px",
-                          }}
-                          onClick={() => triggerUpload(i, "main")}
-                        >
-                          Upload ẢNH CHÍNH
-                        </button>
-                        <input
-                          className="pb-url-input"
-                          style={{ height: "24px", fontSize: "11px" }}
-                          value={acc.image || ""}
-                          onChange={(e) =>
-                            updateAccessory(i, "image", e.target.value)
-                          }
-                          placeholder="Link ảnh lớn..."
-                        />
-                      </div>
-                    </div>
-
-                    {/* KHUNG UPLOAD ẢNH THUMBNAIL */}
-                    <div
-                      className="ab-image-upload-row"
-                      style={{ marginTop: "10px" }}
-                    >
-                      <div className="ab-thumb-preview">
-                        {acc.thumbImage ? (
-                          <img src={acc.thumbImage} alt="" />
-                        ) : (
-                          <FaImage color="#ccc" />
-                        )}
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <button
-                          className="pb-upload-btn-block"
-                          style={{
-                            marginBottom: "5px",
-                            padding: "4px",
-                            fontSize: "11px",
-                            background: "#475569",
-                          }}
-                          onClick={() => triggerUpload(i, "thumb")}
-                        >
-                          Upload ẢNH NHỎ
-                        </button>
-                        <input
-                          className="pb-url-input"
-                          style={{ height: "24px", fontSize: "11px" }}
-                          value={acc.thumbImage || ""}
-                          onChange={(e) =>
-                            updateAccessory(i, "thumbImage", e.target.value)
-                          }
-                          placeholder="Link ảnh nhỏ..."
-                        />
-                      </div>
-                    </div>
-
                     <div
                       style={{
                         display: "flex",
-                        gap: "10px",
-                        marginTop: "10px",
+                        alignItems: "center",
+                        gap: "5px",
                       }}
                     >
+                      <div
+                        style={{
+                          width: "26px",
+                          height: "26px",
+                          borderRadius: "4px",
+                          border: "1px solid #e2e8f0",
+                          background: acc.titleColor || "#ffffff",
+                          position: "relative",
+                          overflow: "hidden",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <input
+                          type="color"
+                          style={{
+                            opacity: 0,
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            width: "100%",
+                            height: "100%",
+                            cursor: "pointer",
+                          }}
+                          value={
+                            /^#[0-9A-F]{6}$/i.test(acc.titleColor)
+                              ? acc.titleColor
+                              : "#ffffff"
+                          }
+                          onChange={(e) =>
+                            updateAccessory(i, "titleColor", e.target.value)
+                          }
+                        />
+                      </div>
                       <input
-                        className="pb-input-sm"
-                        value={acc.buttonText}
+                        className="pb-input"
+                        style={{
+                          margin: 0,
+                          fontSize: "11px",
+                          padding: "4px 8px",
+                          width: "90px",
+                          height: "26px",
+                        }}
+                        value={acc.titleColor || ""}
                         onChange={(e) =>
-                          updateAccessory(i, "buttonText", e.target.value)
+                          updateAccessory(i, "titleColor", e.target.value)
                         }
-                        placeholder="Nút (Buy Now)"
-                      />
-                      <input
-                        className="pb-input-sm"
-                        value={acc.buttonLink}
-                        onChange={(e) =>
-                          updateAccessory(i, "buttonLink", e.target.value)
-                        }
-                        placeholder="Link..."
+                        placeholder="Màu chữ..."
                       />
                     </div>
                   </div>
+
+                  <input
+                    className="pb-input"
+                    style={{ fontSize: "11px", margin: 0, padding: "6px 10px" }}
+                    value={acc.image}
+                    onChange={(e) =>
+                      updateAccessory(i, "image", e.target.value)
+                    }
+                    placeholder={
+                      layoutMode === "modern_tabs"
+                        ? "Link Media (Ảnh hoặc Video)..."
+                        : "Link ảnh lớn..."
+                    }
+                  />
+
+                  {layoutMode === "master_detail" && (
+                    <input
+                      className="pb-input"
+                      style={{
+                        fontSize: "11px",
+                        margin: 0,
+                        padding: "6px 10px",
+                      }}
+                      value={acc.thumbImage}
+                      onChange={(e) =>
+                        updateAccessory(i, "thumbImage", e.target.value)
+                      }
+                      placeholder="Link ảnh nhỏ..."
+                    />
+                  )}
+                </div>
+              </div>
+              <button
+                className="ab-remove-btn"
+                onClick={() => removeAccessory(i)}
+              >
+                <FaTrash size={14} />
+              </button>
+            </div>
+
+            <textarea
+              className="pb-textarea"
+              value={acc.description}
+              onChange={(e) =>
+                updateAccessory(i, "description", e.target.value)
+              }
+              placeholder="Mô tả..."
+              rows="2"
+              style={{ marginBottom: "10px", fontSize: "12px", padding: "8px" }}
+            />
+
+            {section.hideBuyNow !== true && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "center",
+                  background: "#f8fafc",
+                  padding: "10px",
+                  borderRadius: "6px",
+                  border: "1px solid #e2e8f0",
+                }}
+              >
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    fontSize: "11px",
+                    fontWeight: "bold",
+                    cursor: "pointer",
+                    flexShrink: 0,
+                    color: "#0050b8",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={acc.showBuyNow !== false}
+                    onChange={(e) =>
+                      updateAccessory(i, "showBuyNow", e.target.checked)
+                    }
+                  />
+                  Nút Mua
+                </label>
+                {acc.showBuyNow !== false && (
+                  <>
+                    <input
+                      className="pb-input-sm"
+                      style={{ margin: 0, width: "90px" }}
+                      value={acc.buttonText || "Buy Now"}
+                      onChange={(e) =>
+                        updateAccessory(i, "buttonText", e.target.value)
+                      }
+                      placeholder="Tên nút..."
+                    />
+                    <input
+                      className="pb-input-sm"
+                      style={{ margin: 0, flex: 1 }}
+                      value={acc.buttonLink || "#"}
+                      onChange={(e) =>
+                        updateAccessory(i, "buttonLink", e.target.value)
+                      }
+                      placeholder="Link..."
+                    />
+                  </>
                 )}
               </div>
-            ))}
-            <button onClick={addAccessory} className="ab-add-btn">
-              <FaPlus /> Thêm Phụ Kiện
-            </button>
+            )}
           </div>
-        </div>
-
-        {/* Cột Preview tự động dùng ảnh Thumb nếu có */}
-        <div className="ab-live-preview" style={{ borderRadius: 0 }}>
-          <h3 className="ab-preview-main-title">
-            {section.title || "Comprehensive Accessory Upgrades"}
-          </h3>
-          <div className="ab-preview-grid">
-            <div className="ab-preview-master">
-              {activeAcc.image ? (
-                <img
-                  src={activeAcc.image}
-                  alt=""
-                  className="ab-master-img"
-                  style={{ borderRadius: 0 }}
-                />
-              ) : (
-                <div className="ab-master-empty">No Image</div>
-              )}
-              <h4 className="ab-master-title">
-                {activeAcc.title || "Tên phụ kiện"}
-              </h4>
-              <p className="ab-master-desc">
-                {activeAcc.description || "Mô tả phụ kiện..."}
-              </p>
-            </div>
-            <div className="ab-preview-thumbnails">
-              {accessories.map((acc, i) => (
-                <div
-                  key={acc.id}
-                  className={`ab-thumb-card ${activeIndex === i ? "active" : ""}`}
-                  style={{ borderRadius: 0 }}
-                  onClick={() => setActiveIndex(i)}
-                >
-                  <div className="ab-thumb-title">
-                    {acc.title || `Accessory ${i + 1}`}
-                  </div>
-                  <div className="ab-thumb-img-wrapper">
-                    {/* Ưu tiên hiển thị ảnh Thumb trước */}
-                    {acc.thumbImage || acc.image ? (
-                      <img src={acc.thumbImage || acc.image} alt="" />
-                    ) : (
-                      <FaImage color="#555" size={30} />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
+
+      <button
+        className="fb-add-item-mini"
+        onClick={addAccessory}
+        style={{ marginTop: "20px", minHeight: "50px" }}
+      >
+        <FaPlus size={12} /> Thêm Phụ Kiện Mới
+      </button>
     </div>
   );
 };

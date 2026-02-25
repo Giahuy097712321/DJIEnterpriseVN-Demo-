@@ -14,6 +14,29 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
   const fileInputRef = useRef(null);
   const [uploadIndex, setUploadIndex] = useState(null);
 
+  const renderColorCombo = (label, value, onChangeField) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: "0 0 140px" }}>
+      {label && <span style={{ fontSize: "10px", color: "#64748b", fontWeight: 'bold' }}>{label}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+        <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: value || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }}>
+          <input
+            type="color"
+            style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
+            value={/^#[0-9A-F]{6}$/i.test(value) ? value : "#ffffff"}
+            onChange={(e) => onUpdate(index, onChangeField, e.target.value)}
+          />
+        </div>
+        <input
+          className="pb-input"
+          style={{ margin: 0, fontSize: "11px", padding: "4px 8px", flex: 1, height: "30px" }}
+          value={value || ""}
+          onChange={(e) => onUpdate(index, onChangeField, e.target.value)}
+          placeholder="#Hex..."
+        />
+      </div>
+    </div>
+  );
+
   const items = section.items || [];
 
   const handleAddItem = () => {
@@ -66,13 +89,27 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
       {/* --- TIÊU ĐỀ CHÍNH --- */}
       <div className="fb-external-content" style={{ marginBottom: '20px' }}>
         <label className="pb-label">TIÊU ĐỀ KHỐI CHÍNH</label>
-        <input
-          className="pb-input large"
-          style={{ width: '100%', margin: 0, textAlign: 'center' }}
-          value={section.title || ""}
-          onChange={(e) => onUpdate(index, "title", e.target.value)}
-          placeholder="Nhập tiêu đề lớn (VD: Robust Video Transmission)"
-        />
+        <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", marginBottom: "10px" }}>
+          <input
+            className="pb-input large"
+            style={{ flex: 1, margin: 0 }}
+            value={section.title || ""}
+            onChange={(e) => onUpdate(index, "title", e.target.value)}
+            placeholder="Nhập tiêu đề lớn (VD: Robust Video Transmission)"
+          />
+          {renderColorCombo(null, section.titleColor, "titleColor")}
+        </div>
+        
+        <div style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+          <input
+            className="pb-input"
+            style={{ flex: 1, margin: 0 }}
+            value={section.subTitle || ""}
+            onChange={(e) => onUpdate(index, "subTitle", e.target.value)}
+            placeholder="Nhập tiêu đề nhỏ (Subtitle)..."
+          />
+          {renderColorCombo(null, section.subTitleColor, "subTitleColor")}
+        </div>
       </div>
 
       {/* --- CÁC THẺ TÍNH NĂNG CON --- */}
@@ -106,13 +143,32 @@ const GridFeatureBlock = ({ section, index, onUpdate, onDelete }) => {
                 />
 
                 {/* Nội dung của Thẻ */}
-                <input
-                  className="pb-input"
-                  style={{ fontWeight: 'bold' }}
-                  value={item.title}
-                  onChange={(e) => handleUpdateItem(idx, "title", e.target.value)}
-                  placeholder="Tiêu đề thẻ..."
-                />
+                <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "10px" }}>
+                  <input
+                    className="pb-input"
+                    style={{ fontWeight: 'bold', margin: 0, flex: 1 }}
+                    value={item.title}
+                    onChange={(e) => handleUpdateItem(idx, "title", e.target.value)}
+                    placeholder="Tiêu đề thẻ..."
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                    <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: item.titleColor || "#ffffff", position: "relative", overflow: "hidden", flexShrink: 0 }} title="Màu tiêu đề thẻ">
+                      <input
+                        type="color"
+                        style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
+                        value={/^#[0-9A-F]{6}$/i.test(item.titleColor) ? item.titleColor : "#ffffff"}
+                        onChange={(e) => handleUpdateItem(idx, "titleColor", e.target.value)}
+                      />
+                    </div>
+                    <input
+                      className="pb-input"
+                      style={{ margin: 0, fontSize: "11px", padding: "4px 8px", width: "70px", height: "30px" }}
+                      value={item.titleColor || ""}
+                      onChange={(e) => handleUpdateItem(idx, "titleColor", e.target.value)}
+                      placeholder="#Hex..."
+                    />
+                  </div>
+                </div>
                 <textarea
                   className="pb-textarea"
                   value={item.description}

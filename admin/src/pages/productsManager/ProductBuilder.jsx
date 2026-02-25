@@ -32,6 +32,7 @@ import MainHeroBlock from "../../components/blocks/MainHeroBlock/MainHeroBlock";
 import IndexBlock from "../../components/blocks/IndexBlock/IndexBlock";
 import GridFeatureBlock from "../../components/blocks/GridFeature/GridFeatureBlock";
 import MiniCompareBlock from "../../components/blocks/MiniCompare/MiniCompareBlock";
+import TitleBlock from "../../components/blocks/TitleBlock/TitleBlock";
 
 import "./ProductBuilder.css";
 import "../../components/blocks/TabFeature/TabFeatureBlock.css";
@@ -64,6 +65,8 @@ const getBlockIcon = (type, isExpanded = false) => {
       return <FaTh color="#34495e" size={13} />;
     case "mini_compare":
       return <FaTable color="#8e44ad" size={13} />;
+    case "title_block":
+      return <FaHeading color="#f1c40f" size={13} />;
     default:
       return <FaFileAlt color="#95a5a6" size={13} />;
   }
@@ -328,6 +331,19 @@ export default function ProductBuilder() {
           }
         ]
       };
+    } else if (type === "title_block") {
+      newSection = {
+        id: newId,
+        type: "title_block",
+        mainTitle: "Crystal Clear Vision: Unveil the Details",
+        mainTitleColor: "#8fa0ba", // Màu xám xanh như DJI
+        subTitle: "Capture Every Detail at A Distance",
+        subTitleColor: "#ffffff",
+        marginTop: 80,
+        marginBottom: 40,
+        textAlign: "center",
+        parent_id: null,
+      };
     } else {
       newSection = {
         id: newId,
@@ -579,6 +595,8 @@ export default function ProductBuilder() {
       blockContent = <GridFeatureBlock {...commonProps} />;
     } else if (section.type === "mini_compare") {
       blockContent = <MiniCompareBlock {...commonProps} />;
+    } else if (section.type === "title_block") {
+      blockContent = <TitleBlock {...commonProps} />;
     } else {
       blockContent = <ZigZagBlock {...commonProps} />;
     }
@@ -683,6 +701,13 @@ export default function ProductBuilder() {
                 style={{ flex: "1 0 45%" }}
               >
                 <FaTable /> Mini Compare
+              </button>
+              <button
+                onClick={() => addSection("title_block")}
+                className="pb-tool-btn"
+                style={{ flex: "1 0 45%" }}
+              >
+                <FaHeading /> Header Title
               </button>
             </div>
             {selectedIds.length > 0 && (

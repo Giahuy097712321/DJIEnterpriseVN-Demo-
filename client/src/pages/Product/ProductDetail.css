@@ -18,14 +18,15 @@
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  padding-top: 0;
+  padding-top: 60px;
   overflow-x: hidden;
 }
 
 /* Đảm bảo Product Header được ghim cố định ở đầu khi cuộn */
 .product-header-sticky-wrapper {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
   z-index: 1001;
   background-color: #1a1a1a;
   width: 100%;
@@ -301,18 +302,18 @@
   /* Chia làm 6 cột bằng nhau */
   grid-template-columns: repeat(6, 1fr);
   /* Tự động nhét các ô nhỏ vào chỗ trống của hàng trên */
-  grid-auto-flow: dense; 
-  
+  grid-auto-flow: dense;
+
   /* --- FIX MỚI: Ép chiều cao cố định cho mọi hàng --- */
-  grid-auto-rows: 350px; 
+  grid-auto-rows: 350px;
 }
 
 .pd-index-card {
   position: relative;
-  
+
   /* --- FIX MỚI: Bỏ aspect-ratio, ép card cao 100% theo hàng --- */
-  height: 100%; 
-  
+  height: 100%;
+
   overflow: hidden;
   cursor: pointer;
   background-color: #111;
@@ -351,7 +352,12 @@
   width: 100%;
   height: 100%;
   z-index: 2;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0) 50%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
 }
 
 .pd-index-title {
@@ -365,9 +371,8 @@
   font-weight: 600;
   text-align: center;
   padding: 0 20px;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
 }
-
 
 .pd-index-arrow {
   position: absolute;
@@ -549,26 +554,76 @@
 }
 
 .pd-hero-extra-image {
-  width: 80px !important;  /* Kích thước icon ngoài web thật */
+  width: 80px !important; /* Kích thước icon ngoài web thật */
   height: 80px !important;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
   margin-bottom: 10px; /* Cách chữ bên dưới một chút nếu có */
 }
 
 /* 9 Vị trí căn lề thông minh (Bổ sung align-items để icon/chữ dạt đúng góc) */
-.pos-top-left { top: 0; left: 0; text-align: left; align-items: flex-start; }
-.pos-top-center { top: 0; left: 50%; transform: translateX(-50%); text-align: center; align-items: center; }
-.pos-top-right { top: 0; right: 0; text-align: right; align-items: flex-end; }
+.pos-top-left {
+  top: 0;
+  left: 0;
+  text-align: left;
+  align-items: flex-start;
+}
+.pos-top-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  align-items: center;
+}
+.pos-top-right {
+  top: 0;
+  right: 0;
+  text-align: right;
+  align-items: flex-end;
+}
 
-.pos-mid-left { top: 50%; left: 0; transform: translateY(-50%); text-align: left; align-items: flex-start; }
-.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; align-items: center; }
-.pos-mid-right { top: 50%; right: 0; transform: translateY(-50%); text-align: right; align-items: flex-end; }
+.pos-mid-left {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  text-align: left;
+  align-items: flex-start;
+}
+.pos-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  align-items: center;
+}
+.pos-mid-right {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: right;
+  align-items: flex-end;
+}
 
-.pos-bottom-left { bottom: 0; left: 0; text-align: left; align-items: flex-start; }
-.pos-bottom-center { bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; align-items: center; }
-.pos-bottom-right { bottom: 0; right: 0; text-align: right; align-items: flex-end; }
+.pos-bottom-left {
+  bottom: 0;
+  left: 0;
+  text-align: left;
+  align-items: flex-start;
+}
+.pos-bottom-center {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  align-items: center;
+}
+.pos-bottom-right {
+  bottom: 0;
+  right: 0;
+  text-align: right;
+  align-items: flex-end;
+}
 
 /* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) --- */
 .pd-hero-related-container {
@@ -603,7 +658,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  transition: transform 0.3s ease, background 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
 }
 
 .pd-hero-related-card:hover {
@@ -631,7 +688,9 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4)); /* Đổ bóng cho payload nổi bật */
+  filter: drop-shadow(
+    0 10px 20px rgba(0, 0, 0, 0.4)
+  ); /* Đổ bóng cho payload nổi bật */
 }
 
 .pd-hero-related-title {
@@ -683,14 +742,24 @@
 }
 /* --- 5. ĐIỆN THOẠI RESPONSIVE --- */
 @media (max-width: 768px) {
-  .pd-hero-main-title { font-size: 2.2rem; }
-  
+  .pd-hero-main-title {
+    font-size: 2.2rem;
+  }
+
   /* Sửa lại chiều cao cho mobile */
-  .pd-hero-media-wrapper { height: auto; }
-  .pd-hero-section.is-fullwidth .pd-hero-media-wrapper { height: 50vh !important; }
-  
-  .stat-title { font-size: 1.8rem; }
-  .stat-desc { font-size: 0.85rem; }
+  .pd-hero-media-wrapper {
+    height: auto;
+  }
+  .pd-hero-section.is-fullwidth .pd-hero-media-wrapper {
+    height: 50vh !important;
+  }
+
+  .stat-title {
+    font-size: 1.8rem;
+  }
+  .stat-desc {
+    font-size: 0.85rem;
+  }
 }
 
 /* =========================================
@@ -852,7 +921,9 @@
   bottom: 0;
   height: 2px;
   background-color: var(--dji-accent);
-  transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition:
+    left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   pointer-events: none;
 }
 .pd-tab-desc {
@@ -955,8 +1026,14 @@
   animation: fadeIn 0.4s ease-out forwards;
 }
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Đáp ứng trên điện thoại cho Tab dọc */
@@ -1092,6 +1169,76 @@
   max-height: 100%;
   object-fit: contain;
 }
+/* --- GIAO DIỆN BẢN MỚI: GRID CARDS (CLIENT) --- */
+.pd-acc-new-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px;
+}
+
+.pd-acc-new-card {
+  background: #181818;
+  border-radius: 8px;
+  padding: 40px 30px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 30px;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.pd-acc-new-card:hover {
+  transform: translateY(-5px);
+  background: #222222;
+}
+
+.pd-acc-new-img-wrapper {
+  flex: 0.8;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pd-acc-new-img-wrapper img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+}
+
+.pd-acc-new-content {
+  flex: 1.2;
+  text-align: left;
+}
+
+.pd-acc-new-content h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 15px;
+}
+
+.pd-acc-new-content p {
+  color: #ccc;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.pd-acc-new-link {
+  color: #3b82f6;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 1rem;
+}
+.pd-acc-new-link:hover { color: #60a5fa; }
+
+@media (max-width: 768px) {
+  .pd-acc-new-grid { grid-template-columns: 1fr !important; }
+  .pd-acc-new-card { flex-direction: column; text-align: center; }
+  .pd-acc-new-content { text-align: center; }
+}
+
 /* =========================================
    GRID FEATURE BLOCK (2 CỘT THEO ẢNH MẪU)
    ========================================= */
@@ -1159,9 +1306,16 @@
 
 /* Responsive cho Điện thoại */
 @media (max-width: 768px) {
-  .pd-grid-main-title { font-size: 2.2rem; margin-bottom: 30px; }
-  .pd-grid-feature-list { grid-template-columns: 1fr; /* Thành 1 cột */ }
-  .pd-grid-content { padding: 25px 20px; }
+  .pd-grid-main-title {
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+  }
+  .pd-grid-feature-list {
+    grid-template-columns: 1fr; /* Thành 1 cột */
+  }
+  .pd-grid-content {
+    padding: 25px 20px;
+  }
 }
 
 /* =========================================
@@ -1171,35 +1325,76 @@
   animation: fadeInMedia 0.6s ease-out;
 }
 @keyframes fadeInMedia {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 1024px) {
-  .pd-sidebar-nav { display: none; }
-  .pd-layout-container { padding-left: 24px; }
-  .pd-block, .pd-block.reverse { flex-direction: column; gap: 30px; }
-  .pd-group-title { display: block; font-size: 1.8rem; margin-bottom: 30px; border-bottom: 1px solid #333; }
-  .pd-index-title { font-size: 1.3rem; top: 25px; }
+  .pd-sidebar-nav {
+    display: none;
+  }
+  .pd-layout-container {
+    padding-left: 24px;
+  }
+  .pd-block,
+  .pd-block.reverse {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .pd-group-title {
+    display: block;
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #333;
+  }
+  .pd-index-title {
+    font-size: 1.3rem;
+    top: 25px;
+  }
 }
 
 @media (max-width: 900px) {
-  .pd-accessory-grid { flex-direction: column; }
-  .pd-index-card { grid-column: span 3 !important; }
-  .pd-index-grid { grid-auto-rows: 280px; } /* Thu thấp hàng lại trên Tablet */
+  .pd-accessory-grid {
+    flex-direction: column;
+  }
+  .pd-index-card {
+    grid-column: span 3 !important;
+  }
+  .pd-index-grid {
+    grid-auto-rows: 280px;
+  } /* Thu thấp hàng lại trên Tablet */
 }
 
 @media (max-width: 768px) {
-  .pd-main-hero-title { font-size: 2.5rem; }
-  .pd-main-hero-desc { font-size: 1rem; margin-bottom: 25px;}
-  .pd-main-hero-subtitle { font-size: 0.8rem; }
-  
+  .pd-main-hero-title {
+    font-size: 2.5rem;
+  }
+  .pd-main-hero-desc {
+    font-size: 1rem;
+    margin-bottom: 25px;
+  }
+  .pd-main-hero-subtitle {
+    font-size: 0.8rem;
+  }
+
   /* Responsive cho Icon và Tiêu đề nhỏ trên điện thoại */
-  .pd-hero-small-headline { font-size: 1.2rem; }
-  .pd-hero-extra-image { max-width: 70px; }
-  .stat-title { font-size: 1.8rem; }
-  .stat-desc { font-size: 0.85rem; }
-  
+  .pd-hero-small-headline {
+    font-size: 1.2rem;
+  }
+  .pd-hero-extra-image {
+    max-width: 70px;
+  }
+  .stat-title {
+    font-size: 1.8rem;
+  }
+  .stat-desc {
+    font-size: 0.85rem;
+  }
+
   /* Responsive cho Split Layout: Quay về dạng cột trên mobile */
   .pd-hero-external.is-split {
     flex-direction: column;
@@ -1213,10 +1408,18 @@
 }
 
 @media (max-width: 600px) {
-  .pd-index-container { padding: 0 15px; }
-  .pd-index-card { grid-column: span 6 !important; }
-  .pd-index-title { font-size: 1.2rem; }
-  .pd-index-grid { grid-auto-rows: 220px; } /* Thu thấp hàng lại trên Điện thoại */
+  .pd-index-container {
+    padding: 0 15px;
+  }
+  .pd-index-card {
+    grid-column: span 6 !important;
+  }
+  .pd-index-title {
+    font-size: 1.2rem;
+  }
+  .pd-index-grid {
+    grid-auto-rows: 220px;
+  } /* Thu thấp hàng lại trên Điện thoại */
 }
 
 /* =========================================
@@ -1252,7 +1455,7 @@
   object-fit: contain;
   margin-bottom: 15px;
   /* Nếu dùng icon trắng trên nền đen, có thể thêm đoạn filter bên dưới */
-  /* filter: brightness(0) invert(1); */ 
+  /* filter: brightness(0) invert(1); */
 }
 
 .pd-hero-feature-item h4 {
@@ -1292,7 +1495,7 @@
   height: 60px;
   object-fit: contain;
   margin-bottom: 15px;
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
 }
 
 .pd-hero-icon-title {
@@ -1312,15 +1515,25 @@
 
 /* Responsive Điện thoại */
 @media (max-width: 768px) {
-  .pd-hero-features-grid { 
+  .pd-hero-features-grid {
     /* Trở về 2 cột trên mobile cho dễ nhìn nếu đang set quá nhiều cột */
-    grid-template-columns: repeat(2, 1fr) !important; 
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 20px;
   }
-  .pd-hero-icon-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px; }
-  .pd-hero-icon-img { width: 40px; height: 40px; }
-  .pd-hero-icon-title { font-size: 1.3rem; }
-  .pd-hero-icon-desc { font-size: 0.8rem; }
+  .pd-hero-icon-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 20px;
+  }
+  .pd-hero-icon-img {
+    width: 40px;
+    height: 40px;
+  }
+  .pd-hero-icon-title {
+    font-size: 1.3rem;
+  }
+  .pd-hero-icon-desc {
+    font-size: 0.8rem;
+  }
 }
 /* =========================================
    THIẾT KẾ TAB ZIGZAG (ẢNH & CHỮ NGANG NHAU, TAB DƯỚI)
@@ -1362,8 +1575,12 @@
   transition: opacity 0.15s ease-in-out;
 }
 
-.pd-tab-text-zigzag.fade-out { opacity: 0; }
-.pd-tab-text-zigzag.fade-in { opacity: 1; }
+.pd-tab-text-zigzag.fade-out {
+  opacity: 0;
+}
+.pd-tab-text-zigzag.fade-in {
+  opacity: 1;
+}
 
 .pd-tab-zigzag-title {
   font-size: 2.5rem;
@@ -1425,7 +1642,8 @@
     flex-direction: column;
     gap: 30px;
   }
-  .pd-tab-media-zigzag, .pd-tab-text-zigzag {
+  .pd-tab-media-zigzag,
+  .pd-tab-text-zigzag {
     width: 100%;
   }
   .pd-tab-nav-zigzag {
@@ -1444,6 +1662,88 @@
   margin-bottom: 120px;
 }
 
+/* --- SUBTITLE STYLES --- */
+.pd-sub-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--dji-text-sub);
+  margin-bottom: 20px;
+  margin-top: -15px; /* Kéo gần lại tiêu đề chính */
+}
+
+.pd-grid-sub-title {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #aaaaaa;
+  max-width: 800px;
+  margin: -30px auto 50px auto; /* Kéo gần tiêu đề chính, đẩy danh sách xuống */
+  line-height: 1.6;
+}
+
+/* --- PHẦN HEADER BANNER TRÊN CÙNG --- */
+.pd-mc-header-section {
+  max-width: 1200px;
+  margin: 0 auto 10 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pd-mc-header-text {
+  padding: 0 20px;
+  margin-bottom: 40px;
+}
+
+.pd-mc-main-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.1;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.pd-mc-main-desc {
+  font-size: 1.2rem;
+  color: #bbbbbb;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.pd-mc-hero-media {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0 20px;
+}
+
+.pd-mc-hero-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* KHI CHỌN TRÀN VIỀN CHO BANNER */
+.pd-mc-header-section.is-fullwidth {
+  max-width: 100vw;
+  width: 100vw;
+}
+
+.pd-mc-header-section.is-fullwidth .pd-mc-hero-media {
+  padding: 0;
+  border-radius: 0;
+}
+
+.pd-mc-header-section.is-fullwidth .pd-mc-hero-media img {
+  height: 70vh;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* --- PHẦN LƯỚI SO SÁNH (CỘT) --- */
 .pd-mini-compare-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -1452,77 +1752,86 @@
 
 .pd-mc-grid {
   display: grid;
-  gap: 30px; 
+  gap: 30px;
 }
 
 .pd-mc-column {
-  background-color: #0c0f16;
-  border-radius: 6px;
-  padding: 50px 40px; 
+  /* Bỏ nền ở thẻ cha đi để dành nền cho thẻ wrapper bên trong */
   display: flex;
   flex-direction: column;
-  border: none; 
 }
 
 .pd-mc-image {
   width: 100%;
   height: 220px;
   display: flex;
-  align-items: center; 
+  align-items: center;
   justify-content: center;
-  margin-bottom: 40px; 
+  /* Kéo ảnh âm xuống để nó đè lên khối chữ bên dưới */
+  margin-bottom: -30px;
+  position: relative;
+  z-index: 2; /* Ép ảnh luôn nổi lên trên */
 }
 
 .pd-mc-image img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 20px 30px rgba(0,0,0,0.7)); 
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.7));
 }
 
-/* 1. Tăng size Tiêu đề chính */
+/* LỚP BỌC CHỮ MỚI - NƠI CHỨA MÀU NỀN CỘT */
+.pd-mc-content-wrapper {
+  border-radius: 6px;
+  /* Top padding rộng hơn để bù cho cái ảnh lún xuống */
+  padding: 60px 40px 50px 40px;
+  border: none;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* Ép các khối chữ dài bằng nhau dù nội dung ngắn dài khác nhau */
+}
+
 .pd-mc-title {
-  font-size: 2rem; /* Tăng từ 1.6rem lên 2rem */
-  font-weight: 400; 
-  margin-bottom: 40px; 
+  font-size: 2rem;
+  font-weight: 400;
+  margin-bottom: 40px;
   letter-spacing: 0.5px;
-  text-align: left; 
+  text-align: left;
 }
 
 .pd-mc-specs-list {
   display: flex;
   flex-direction: column;
-  gap: 35px; 
+  gap: 35px;
 }
 
 .pd-mc-spec-item {
   display: flex;
   flex-direction: column;
   text-align: left;
-  padding: 0; 
-  border-top: none; 
+  padding: 0;
+  border-top: none;
 }
 
-/* 2. Tăng size Tên thông số (In đậm) */
 .pd-mc-spec-name {
-  font-size: 1.15rem; /* Tăng từ 0.95rem lên 1.15rem */
+  font-size: 1.15rem;
   font-weight: 700;
   color: #ffffff;
-  margin-bottom: 8px; /* Nới rộng khoảng cách với mô tả bên dưới */
-  text-transform: none; 
+  margin-bottom: 8px;
+  text-transform: none;
   letter-spacing: 0;
 }
 
-/* 3. Tăng size chữ Mô tả thông số */
 .pd-mc-spec-value {
-  font-size: 1rem; /* Tăng từ 0.85rem lên 1rem */
-  color: #8fa0ba; 
-  line-height: 1.6; /* Tăng chiều cao dòng cho dễ đọc */
+  font-size: 1rem;
+  color: #8fa0ba;
+  line-height: 1.6;
 }
 
-/* 4. Tăng khoảng cách khi xuống dòng (Enter) */
 .pd-mc-spec-value p {
-  margin: 0 0 6px 0 !important; 
+  margin: 0 0 6px 0 !important;
 }
 .pd-mc-spec-value p:last-child {
   margin-bottom: 0 !important;
@@ -1530,9 +1839,176 @@
 
 /* Điện thoại Responsive */
 @media (max-width: 768px) {
-  .pd-mini-compare-wrapper { padding: 50px 0; }
-  .pd-mc-grid { grid-template-columns: 1fr !important; gap: 40px; }
-  .pd-mc-column { padding: 40px 25px; }
-  .pd-mc-title { font-size: 1.6rem; }
-  .pd-mc-image { height: 180px; }
+  .pd-mini-compare-wrapper {
+    padding: 50px 0;
+  }
+  .pd-mc-header-section {
+    margin-bottom: 40px;
+  }
+  .pd-mc-main-title {
+    font-size: 2.2rem;
+  }
+  .pd-mc-grid {
+    grid-template-columns: 1fr !important;
+    gap: 40px;
+  }
+
+  .pd-mc-content-wrapper {
+    padding: 50px 25px 40px 25px;
+  }
+  .pd-mc-title {
+    font-size: 1.6rem;
+  }
+  .pd-mc-image {
+    height: 180px;
+    margin-bottom: -20px;
+  }
+}
+/* =========================================
+   TITLE BLOCK (TIÊU ĐỀ ĐỘC LẬP)
+   ========================================= */
+.pd-title-block-container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-tb-main-title {
+  font-size: 3.5rem; /* Cực to, sắc nét giống DJI */
+  font-weight: 500;
+  margin-bottom: 15px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.pd-tb-sub-title {
+  font-size: 1.8rem;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Điện thoại Responsive */
+@media (max-width: 768px) {
+  .pd-tb-main-title { font-size: 2.2rem; }
+  .pd-tb-sub-title { font-size: 1.4rem; }
+}
+
+/* --- GIAO DIỆN BẢN MỚI: MODERN TABS (CLIENT) --- */
+.pd-acc-modern-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pd-acc-modern-content {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+}
+
+.pd-acc-modern-content.row-reverse {
+  flex-direction: row-reverse;
+}
+
+.pd-acc-modern-media {
+  flex: 1.2;
+  background-color: #111;
+  aspect-ratio: 16/9;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pd-acc-media-inner {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.15s ease-in-out;
+}
+.pd-acc-media-inner.fade-out { opacity: 0; }
+.pd-acc-media-inner.fade-in { opacity: 1; }
+.pd-acc-media-inner img, .pd-acc-media-inner video, .pd-acc-media-inner iframe {
+  width: 100%; height: 100%; object-fit: cover; border: none;
+}
+.pd-acc-no-media { display: flex; height: 100%; align-items: center; justify-content: center; color: #555; }
+
+.pd-acc-modern-text {
+  flex: 1;
+  text-align: left;
+  transition: opacity 0.15s ease-in-out;
+}
+.pd-acc-modern-text.fade-out { opacity: 0; }
+.pd-acc-modern-text.fade-in { opacity: 1; }
+
+.pd-acc-modern-title {
+  font-size: 2.2rem;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.pd-acc-modern-desc {
+  font-size: 1rem;
+  color: #bbbbbb;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.pd-acc-modern-btn {
+  display: inline-block;
+  background-color: #ffffff;
+  color: #000000;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+.pd-acc-modern-btn:hover { background-color: #e6e6e6; }
+
+/* Navigation Tabs */
+.pd-acc-modern-nav {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  border-top: 1px solid #333333;
+}
+
+.pd-acc-modern-tab {
+  background: none;
+  border: none;
+  color: #888888;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 20px 0;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.pd-acc-modern-tab:hover { color: #cccccc; }
+.pd-acc-modern-tab.active { color: #ffffff; }
+
+/* Line trắng ở trên cùng của nút Tab (Như hình mẫu) */
+.pd-acc-modern-tab.active::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .pd-acc-modern-content, .pd-acc-modern-content.row-reverse { flex-direction: column; gap: 30px; }
+  .pd-acc-modern-media, .pd-acc-modern-text { width: 100%; }
+  .pd-acc-modern-nav { flex-wrap: wrap; gap: 20px; }
 }
