@@ -807,7 +807,8 @@ export default function ListProducts() {
                                 >
                                   <FaCogs />
                                 </button>
-                                {/* --- NÚT THIẾT KẾ PAGE --- */}
+                                {/* --- NÚT THIẾT KẾ PAGE (ẩn nếu chỉ dùng để so sánh) --- */}
+                                {!item.comparison_only && (
                                 <button
                                   className="btn-icon-s"
                                   style={{
@@ -822,6 +823,7 @@ export default function ListProducts() {
                                 >
                                   <FaMagic />
                                 </button>
+                                )}
 
                                 <button
                                   className="btn-icon-s"

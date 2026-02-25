@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { MdOutlineReplay, MdKeyboardArrowDown } from "react-icons/md";
 import "./ProductDetail.css";
 import "./ProductSpecsHeader.css"; // Nếu ông có file này
@@ -1123,6 +1123,7 @@ const TitleBlockSection = ({ data, lang }) => {
 // --- COMPONENT CHÍNH ---
 const ProductDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { lang } = useLanguage();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1135,12 +1136,17 @@ const ProductDetail = () => {
     fetch(`${API_URL}/api/product-manager/layout/${id}`)
       .then((res) => res.json())
       .then((result) => {
+        // Sản phẩm chỉ dùng để so sánh → quay về trang sản phẩm
+        if (result.comparison_only) {
+          navigate('/product', { replace: true });
+          return;
+        }
         if (result.success)
           setSections(Array.isArray(result.data) ? result.data : []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [id]);
+  }, [id, navigate]);
 
   const rootItems = useMemo(
     () => sections.filter((s) => !s.parent_id),
