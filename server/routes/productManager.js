@@ -9,11 +9,15 @@ const { ProductItem, ProductCategory, SpecGroup, SpecItem } = require("../models
 // GET /api/product-manager - Lấy toàn bộ danh sách (Category + Items)
 router.get("/", async (req, res) => {
   try {
+    const includeComparisonOnly = req.query.includeComparisonOnly === 'true';
+    const itemWhere = includeComparisonOnly ? {} : { comparison_only: false };
     const data = await ProductCategory.findAll({
       include: [
         {
           model: ProductItem,
           as: "items",
+          where: itemWhere,
+          required: false,
           order: [["order", "ASC"]],
         },
       ],
@@ -63,10 +67,10 @@ router.delete("/category/:id", async (req, res) => {
 // POST /api/product-manager/item/save - Thêm/Sửa Sản phẩm
 router.post("/item/save", async (req, res) => {
   try {
-    const { id, name, link, series, image, order, categoryId } = req.body;
+    const { id, name, link, series, image, order, categoryId, comparison_only } = req.body;
     if (id) {
       await ProductItem.update(
-        { name, link, series, image, order, categoryId },
+        { name, link, series, image, order, categoryId, comparison_only: comparison_only || false },
         { where: { id } }
       );
     } else {
@@ -77,6 +81,7 @@ router.post("/item/save", async (req, res) => {
         image,
         order,
         categoryId,
+        comparison_only: comparison_only || false,
       });
     }
     res.json({ success: true, message: "Lưu sản phẩm thành công!" });

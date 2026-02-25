@@ -112,12 +112,13 @@ export default function ListProducts() {
     series: "",
     image: "",
     order: 0,
+    comparison_only: false,
   });
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/product-manager`);
+      const res = await fetch(`${API_URL}/api/product-manager?includeComparisonOnly=true`);
       const result = await res.json();
       if (result.success) setData(result.data);
     } catch (err) {
@@ -222,6 +223,7 @@ export default function ListProducts() {
         series: "",
         image: "",
         order: 0,
+        comparison_only: false,
       });
     }
   };
@@ -236,6 +238,7 @@ export default function ListProducts() {
       series: item.series || "",
       image: item.image || "",
       order: item.order || 0,
+      comparison_only: item.comparison_only || false,
     });
   };
 
@@ -687,6 +690,21 @@ export default function ListProducts() {
                         />
                       </div>
                     </div>
+                    <div className="comparison-only-row">
+                      <label className="comparison-only-label">
+                        <input
+                          type="checkbox"
+                          checked={itemFormData.comparison_only || false}
+                          onChange={(e) =>
+                            setItemFormData({
+                              ...itemFormData,
+                              comparison_only: e.target.checked,
+                            })
+                          }
+                        />
+                        Chỉ dùng để so sánh (không hiển thị trên menu sản phẩm)
+                      </label>
+                    </div>
                     <div className="form-footer-action">
                       <button
                         className="btn-save-item"
@@ -764,7 +782,12 @@ export default function ListProducts() {
                                   </div>
                                 )}
                                 <div className="item-details">
-                                  <span className="item-name">{item.name}</span>
+                                  <span className="item-name">
+                                    {item.name}
+                                    {item.comparison_only && (
+                                      <span className="badge-comparison-only" title="Chỉ dùng để so sánh">SS</span>
+                                    )}
+                                  </span>
                                   <span className="item-link">{item.link}</span>
                                 </div>
                               </div>

@@ -30,6 +30,12 @@ const ProductItem = sequelize.define(
       allowNull: true,
       defaultValue: null,
     },
+    // Sản phẩm chỉ dùng để so sánh (không hiển thị trên menu sản phẩm)
+    comparison_only: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     tableName: "ProductItems",

@@ -68,6 +68,8 @@ router.get('/', async (req, res) => {
         model: ProductItem,
         as: 'items', // Phải khớp với alias trong ProductItem.js (ProductCategory.hasMany(..., { as: 'items' }))
         attributes: ['name', 'link'], 
+        where: { comparison_only: false },
+        required: false,
         order: [['order', 'ASC']] // Sắp xếp sản phẩm con
       }],
       order: [['order', 'ASC']] // Sắp xếp danh mục cha
