@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import './ProductSpecs.css';
 import ProductHeader from './ProductHeader';
 import { useLanguage } from '../../context/LanguageContext';
 
 const ProductSpecs = () => {
   const { productId } = useParams();
+  const navigate = useNavigate();
   const { lang } = useLanguage();
   const [specGroups, setSpecGroups] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +14,19 @@ const ProductSpecs = () => {
 
   // API base URL
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+  // Kiểm tra sản phẩm chỉ dùng để so sánh
+  useEffect(() => {
+    const checkProduct = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/products/items/${productId}`);
+        if (res.status === 403) {
+          navigate('/product', { replace: true });
+        }
+      } catch (e) { /* ignore */ }
+    };
+    if (productId) checkProduct();
+  }, [productId, API_BASE_URL, navigate]);
 
   // Helper: lấy giá trị theo ngôn ngữ, fallback sang ngôn ngữ còn lại
   const t = (vi, en) => {

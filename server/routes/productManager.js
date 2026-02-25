@@ -110,8 +110,14 @@ router.get("/layout/:id", async (req, res) => {
       return res.status(400).json({ success: false });
 
     const item = await ProductItem.findByPk(id, {
-      attributes: ["layout_data"],
+      attributes: ["layout_data", "comparison_only"],
     });
+
+    // Sản phẩm chỉ dùng để so sánh không có trang chi tiết
+    if (item?.comparison_only) {
+      return res.json({ success: false, comparison_only: true, data: [] });
+    }
+
     res.json({ success: true, data: item?.layout_data || [] });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
