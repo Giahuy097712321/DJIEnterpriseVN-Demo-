@@ -26,7 +26,7 @@ const ProductSpecs = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `${API_BASE_URL}/api/specs/products/${productId}`
+          `${API_BASE_URL}/api/specs/products/${productId}?view=specs`
         );
         
         if (!response.ok) {

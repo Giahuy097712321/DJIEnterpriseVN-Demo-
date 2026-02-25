@@ -22,6 +22,14 @@ const SpecGroupType = sequelize.define(
       type: DataTypes.INTEGER, 
       defaultValue: 0 
     },
+    show_on_comparison: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true
+    },
+    show_on_specs: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true
+    },
   },
   {
     tableName: "spec_group_types",

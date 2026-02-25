@@ -15,6 +15,10 @@ import {
   FaGripVertical,
   FaFlag,
   FaGlobe,
+  FaEye,
+  FaEyeSlash,
+  FaExchangeAlt,
+  FaClipboardList,
 } from "react-icons/fa";
 import "./SpecsManager.css";
 
@@ -328,6 +332,75 @@ export default function SpecsManager() {
     } catch (err) {
       console.error(err);
       toast.error("Lỗi khi xóa thông số");
+    }
+  };
+
+  // Toggle visibility for groups (per-product)
+  const handleToggleGroupVisibility = async (groupId, field) => {
+    const group = groups.find((g) => g.group_id === groupId);
+    if (!group) return;
+
+    const newValue = group[field] === false ? true : false;
+
+    try {
+      const res = await fetch(`${API_URL}/api/specs/groups/${groupId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: newValue }),
+      });
+
+      if (!res.ok) throw new Error("Lỗi cập nhật");
+
+      // Update local state
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.group_id === groupId ? { ...g, [field]: newValue } : g
+        )
+      );
+      toast.success("Cập nhật thành công!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi cập nhật");
+    }
+  };
+
+  // Toggle visibility for items (per-product)
+  const handleToggleItemVisibility = async (specId, field) => {
+    // Find item in groups
+    let item = null;
+    for (const group of groups) {
+      const found = group.items?.find((i) => i.spec_id === specId);
+      if (found) {
+        item = found;
+        break;
+      }
+    }
+    if (!item) return;
+
+    const newValue = item[field] === false ? true : false;
+
+    try {
+      const res = await fetch(`${API_URL}/api/specs/items/${specId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: newValue }),
+      });
+
+      if (!res.ok) throw new Error("Lỗi cập nhật");
+
+      // Update local state
+      setGroups((prev) =>
+        prev.map((g) => ({
+          ...g,
+          items: g.items?.map((i) =>
+            i.spec_id === specId ? { ...i, [field]: newValue } : i
+          ),
+        }))
+      );
+      toast.success("Cập nhật thành công!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi cập nhật");
     }
   };
 
@@ -695,6 +768,20 @@ export default function SpecsManager() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
+                    className={`spec-btn-toggle ${group.show_on_comparison !== false ? "active" : ""}`}
+                    onClick={() => handleToggleGroupVisibility(group.group_id, "show_on_comparison")}
+                    title={group.show_on_comparison !== false ? "Hiển thị trang So sánh - Click để ẩn" : "Ẩn trang So sánh - Click để hiển thị"}
+                  >
+                    <FaExchangeAlt />
+                  </button>
+                  <button
+                    className={`spec-btn-toggle ${group.show_on_specs !== false ? "active" : ""}`}
+                    onClick={() => handleToggleGroupVisibility(group.group_id, "show_on_specs")}
+                    title={group.show_on_specs !== false ? "Hiển thị trang Thông số - Click để ẩn" : "Ẩn trang Thông số - Click để hiển thị"}
+                  >
+                    <FaClipboardList />
+                  </button>
+                  <button
                     className="spec-btn-icon"
                     onClick={() => handleAddItemClick(group.group_id)}
                     title="Thêm thông số"
@@ -750,6 +837,12 @@ export default function SpecsManager() {
                           <th>
                             <FaGlobe className="lang-icon en" /> Giá trị (EN)
                           </th>
+                          <th style={{ width: "50px" }} title="So sánh">
+                            <FaExchangeAlt />
+                          </th>
+                          <th style={{ width: "50px" }} title="Thông số">
+                            <FaClipboardList />
+                          </th>
                           <th style={{ width: "100px" }}>Thao tác</th>
                         </tr>
                       </thead>
@@ -792,6 +885,24 @@ export default function SpecsManager() {
                               {item.spec_value_en || (
                                 <span className="spec-empty-text">—</span>
                               )}
+                            </td>
+                            <td className="spec-td-toggle">
+                              <button
+                                className={`spec-btn-toggle-sm ${item.show_on_comparison !== false ? "active" : ""}`}
+                                onClick={() => handleToggleItemVisibility(item.spec_id, "show_on_comparison")}
+                                title={item.show_on_comparison !== false ? "Hiển thị - Click để ẩn" : "Ẩn - Click để hiển thị"}
+                              >
+                                {item.show_on_comparison !== false ? <FaEye /> : <FaEyeSlash />}
+                              </button>
+                            </td>
+                            <td className="spec-td-toggle">
+                              <button
+                                className={`spec-btn-toggle-sm ${item.show_on_specs !== false ? "active" : ""}`}
+                                onClick={() => handleToggleItemVisibility(item.spec_id, "show_on_specs")}
+                                title={item.show_on_specs !== false ? "Hiển thị - Click để ẩn" : "Ẩn - Click để hiển thị"}
+                              >
+                                {item.show_on_specs !== false ? <FaEye /> : <FaEyeSlash />}
+                              </button>
                             </td>
                             <td className="spec-td-actions">
                               <button
