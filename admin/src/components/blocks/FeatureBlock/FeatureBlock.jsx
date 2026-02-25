@@ -587,6 +587,7 @@ const FeatureBlock = ({ section, index, onUpdate, onDelete, onUpload, currentLan
 
             <div style={{ marginBottom: "15px", backgroundColor: "#fff" }}>
               <ReactQuill
+                key={headerDescKey}
                 theme="snow"
                 value={section[headerDescKey] || ""}
                 onChange={(content) => onUpdate(index, headerDescKey, content)}

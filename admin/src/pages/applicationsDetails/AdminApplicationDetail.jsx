@@ -7,7 +7,9 @@ import {
   FaTrash,
   FaDesktop,
   FaLock,
-  FaExclamationTriangle
+  FaExclamationTriangle,
+  FaFlag,
+  FaGlobe
 } from "react-icons/fa";
 
 // Import CSS
@@ -29,16 +31,48 @@ const AdminApplicationDetail = () => {
     const fetchData = async () => {
       try {
         const res = await fetch(
-          `${API_URL}/api/applications/details/${subSlug}`
+          `${API_URL}/api/industries/details/${subSlug}`
         );
         const result = await res.json();
         if (result.success) {
           const data = result.data;
           
+          // 1. FIX: Đảm bảo ID tồn tại (Map _id sang id nếu cần)
+          if (!data.id && data._id) data.id = data._id;
+
+          // 2. FALLBACK: Nếu vẫn không có ID, tìm trong danh sách tổng
+          if (data.id === undefined || data.id === null) {
+            try {
+              const listRes = await fetch(`${API_URL}/api/industries`);
+              const listResult = await listRes.json();
+              if (listResult.success && Array.isArray(listResult.data)) {
+                // Hàm đệ quy tìm ID theo slug
+                const findIdBySlug = (items, targetSlug) => {
+                  for (const item of items) {
+                    if (item.slug === targetSlug) return item.id;
+                    const children = item.children || item.items || item.content || [];
+                    if (children.length > 0) {
+                      const found = findIdBySlug(children, targetSlug);
+                      if (found) return found;
+                    }
+                  }
+                  return null;
+                };
+                const foundId = findIdBySlug(listResult.data, subSlug);
+                if (foundId) data.id = foundId;
+              }
+            } catch (e) {
+              console.error("Lỗi tìm ID dự phòng:", e);
+            }
+          }
+
           // Chuẩn hóa dữ liệu
           if (!data.painpoints) data.painpoints = [];
+          if (!data.painpoints_en) data.painpoints_en = [];
           if (!data.advantages) data.advantages = [];
+          if (!data.advantages_en) data.advantages_en = [];
           if (!data.solutions) data.solutions = [];
+          // Đảm bảo solutions có đủ trường _en
 
           setFormData(data);
           if (data.solutions.length > 0) setActiveTab(data.solutions[0].id);
@@ -74,20 +108,35 @@ const AdminApplicationDetail = () => {
     setFormData((prev) => ({ ...prev, [type]: newList }));
   };
 
+  // Thêm item vào mảng (Đồng bộ cả VI và EN)
   const addArrayItem = (type) => {
     if (isLocked) return;
-    setFormData((prev) => ({
-      ...prev,
-      [type]: [...prev[type], "Nội dung mới..."],
-    }));
+    setFormData((prev) => {
+      const newState = { ...prev };
+      // Thêm vào mảng chính (VI)
+      newState[type] = [...prev[type], "Nội dung mới..."];
+      
+      // Thêm vào mảng EN tương ứng
+      const enType = `${type}_en`;
+      newState[enType] = [...(prev[enType] || []), "New content..."];
+      
+      return newState;
+    });
   };
 
+  // Xóa item khỏi mảng (Đồng bộ cả VI và EN)
   const removeArrayItem = (type, index) => {
     if (isLocked) return;
-    setFormData((prev) => ({
-      ...prev,
-      [type]: formData[type].filter((_, i) => i !== index),
-    }));
+    setFormData((prev) => {
+      const newState = { ...prev };
+      newState[type] = prev[type].filter((_, i) => i !== index);
+      
+      const enType = `${type}_en`;
+      if (prev[enType]) {
+        newState[enType] = prev[enType].filter((_, i) => i !== index);
+      }
+      return newState;
+    });
   };
 
   // --- SOLUTIONS HANDLERS ---
@@ -109,7 +158,7 @@ const AdminApplicationDetail = () => {
     const newSols = [...formData.solutions];
 
     if (arrayName === "features") {
-      newSols[currentSolIndex].features[index] = value;
+      // Logic cũ, giờ dùng handleSolFeatureChange riêng
     } else {
       if (!newSols[currentSolIndex].details)
         newSols[currentSolIndex].details = { payload: [], workflow: [] };
@@ -124,16 +173,56 @@ const AdminApplicationDetail = () => {
     setFormData((prev) => ({ ...prev, solutions: newSols }));
   };
 
+  // Xử lý Features trong Solution (Song ngữ)
+  const handleSolFeatureChange = (index, lang, value) => {
+    if (isLocked || !currentSol) return;
+    const newSols = [...formData.solutions];
+    const sol = newSols[currentSolIndex];
+    
+    if (lang === 'vi') {
+      const newFeatures = [...(sol.features || [])];
+      newFeatures[index] = value;
+      sol.features = newFeatures;
+    } else {
+      const newFeaturesEn = [...(sol.features_en || [])];
+      newFeaturesEn[index] = value;
+      sol.features_en = newFeaturesEn;
+    }
+    setFormData((prev) => ({ ...prev, solutions: newSols }));
+  };
+
+  const addSolFeature = () => {
+    if (isLocked || !currentSol) return;
+    const newSols = [...formData.solutions];
+    const sol = newSols[currentSolIndex];
+    sol.features = [...(sol.features || []), "Tính năng mới"];
+    sol.features_en = [...(sol.features_en || []), "New feature"];
+    setFormData((prev) => ({ ...prev, solutions: newSols }));
+  };
+
+  const removeSolFeature = (index) => {
+    if (isLocked || !currentSol) return;
+    const newSols = [...formData.solutions];
+    const sol = newSols[currentSolIndex];
+    sol.features = (sol.features || []).filter((_, i) => i !== index);
+    sol.features_en = (sol.features_en || []).filter((_, i) => i !== index);
+    setFormData((prev) => ({ ...prev, solutions: newSols }));
+  };
+
   const addSol = () => {
     if (isLocked) return;
     const newId = `new-${Date.now()}`;
     const newSol = {
       id: newId,
       tabLabel: "Giải pháp Mới",
+      tabLabel_en: "New Solution",
       title: "Tiêu đề...",
+      title_en: "Title...",
       desc: "Mô tả...",
+      desc_en: "Description...",
       bgImage: "",
       features: [],
+      features_en: [],
       details: { drone: {}, payload: [], workflow: [] },
     };
     setFormData((prev) => ({
@@ -155,10 +244,18 @@ const AdminApplicationDetail = () => {
   // --- SAVE ---
   const handleSave = async () => {
     if (isLocked) return;
+
+    // FIX: Kiểm tra ID trước khi gọi API
+    const idToUpdate = (formData.id !== undefined && formData.id !== null) ? formData.id : formData._id;
+    if (idToUpdate === undefined || idToUpdate === null) {
+      toast.error("Lỗi: Không tìm thấy ID của bản ghi này. Vui lòng tải lại trang.");
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch(
-        `${API_URL}/api/applications/update/${formData.id}`,
+        `${API_URL}/api/industries/update/${idToUpdate}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -229,7 +326,7 @@ const AdminApplicationDetail = () => {
           <div className="editor-card">
             <h3 className="card-title">Phần mở đầu (Hero Section)</h3>
             <div className="form-group">
-              <label>Tiêu đề lớn</label>
+              <label><FaFlag color="#d93025"/> Tiêu đề lớn (VI)</label>
               <input
                 className="form-control"
                 value={formData.hero.title}
@@ -238,12 +335,30 @@ const AdminApplicationDetail = () => {
               />
             </div>
             <div className="form-group">
-              <label>Mô tả ngắn</label>
+              <label><FaGlobe color="#1890ff"/> Tiêu đề lớn (EN)</label>
+              <input
+                className="form-control"
+                value={formData.hero.title_en || ""}
+                onChange={(e) => handleHeroChange("title_en", e.target.value)}
+                disabled={isLocked}
+              />
+            </div>
+            <div className="form-group">
+              <label><FaFlag color="#d93025"/> Mô tả ngắn (VI)</label>
               <textarea
                 className="form-control"
                 value={formData.hero.subtitle}
                 onChange={(e) => handleHeroChange("subtitle", e.target.value)}
                 disabled={isLocked} // KHÓA INPUT
+              />
+            </div>
+            <div className="form-group">
+              <label><FaGlobe color="#1890ff"/> Mô tả ngắn (EN)</label>
+              <textarea
+                className="form-control"
+                value={formData.hero.subtitle_en || ""}
+                onChange={(e) => handleHeroChange("subtitle_en", e.target.value)}
+                disabled={isLocked}
               />
             </div>
             <div className="form-group">
@@ -268,13 +383,25 @@ const AdminApplicationDetail = () => {
                 </label>
                 {formData.painpoints.map((item, i) => (
                   <div key={i} className="dynamic-list-item">
-                    <textarea
-                      className="form-control"
-                      rows={2}
-                      value={item}
-                      onChange={(e) => handleArrayChange("painpoints", i, e.target.value)}
-                      disabled={isLocked} // KHÓA INPUT
-                    />
+                    <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 5}}>
+                      <textarea
+                        className="form-control"
+                        rows={2}
+                        value={item}
+                        onChange={(e) => handleArrayChange("painpoints", i, e.target.value)}
+                        disabled={isLocked}
+                        placeholder="Tiếng Việt..."
+                      />
+                      <textarea
+                        className="form-control"
+                        rows={2}
+                        value={formData.painpoints_en?.[i] || ""}
+                        onChange={(e) => handleArrayChange("painpoints_en", i, e.target.value)}
+                        disabled={isLocked}
+                        placeholder="English..."
+                        style={{background: '#f0f5ff'}}
+                      />
+                    </div>
                     {!isLocked && (
                       <button className="btn-icon" onClick={() => removeArrayItem("painpoints", i)}>
                         <FaTrash />
@@ -294,13 +421,25 @@ const AdminApplicationDetail = () => {
                 </label>
                 {formData.advantages.map((item, i) => (
                   <div key={i} className="dynamic-list-item">
-                    <textarea
-                      className="form-control"
-                      rows={2}
-                      value={item}
-                      onChange={(e) => handleArrayChange("advantages", i, e.target.value)}
-                      disabled={isLocked} // KHÓA INPUT
-                    />
+                    <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 5}}>
+                      <textarea
+                        className="form-control"
+                        rows={2}
+                        value={item}
+                        onChange={(e) => handleArrayChange("advantages", i, e.target.value)}
+                        disabled={isLocked}
+                        placeholder="Tiếng Việt..."
+                      />
+                      <textarea
+                        className="form-control"
+                        rows={2}
+                        value={formData.advantages_en?.[i] || ""}
+                        onChange={(e) => handleArrayChange("advantages_en", i, e.target.value)}
+                        disabled={isLocked}
+                        placeholder="English..."
+                        style={{background: '#f0f5ff'}}
+                      />
+                    </div>
                     {!isLocked && (
                       <button className="btn-icon" onClick={() => removeArrayItem("advantages", i)}>
                         <FaTrash />
@@ -356,30 +495,59 @@ const AdminApplicationDetail = () => {
                 )}
 
                 <div className="form-group">
-                  <label>Tên Tab</label>
-                  <input
-                    className="form-control"
-                    value={currentSol.tabLabel}
-                    onChange={(e) => handleSolChange("tabLabel", e.target.value)}
-                    disabled={isLocked}
-                  />
+                  <label>Tên Tab (VI / EN)</label>
+                  <div style={{display: 'flex', gap: 10}}>
+                    <input
+                      className="form-control"
+                      value={currentSol.tabLabel}
+                      onChange={(e) => handleSolChange("tabLabel", e.target.value)}
+                      disabled={isLocked}
+                      placeholder="Tên Tab (VI)"
+                    />
+                    <input
+                      className="form-control"
+                      value={currentSol.tabLabel_en || ""}
+                      onChange={(e) => handleSolChange("tabLabel_en", e.target.value)}
+                      disabled={isLocked}
+                      placeholder="Tab Name (EN)"
+                      style={{background: '#f0f5ff'}}
+                    />
+                  </div>
                 </div>
                 <div className="form-group">
-                  <label>Tiêu đề giải pháp</label>
+                  <label>Tiêu đề giải pháp (VI / EN)</label>
                   <input
                     className="form-control"
                     value={currentSol.title}
                     onChange={(e) => handleSolChange("title", e.target.value)}
                     disabled={isLocked}
+                    style={{marginBottom: 5}}
+                  />
+                  <input
+                    className="form-control"
+                    value={currentSol.title_en || ""}
+                    onChange={(e) => handleSolChange("title_en", e.target.value)}
+                    disabled={isLocked}
+                    placeholder="Title (EN)"
+                    style={{background: '#f0f5ff'}}
                   />
                 </div>
                 <div className="form-group">
-                  <label>Mô tả giải pháp</label>
+                  <label>Mô tả giải pháp (VI / EN)</label>
                   <textarea
                     className="form-control"
                     value={currentSol.desc}
                     onChange={(e) => handleSolChange("desc", e.target.value)}
                     disabled={isLocked}
+                    style={{marginBottom: 5}}
+                  />
+                  <textarea
+                    className="form-control"
+                    value={currentSol.desc_en || ""}
+                    onChange={(e) => handleSolChange("desc_en", e.target.value)}
+                    disabled={isLocked}
+                    placeholder="Description (EN)"
+                    style={{background: '#f0f5ff'}}
                   />
                 </div>
                 <div className="form-group">
@@ -397,24 +565,27 @@ const AdminApplicationDetail = () => {
                   <label>Danh sách tính năng</label>
                   {currentSol.features?.map((f, i) => (
                     <div key={i} className="dynamic-list-item">
-                      <input
-                        className="form-control"
-                        value={f}
-                        onChange={(e) => {
-                          if(isLocked) return;
-                          const newFeatures = [...currentSol.features];
-                          newFeatures[i] = e.target.value;
-                          handleSolChange("features", newFeatures);
-                        }}
-                        disabled={isLocked}
-                      />
+                      <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 5}}>
+                        <input
+                          className="form-control"
+                          value={f}
+                          onChange={(e) => handleSolFeatureChange(i, 'vi', e.target.value)}
+                          disabled={isLocked}
+                          placeholder="Tính năng (VI)"
+                        />
+                        <input
+                          className="form-control"
+                          value={currentSol.features_en?.[i] || ""}
+                          onChange={(e) => handleSolFeatureChange(i, 'en', e.target.value)}
+                          disabled={isLocked}
+                          placeholder="Feature (EN)"
+                          style={{background: '#f0f5ff'}}
+                        />
+                      </div>
                       {!isLocked && (
                         <button
                           className="btn-icon"
-                          onClick={() => {
-                            const newFeatures = currentSol.features.filter((_, idx) => idx !== i);
-                            handleSolChange("features", newFeatures);
-                          }}
+                          onClick={() => removeSolFeature(i)}
                         >
                           <FaTrash />
                         </button>
@@ -424,7 +595,7 @@ const AdminApplicationDetail = () => {
                   {!isLocked && (
                     <button
                       className="btn-add-mini"
-                      onClick={() => handleSolChange("features", [...(currentSol.features || []), "Tính năng mới"])}
+                      onClick={addSolFeature}
                     >
                       + Thêm tính năng
                     </button>

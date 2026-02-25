@@ -54,8 +54,8 @@ const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload, currentLang
 
   // 2. Logic cảnh báo thiếu dịch
   const isMissingCurrent = currentLang === 'en'
-    ? (!!section.title_vi && !section.title_en)
-    : (!!section.title_en && !section.title_vi);
+    ? ((!!section.title_vi && !section.title_en) || (!!section.description_vi && !section.description_en))
+    : ((!!section.title_en && !section.title_vi) || (!!section.description_en && !section.description_vi));
 
   return (
     <div className="pb-section-card" style={{ border: isMissingCurrent ? '1px solid #ef4444' : '1px solid #e2e8f0' }}>
@@ -98,6 +98,7 @@ const ZigZagBlock = ({ section, index, onUpdate, onDelete, onUpload, currentLang
           <label className="pb-label">NỘI DUNG ({currentLang.toUpperCase()})</label>
           <div className="pb-quill-wrapper">
             <ReactQuill
+              key={descKey}
               theme="snow"
               value={section[descKey] || ""}
               onChange={(val) => onUpdate(index, descKey, val)}
