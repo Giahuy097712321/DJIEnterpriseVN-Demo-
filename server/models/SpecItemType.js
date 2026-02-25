@@ -12,7 +12,6 @@ const SpecItemType = sequelize.define(
     spec_title_vi: { 
       type: DataTypes.STRING(255), 
       allowNull: false,
-      unique: true
     },
     spec_title_en: { 
       type: DataTypes.STRING(255), 
