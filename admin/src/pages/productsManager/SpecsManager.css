@@ -741,3 +741,74 @@
   margin-top: 2px;
   font-style: italic;
 }
+
+/* ─── TOGGLE BUTTONS (Group) ──────────────────────────── */
+.spec-btn-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-header);
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+}
+
+.spec-btn-toggle:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+.spec-btn-toggle.active {
+  background: rgba(40, 167, 69, 0.12);
+  border-color: #28a745;
+  color: #28a745;
+}
+
+.spec-btn-toggle.active:hover {
+  background: rgba(220, 53, 69, 0.12);
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+/* ─── TOGGLE BUTTONS (Item - Smaller) ─────────────────── */
+.spec-td-toggle {
+  text-align: center;
+  padding: 4px !important;
+}
+
+.spec-btn-toggle-sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-header);
+  color: var(--text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 11px;
+}
+
+.spec-btn-toggle-sm:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+.spec-btn-toggle-sm.active {
+  background: rgba(40, 167, 69, 0.12);
+  border-color: #28a745;
+  color: #28a745;
+}
+
+.spec-btn-toggle-sm.active:hover {
+  background: rgba(220, 53, 69, 0.12);
+  border-color: #dc3545;
+  color: #dc3545;
+}

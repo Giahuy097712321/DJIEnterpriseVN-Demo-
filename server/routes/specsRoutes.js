@@ -99,23 +99,70 @@ router.get('/items', async (req, res) => {
 // ============================================================
 // 3. LẤY TOÀN BỘ SPECS CỦA MỘT SẢN PHẨM (groups + items)
 //    GET /api/specs/products/:product_id
+//    Query params:
+//      - view=comparison : chỉ lấy specs có show_on_comparison = true (cả global và per-product)
+//      - view=specs : chỉ lấy specs có show_on_specs = true (cả global và per-product)
+//      - (không có view) : lấy tất cả (cho admin)
 // ============================================================
 router.get('/products/:product_id', async (req, res) => {
     try {
         const { product_id } = req.params;
+        const { view } = req.query;
+
+        // Build where clause for groups (per-product filtering)
+        const groupWhere = { product_id };
+        // Build where clause for group types (global filtering)
+        const groupTypeWhere = {};
+        
+        if (view === 'comparison') {
+            groupWhere.show_on_comparison = true;
+            groupTypeWhere.show_on_comparison = true;
+        } else if (view === 'specs') {
+            groupWhere.show_on_specs = true;
+            groupTypeWhere.show_on_specs = true;
+        }
+
+        // Build where clause for items (per-product filtering)
+        const itemWhere = {};
+        // Build where clause for item types (global filtering)
+        const itemTypeWhere = {};
+        
+        if (view === 'comparison') {
+            itemWhere.show_on_comparison = true;
+            itemTypeWhere.show_on_comparison = true;
+        } else if (view === 'specs') {
+            itemWhere.show_on_specs = true;
+            itemTypeWhere.show_on_specs = true;
+        }
 
         const groups = await SpecGroup.findAll({
-            where: { product_id },
-            include: [{ model: SpecGroupType, as: 'group_type' }],
+            where: groupWhere,
+            include: [{ 
+                model: SpecGroupType, 
+                as: 'group_type',
+                where: Object.keys(groupTypeWhere).length > 0 ? groupTypeWhere : undefined,
+            }],
             order: [['sort_order', 'ASC']]
         });
 
         const groupIds = groups.map(g => g.group_id);
 
+        // Build items where clause
+        const itemsWhereClause = { group_id: { [Op.in]: groupIds } };
+        if (view === 'comparison') {
+            itemsWhereClause.show_on_comparison = true;
+        } else if (view === 'specs') {
+            itemsWhereClause.show_on_specs = true;
+        }
+
         const items = groupIds.length > 0
             ? await SpecItem.findAll({
-                where: { group_id: { [Op.in]: groupIds } },
-                include: [{ model: SpecItemType, as: 'item_type' }],
+                where: itemsWhereClause,
+                include: [{ 
+                    model: SpecItemType, 
+                    as: 'item_type',
+                    where: Object.keys(itemTypeWhere).length > 0 ? itemTypeWhere : undefined,
+                }],
                 order: [['sort_order', 'ASC']]
             })
             : [];
@@ -247,7 +294,7 @@ router.post('/items', async (req, res) => {
 router.put('/groups/:group_id', async (req, res) => {
     try {
         const { group_id } = req.params;
-        const { group_type_id, sort_order } = req.body;
+        const { group_type_id, sort_order, show_on_comparison, show_on_specs } = req.body;
 
         const group = await SpecGroup.findOne({ where: { group_id } });
         if (!group) {
@@ -264,7 +311,9 @@ router.put('/groups/:group_id', async (req, res) => {
 
         await group.update({
             group_type_id: group_type_id !== undefined ? group_type_id : group.group_type_id,
-            sort_order: sort_order !== undefined ? sort_order : group.sort_order
+            sort_order: sort_order !== undefined ? sort_order : group.sort_order,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : group.show_on_comparison,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : group.show_on_specs
         });
 
         // Include group_type relationship khi trả về
@@ -288,7 +337,7 @@ router.put('/groups/:group_id', async (req, res) => {
 router.put('/items/:spec_id', async (req, res) => {
     try {
         const { spec_id } = req.params;
-        const { spec_item_type_id, spec_value_vi, spec_value_en, sort_order } = req.body;
+        const { spec_item_type_id, spec_value_vi, spec_value_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
         const item = await SpecItem.findOne({ where: { spec_id } });
         if (!item) {
@@ -307,7 +356,9 @@ router.put('/items/:spec_id', async (req, res) => {
             spec_item_type_id: spec_item_type_id !== undefined ? spec_item_type_id : item.spec_item_type_id,
             spec_value_vi: spec_value_vi !== undefined ? spec_value_vi : item.spec_value_vi,
             spec_value_en: spec_value_en !== undefined ? spec_value_en : item.spec_value_en,
-            sort_order: sort_order !== undefined ? sort_order : item.sort_order
+            sort_order: sort_order !== undefined ? sort_order : item.sort_order,
+            show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : item.show_on_comparison,
+            show_on_specs: show_on_specs !== undefined ? show_on_specs : item.show_on_specs
         });
 
         // Include item_type relationship khi trả về
@@ -426,20 +477,34 @@ router.get('/compare', async (req, res) => {
             raw: true,
         });
 
-        // 2. Lấy tất cả spec groups của các sản phẩm
+        // 2. Lấy tất cả spec groups của các sản phẩm (chỉ lấy specs có show_on_comparison = true ở cả global và per-product)
         const groups = await SpecGroup.findAll({
-            where: { product_id: { [Op.in]: productIds } },
-            include: [{ model: SpecGroupType, as: 'group_type' }],
+            where: { 
+                product_id: { [Op.in]: productIds },
+                show_on_comparison: true
+            },
+            include: [{ 
+                model: SpecGroupType, 
+                as: 'group_type',
+                where: { show_on_comparison: true }
+            }],
             order: [['sort_order', 'ASC']],
         });
 
         const groupIds = groups.map(g => g.group_id);
 
-        // 3. Lấy tất cả spec items
+        // 3. Lấy tất cả spec items (chỉ lấy specs có show_on_comparison = true ở cả global và per-product)
         const items = groupIds.length > 0
             ? await SpecItem.findAll({
-                where: { group_id: { [Op.in]: groupIds } },
-                include: [{ model: SpecItemType, as: 'item_type' }],
+                where: { 
+                    group_id: { [Op.in]: groupIds },
+                    show_on_comparison: true
+                },
+                include: [{ 
+                    model: SpecItemType, 
+                    as: 'item_type',
+                    where: { show_on_comparison: true }
+                }],
                 order: [['sort_order', 'ASC']],
             })
             : [];
@@ -472,15 +537,21 @@ router.get('/compare', async (req, res) => {
             }
         }
 
-        // 5. Lấy thông tin group types và item types đã sử dụng
+        // 5. Lấy thông tin group types và item types đã sử dụng (chỉ lấy show_on_comparison = true)
         const groupTypesUsed = await SpecGroupType.findAll({
-            where: { group_type_id: { [Op.in]: [...allGroupTypeIds] } },
+            where: { 
+                group_type_id: { [Op.in]: [...allGroupTypeIds] },
+                show_on_comparison: true
+            },
             order: [['sort_order', 'ASC']],
             raw: true,
         });
 
         const itemTypesUsed = await SpecItemType.findAll({
-            where: { spec_item_type_id: { [Op.in]: [...allItemTypeIds] } },
+            where: { 
+                spec_item_type_id: { [Op.in]: [...allItemTypeIds] },
+                show_on_comparison: true
+            },
             order: [['sort_order', 'ASC']],
             raw: true,
         });
