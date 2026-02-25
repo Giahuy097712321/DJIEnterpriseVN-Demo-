@@ -35,7 +35,7 @@ const GroupTypeItemType = sequelize.define(
     timestamps: false,
     indexes: [
       {
-        unique: true,
+        
         fields: ["group_type_id", "spec_item_type_id"],
       },
     ],
