@@ -573,7 +573,7 @@
 /* --- 4. SẢN PHẨM LIÊN QUAN (PAYLOADS) --- */
 .pd-hero-related-container {
   margin-top: 50px;
-  max-width: 1200px; /* Khóa chiều rộng của Payload ở 1200px, không cho nó bị tràn viền theo ảnh */
+  max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
   width: 100%;
@@ -590,67 +590,97 @@
 
 .pd-hero-related-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+  gap: 24px;
+  /* Số cột đã được CSS Inline bên JSX quản lý tự động */
 }
 
 .pd-hero-related-card {
-  background: #111111;
+  background: #181818; /* Nền xám đen chuẩn như ảnh mẫu */
   padding: 40px 30px;
-  border-radius: 0;
+  border-radius: 4px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row; /* Dàn hàng ngang: Chữ trái - Ảnh phải */
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
   transition: transform 0.3s ease, background 0.3s ease;
 }
 
 .pd-hero-related-card:hover {
   transform: translateY(-5px);
-  background: #181818;
+  background: #222222;
+}
+
+.pd-hero-related-text-content {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .pd-hero-related-img {
-  width: 100%;
+  flex: 0.8;
   height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 30px;
 }
 
 .pd-hero-related-img img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4)); /* Đổ bóng cho payload nổi bật */
 }
 
 .pd-hero-related-title {
   color: #ffffff;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 12px;
 }
 
 .pd-hero-related-text {
-  color: #888888;
-  font-size: 0.9rem;
+  color: #cccccc;
+  font-size: 0.95rem;
   line-height: 1.6;
   margin-bottom: 25px;
-  flex-grow: 1; /* Đẩy thẻ a xuống cuối cùng */
 }
 
 .pd-hero-related-link {
-  color: #ffffff;
-  font-size: 0.9rem;
-  font-weight: 700;
+  color: #3b82f6; /* Màu xanh nước biển đặc trưng cho link */
+  font-size: 0.95rem;
+  font-weight: 600;
   text-decoration: none;
   transition: color 0.3s;
 }
 
 .pd-hero-related-link:hover {
-  color: #e59934;
+  color: #60a5fa;
 }
 
+/* ĐIỆN THOẠI RESPONSIVE (Cho Payload) */
+@media (max-width: 900px) {
+  .pd-hero-related-grid {
+    grid-template-columns: 1fr !important; /* Luôn ép về 1 cột trên iPad/Điện thoại */
+  }
+}
+
+@media (max-width: 600px) {
+  .pd-hero-related-card {
+    flex-direction: column-reverse; /* Đẩy ảnh lên trên chữ */
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .pd-hero-related-text-content {
+    align-items: center;
+    text-align: center;
+  }
+  .pd-hero-related-img {
+    margin-bottom: 20px;
+  }
+}
 /* --- 5. ĐIỆN THOẠI RESPONSIVE --- */
 @media (max-width: 768px) {
   .pd-hero-main-title { font-size: 2.2rem; }
@@ -1133,6 +1163,7 @@
   .pd-grid-feature-list { grid-template-columns: 1fr; /* Thành 1 cột */ }
   .pd-grid-content { padding: 25px 20px; }
 }
+
 /* =========================================
    ANIMATIONS & RESPONSIVE
    ========================================= */
@@ -1198,26 +1229,41 @@
 .pd-hero-features-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 30px;
-  margin-top: 30px;
+  margin-top: 40px;
+  /* Số cột đã được chèn tự động qua inline style bên JSX */
 }
 
-/* Nếu chọn layout split (Trái/Phải) */
+/* Bỏ ép 2 cột khi dùng Layout Split để nhường quyền cho Inline Style */
 .pd-hero-external.is-split .pd-hero-features-grid {
   margin-top: 0;
-  grid-template-columns: repeat(2, 1fr);
+}
+
+.pd-hero-feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Căn giữa toàn bộ text và icon */
+  text-align: center;
+}
+
+.pd-hero-feature-icon {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 15px;
+  /* Nếu dùng icon trắng trên nền đen, có thể thêm đoạn filter bên dưới */
+  /* filter: brightness(0) invert(1); */ 
 }
 
 .pd-hero-feature-item h4 {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: #ffffff;
   margin-bottom: 8px;
 }
 
 .pd-hero-feature-item p {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: #aaaaaa;
   line-height: 1.5;
   margin: 0;
@@ -1266,9 +1312,227 @@
 
 /* Responsive Điện thoại */
 @media (max-width: 768px) {
-  .pd-hero-features-grid { grid-template-columns: 1fr !important; }
+  .pd-hero-features-grid { 
+    /* Trở về 2 cột trên mobile cho dễ nhìn nếu đang set quá nhiều cột */
+    grid-template-columns: repeat(2, 1fr) !important; 
+    gap: 20px;
+  }
   .pd-hero-icon-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px; }
   .pd-hero-icon-img { width: 40px; height: 40px; }
   .pd-hero-icon-title { font-size: 1.3rem; }
   .pd-hero-icon-desc { font-size: 0.8rem; }
+}
+/* =========================================
+   THIẾT KẾ TAB ZIGZAG (ẢNH & CHỮ NGANG NHAU, TAB DƯỚI)
+   ========================================= */
+.pd-tab-container.is-zigzag {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pd-tab-body-zigzag-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.pd-tab-content-zigzag {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+}
+
+.pd-tab-content-zigzag.row-reverse {
+  flex-direction: row-reverse;
+}
+
+.pd-tab-media-zigzag {
+  flex: 1.2;
+  background-color: #111;
+  aspect-ratio: 16/9;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pd-tab-text-zigzag {
+  flex: 1;
+  text-align: left;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.pd-tab-text-zigzag.fade-out { opacity: 0; }
+.pd-tab-text-zigzag.fade-in { opacity: 1; }
+
+.pd-tab-zigzag-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.pd-tab-zigzag-desc {
+  font-size: 1.1rem;
+  color: #bbbbbb;
+  line-height: 1.7;
+}
+
+/* Thanh Navigation nằm dưới */
+.pd-tab-nav-zigzag {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  border-top: 1px solid #333333; /* Đường xám mờ kéo dài */
+}
+
+.pd-tab-btn-zigzag {
+  background: none;
+  border: none;
+  color: #888888;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 20px 0;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.pd-tab-btn-zigzag:hover {
+  color: #cccccc;
+}
+
+.pd-tab-btn-zigzag.active {
+  color: #ffffff;
+}
+
+/* Line trắng báo hiệu tab đang Active (Nằm đè lên viền xám của thẻ cha) */
+.pd-tab-btn-zigzag.active::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: #ffffff;
+}
+
+/* Responsive Điện thoại */
+@media (max-width: 900px) {
+  .pd-tab-content-zigzag,
+  .pd-tab-content-zigzag.row-reverse {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .pd-tab-media-zigzag, .pd-tab-text-zigzag {
+    width: 100%;
+  }
+  .pd-tab-nav-zigzag {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+}
+/* =========================================
+   MINI COMPARE BLOCK (BẢNG SO SÁNH)
+   ========================================= */
+
+.pd-mini-compare-wrapper {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 80px 0;
+  margin-bottom: 120px;
+}
+
+.pd-mini-compare-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.pd-mc-grid {
+  display: grid;
+  gap: 30px; 
+}
+
+.pd-mc-column {
+  background-color: #0c0f16;
+  border-radius: 6px;
+  padding: 50px 40px; 
+  display: flex;
+  flex-direction: column;
+  border: none; 
+}
+
+.pd-mc-image {
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: center; 
+  justify-content: center;
+  margin-bottom: 40px; 
+}
+
+.pd-mc-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,0.7)); 
+}
+
+/* 1. Tăng size Tiêu đề chính */
+.pd-mc-title {
+  font-size: 2rem; /* Tăng từ 1.6rem lên 2rem */
+  font-weight: 400; 
+  margin-bottom: 40px; 
+  letter-spacing: 0.5px;
+  text-align: left; 
+}
+
+.pd-mc-specs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 35px; 
+}
+
+.pd-mc-spec-item {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0; 
+  border-top: none; 
+}
+
+/* 2. Tăng size Tên thông số (In đậm) */
+.pd-mc-spec-name {
+  font-size: 1.15rem; /* Tăng từ 0.95rem lên 1.15rem */
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 8px; /* Nới rộng khoảng cách với mô tả bên dưới */
+  text-transform: none; 
+  letter-spacing: 0;
+}
+
+/* 3. Tăng size chữ Mô tả thông số */
+.pd-mc-spec-value {
+  font-size: 1rem; /* Tăng từ 0.85rem lên 1rem */
+  color: #8fa0ba; 
+  line-height: 1.6; /* Tăng chiều cao dòng cho dễ đọc */
+}
+
+/* 4. Tăng khoảng cách khi xuống dòng (Enter) */
+.pd-mc-spec-value p {
+  margin: 0 0 6px 0 !important; 
+}
+.pd-mc-spec-value p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Điện thoại Responsive */
+@media (max-width: 768px) {
+  .pd-mini-compare-wrapper { padding: 50px 0; }
+  .pd-mc-grid { grid-template-columns: 1fr !important; gap: 40px; }
+  .pd-mc-column { padding: 40px 25px; }
+  .pd-mc-title { font-size: 1.6rem; }
+  .pd-mc-image { height: 180px; }
 }

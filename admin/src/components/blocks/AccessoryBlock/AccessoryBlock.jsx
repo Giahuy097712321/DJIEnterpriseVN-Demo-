@@ -92,12 +92,35 @@ const AccessoryBlock = ({ section, index, onUpdate, onDelete }) => {
 
       <div className="ab-main-title-config">
         <label className="pb-label">TIÊU ĐỀ CHÍNH CỦA SECTION</label>
-        <input
-          className="pb-input large"
-          value={section.title || ""}
-          onChange={(e) => onUpdate(index, "title", e.target.value)}
-          placeholder="VD: Comprehensive Accessory Upgrades"
-        />
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+          <input
+            className="pb-input large"
+            style={{ flex: 1, margin: 0 }}
+            value={section.title || ""}
+            onChange={(e) => onUpdate(index, "title", e.target.value)}
+            placeholder="VD: Comprehensive Accessory Upgrades"
+          />
+          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+            <span style={{ fontSize: "9px", color: "#64748b" }}>Màu chữ / Gradient</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+              <div style={{ width: "30px", height: "30px", borderRadius: "4px", border: "1px solid #e2e8f0", background: section.titleColor || "#e59934", position: "relative", overflow: "hidden", flexShrink: 0 }}>
+                <input
+                  type="color"
+                  style={{ opacity: 0, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", cursor: "pointer" }}
+                  value={/^#[0-9A-F]{6}$/i.test(section.titleColor) ? section.titleColor : "#e59934"}
+                  onChange={(e) => onUpdate(index, "titleColor", e.target.value)}
+                />
+              </div>
+              <input
+                className="pb-input"
+                style={{ margin: 0, fontSize: "11px", padding: "4px 8px", width: "120px", height: "30px" }}
+                value={section.titleColor || ""}
+                onChange={(e) => onUpdate(index, "titleColor", e.target.value)}
+                placeholder="#Hex or Gradient"
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="ab-layout-editor">
