@@ -23,6 +23,8 @@ const learningCenterCategoryRoutes = require("./routes/learningCenterCategoryRou
 const specsRoutes = require("./routes/specsRoutes");
 const specsGroupTypeRoutes = require("./routes/specsGroupTypeRoutes");
 const specsItemTypeRoutes = require("./routes/specsItemTypeRoutes");
+const comparisonGroupRoutes = require("./routes/comparisonGroupRoutes");
+const productComparisonRoutes = require("./routes/productComparisonRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -51,6 +53,8 @@ app.use("/api/learning-center-categories", learningCenterCategoryRoutes);
 app.use("/api/specs", specsRoutes);
 app.use("/api/group-types", specsGroupTypeRoutes);
 app.use("/api/item-types", specsItemTypeRoutes);
+app.use("/api/comparison-groups", comparisonGroupRoutes);
+app.use("/api/product-comparisons", productComparisonRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---

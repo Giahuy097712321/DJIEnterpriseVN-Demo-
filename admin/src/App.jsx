@@ -53,6 +53,7 @@ import ProductBuilder from "./pages/productsManager/ProductBuilder";
 import SpecsManager from "./pages/productsManager/SpecsManager";
 import GroupTypesManager from "./pages/productsManager/GroupTypesManager";
 import SpecItemTypesManager from "./pages/productsManager/SpecItemTypesManager";
+import ComparisonManager from "./pages/productsManager/ComparisonManager";
 
 import "./App.css";
 
@@ -191,6 +192,10 @@ function Layout() {
             <Route
               path="/admin/item-types"
               element={<SpecItemTypesManager />}
+            />
+            <Route
+              path="/admin/comparison"
+              element={<ComparisonManager />}
             />
           </Routes>
         </div>
