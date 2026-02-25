@@ -43,7 +43,7 @@ import News from "./pages/Insights/News/news";
 import NewsDetail from "./pages/Insights/News/newsDetail";
 import Blog from "./pages/Insights/Blog/Blog";
 import BlogDetail from "./pages/Insights/Blog/BlogDetail";
-import UserStores from "./pages/Insights/UserStores/UserStores";
+import UserStories from "./pages/Insights/UserStores/UserStores";
 import UserStoresDetail from "./pages/Insights/UserStores/UserStoresDetail";
 import LearningCenter from "./pages/Insights/LearningCenter/LearningCenter";
 import LearningCenterDetail from "./pages/Insights/LearningCenter/LearningCenterDetail";
@@ -136,7 +136,7 @@ function App() {
           <Route path="/insights/news/:id" element={<NewsDetail />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:id" element={<BlogDetail />} />
-          <Route path="/user-stores" element={<UserStores />} />
+          <Route path="/user-stories" element={<UserStories />} />
           <Route path="/user-stores/:id" element={<UserStoresDetail />} />
           <Route path="/learning-center" element={<LearningCenter />} />
           <Route path="/learning-center/:id" element={<LearningCenterDetail />} />
