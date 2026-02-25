@@ -18,18 +18,22 @@
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  padding-top: 60px;
-  overflow-x: hidden;
+  padding-top: 0;
 }
 
 /* Đảm bảo Product Header được ghim cố định ở đầu khi cuộn */
 .product-header-sticky-wrapper {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
-  z-index: 1001;
+  z-index: 9999;
   background-color: #1a1a1a;
   width: 100%;
+}
+
+/* Chuyển overflow-x ra body để sticky hoạt động đúng */
+body {
+  overflow-x: hidden;
 }
 
 /* =========================================

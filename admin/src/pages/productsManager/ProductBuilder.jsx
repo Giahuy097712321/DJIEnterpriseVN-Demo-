@@ -95,8 +95,59 @@ export default function ProductBuilder() {
     let missingEnId = null;
 
     sections.forEach(sec => {
-      const hasVi = !!(sec.title_vi || sec.description_vi || sec.mainTitle_vi || sec.headerTitle_vi || sec.headerDesc_vi || sec.subtitle_vi || sec.subTitle_vi);
-      const hasEn = !!(sec.title_en || sec.description_en || sec.mainTitle_en || sec.headerTitle_en || sec.headerDesc_en || sec.subtitle_en || sec.subTitle_en);
+      // 1. Kiểm tra các trường cấp cao nhất
+      let hasVi = !!(sec.title_vi || sec.description_vi || sec.mainTitle_vi || sec.headerTitle_vi || sec.headerDesc_vi || sec.subtitle_vi || sec.subTitle_vi || sec.buttonText_vi);
+      let hasEn = !!(sec.title_en || sec.description_en || sec.mainTitle_en || sec.headerTitle_en || sec.headerDesc_en || sec.subtitle_en || sec.subTitle_en || sec.buttonText_en);
+
+      // 2. Kiểm tra các danh sách con (Items) - Dùng cho GridFeature, Index, Accessory, HeroFeature
+      if (sec.items && Array.isArray(sec.items)) {
+        sec.items.forEach(item => {
+          if (item.title_vi || item.description_vi || item.buttonText_vi) hasVi = true;
+          if (item.title_en || item.description_en || item.buttonText_en) hasEn = true;
+        });
+      }
+
+      // 3. Kiểm tra Tabs (TabFeature)
+      if (sec.tabs && Array.isArray(sec.tabs)) {
+        sec.tabs.forEach(tab => {
+          if (tab.label_vi || tab.description_vi) hasVi = true;
+          if (tab.label_en || tab.description_en) hasEn = true;
+        });
+      }
+      
+      // 4. Kiểm tra Cột & Thông số (MiniCompare)
+      if (sec.columns && Array.isArray(sec.columns)) {
+        sec.columns.forEach(col => {
+            if (col.title_vi) hasVi = true;
+            if (col.title_en) hasEn = true;
+            if (col.specs && Array.isArray(col.specs)) {
+                col.specs.forEach(spec => {
+                    if (spec.name_vi || spec.value_vi) hasVi = true;
+                    if (spec.name_en || spec.value_en) hasEn = true;
+                });
+            }
+        });
+      }
+
+      // 5. Kiểm tra các mảng phụ của FeatureBlock
+      if (sec.headerFeatures && Array.isArray(sec.headerFeatures)) {
+         sec.headerFeatures.forEach(hf => {
+            if (hf.title_vi || hf.description_vi) hasVi = true;
+            if (hf.title_en || hf.description_en) hasEn = true;
+         });
+      }
+      if (sec.extraImages && Array.isArray(sec.extraImages)) {
+         sec.extraImages.forEach(img => {
+            if (img.title_vi || img.description_vi) hasVi = true;
+            if (img.title_en || img.description_en) hasEn = true;
+         });
+      }
+      if (sec.relatedProducts && Array.isArray(sec.relatedProducts)) {
+         sec.relatedProducts.forEach(prod => {
+            if (prod.title_vi || prod.description_vi) hasVi = true;
+            if (prod.title_en || prod.description_en) hasEn = true;
+         });
+      }
 
       if (!missingViId && hasEn && !hasVi) missingViId = sec.id;
       if (!missingEnId && hasVi && !hasEn) missingEnId = sec.id;
@@ -275,7 +326,7 @@ export default function ProductBuilder() {
       newSection = {
         id: newId,
         type: "accessory_block",
-        title: "Comprehensive Accessory Upgrades",
+        title: "",
         titleColor: "#e59934",
         parent_id: null,
         items: [
@@ -295,10 +346,9 @@ export default function ProductBuilder() {
         type: "main_hero",
         title: "Main Hero Banner",
         parent_id: null,
-        subtitle:
-          "Long-Endurance Drone Platform With Power-Line-Level Obstacle Sensing",
-        mainTitle: "DJI MATRICE 400",
-        description: "Engineered for Excellence, Designed for Versatility",
+        subtitle: "",
+        mainTitle: "",
+        description: "",
         buttonText: "Watch Video ►",
         buttonLink: "#",
         image: "",
@@ -355,9 +405,9 @@ export default function ProductBuilder() {
       newSection = {
         id: newId,
         type: "title_block",
-        mainTitle: "Crystal Clear Vision: Unveil the Details",
+        mainTitle: "",
         mainTitleColor: "#8fa0ba", // Màu xám xanh như DJI
-        subTitle: "Capture Every Detail at A Distance",
+        subTitle: "",
         subTitleColor: "#ffffff",
         marginTop: 80,
         marginBottom: 40,

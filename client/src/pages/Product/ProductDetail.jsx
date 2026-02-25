@@ -47,7 +47,9 @@ const getTextStyle = (color) => {
 // Hàm Helper lấy text theo ngôn ngữ (Ưu tiên trường có suffix _vi/_en, fallback về trường gốc)
 const getText = (obj, field, lang) => {
   if (!obj) return "";
-  return obj[`${field}_${lang}`] || obj[field] || "";
+  const val = obj[`${field}_${lang}`];
+  if (val !== undefined && val !== null) return val;
+  return obj[field] || "";
 };
 
 // --- CÁC COMPONENT KHỐI (BLOCKS) ---
