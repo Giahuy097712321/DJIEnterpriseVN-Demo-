@@ -12,7 +12,7 @@ const Comparison = () => {
   const [hideDuplicates, setHideDuplicates] = useState(false);
   const [comparisonData, setComparisonData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [categoryProducts, setCategoryProducts] = useState({}); // { categoryId: [products] }
+  const [comparableProducts, setComparableProducts] = useState({}); // { productId: [products] }
   const [expandedDropdown, setExpandedDropdown] = useState(null);
   const dropdownRefs = useRef({});
 
@@ -27,7 +27,7 @@ const Comparison = () => {
       );
       if (!isInsideDropdown) {
         setExpandedDropdown(null);
-        setCategoryProducts({});
+        setComparableProducts({});
       }
     };
 
@@ -40,27 +40,27 @@ const Comparison = () => {
     return vi || en || '';
   };
 
-  // Hàm tải danh sách sản phẩm cùng danh mục
-  const loadCategoryProducts = async (categoryId) => {
+  // Hàm tải danh sách sản phẩm có thể so sánh với sản phẩm đang chọn
+  const loadComparableProducts = async (productId) => {
+    if (!productId) return;
     try {
       const res = await fetch(
-        `${API_BASE_URL}/api/products/items/category/${categoryId}`
+        `${API_BASE_URL}/api/product-comparisons/client/${productId}`
       );
       if (!res.ok) throw new Error('Lỗi tải danh sách sản phẩm');
       const data = await res.json();
-      setCategoryProducts(prev => ({
+      setComparableProducts(prev => ({
         ...prev,
-        [categoryId]: data
+        [productId]: data
       }));
     } catch (err) {
-      console.error('Lỗi fetch category products:', err);
+      console.error('Lỗi fetch comparable products:', err);
     }
   };
 
   // Hàm thay thế sản phẩm trong so sánh (duy trì vị trí)
   const replaceProduct = (oldProductId, newProductId) => {
-    const categoryId = selectedProducts.find(p => p.id === oldProductId)?.categoryId;
-    const newProduct = categoryProducts[categoryId]?.find(p => p.id === newProductId);
+    const newProduct = comparableProducts[oldProductId]?.find(p => p.id === newProductId);
     
     if (newProduct) {
       updateComparisonProduct(oldProductId, newProduct);
@@ -147,17 +147,17 @@ const Comparison = () => {
                                 // Nếu đã có sản phẩm thì toggle dropdown
                                 if (expandedDropdown === product.id) {
                                   setExpandedDropdown(null);
-                                  setCategoryProducts({});
+                                  setComparableProducts({});
                                 } else {
                                   setExpandedDropdown(product.id);
-                                  loadCategoryProducts(product.categoryId);
+                                  loadComparableProducts(product.id);
                                 }
                               } else {
-                                // Nếu chưa có sản phẩm, lấy category từ sản phẩm đã chọn
+                                // Nếu chưa có sản phẩm, lấy danh sách từ sản phẩm đầu tiên
                                 if (selectedProducts.length > 0) {
-                                  const categoryId = selectedProducts[0].categoryId;
+                                  const firstProductId = selectedProducts[0].id;
                                   setExpandedDropdown(`empty-${index}`);
-                                  loadCategoryProducts(categoryId);
+                                  loadComparableProducts(firstProductId);
                                 } else {
                                   alert(t('Vui lòng thêm sản phẩm từ trang sản phẩm', 'Please add product from product page'));
                                 }
@@ -176,7 +176,7 @@ const Comparison = () => {
                                 className="dropdown-product-item active"
                                 onClick={() => {
                                   setExpandedDropdown(null);
-                                  setCategoryProducts({});
+                                  setComparableProducts({});
                                 }}
                               >
                                 <div className="dropdown-product-image">
@@ -185,10 +185,10 @@ const Comparison = () => {
                                 <div className="dropdown-product-name">{product.name}</div>
                               </div>
 
-                              {/* Other products from same category (lọc bỏ sản phẩm đã chọn) */}
+                              {/* Sản phẩm có thể so sánh với sản phẩm này (lọc bỏ sản phẩm đã chọn) */}
                               {(() => {
                                 const selectedIds = selectedProducts.map(p => p.id);
-                                const availableProducts = categoryProducts[product.categoryId]?.filter(
+                                const availableProducts = comparableProducts[product.id]?.filter(
                                   alt => !selectedIds.includes(alt.id)
                                 ) || [];
                                 return availableProducts.length > 0 ? (
@@ -199,7 +199,7 @@ const Comparison = () => {
                                       onClick={() => {
                                         replaceProduct(product.id, alt.id);
                                         setExpandedDropdown(null);
-                                        setCategoryProducts({});
+                                        setComparableProducts({});
                                       }}
                                     >
                                       <div className="dropdown-product-image">
@@ -221,10 +221,10 @@ const Comparison = () => {
                           {!product && expandedDropdown === `empty-${index}` && (
                             <div className="product-dropdown-menu-custom">
                               {(() => {
-                                const catId = selectedProducts[0]?.categoryId;
+                                const firstProductId = selectedProducts[0]?.id;
                                 const selectedIds = selectedProducts.map(p => p.id);
-                                const availableProducts = catId && categoryProducts[catId]
-                                  ? categoryProducts[catId].filter(alt => !selectedIds.includes(alt.id))
+                                const availableProducts = firstProductId && comparableProducts[firstProductId]
+                                  ? comparableProducts[firstProductId].filter(alt => !selectedIds.includes(alt.id))
                                   : [];
                                 return availableProducts.length > 0 ? (
                                   availableProducts.map(alt => (
@@ -234,7 +234,7 @@ const Comparison = () => {
                                       onClick={() => {
                                         addToComparison(alt);
                                         setExpandedDropdown(null);
-                                        setCategoryProducts({});
+                                        setComparableProducts({});
                                       }}
                                     >
                                       <div className="dropdown-product-image">

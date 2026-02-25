@@ -18,6 +18,18 @@ const ProductItem = sequelize.define(
       allowNull: true,
       defaultValue: [],
     },
+    // Hiển thị trên trang so sánh
+    show_on_comparison: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    // Nhóm so sánh
+    comparison_group_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
   },
   {
     tableName: "ProductItems",

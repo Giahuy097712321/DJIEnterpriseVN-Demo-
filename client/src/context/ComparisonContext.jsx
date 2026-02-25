@@ -34,15 +34,6 @@ export const ComparisonProvider = ({ children }) => {
   }, [selectedProducts]);
 
   const addToComparison = (product) => {
-    // Kiểm tra categoryId
-    if (selectedProducts.length > 0) {
-      const firstProductCategory = selectedProducts[0].categoryId;
-      if (product.categoryId !== firstProductCategory) {
-        alert('Chỉ có thể so sánh các sản phẩm cùng danh mục');
-        return;
-      }
-    }
-
     if (selectedProducts.length >= 3) {
       alert('Chỉ có thể so sánh tối đa 3 sản phẩm');
       return;
@@ -54,15 +45,6 @@ export const ComparisonProvider = ({ children }) => {
 
   // Thay thế một sản phẩm (duy trì vị trí trong mảng)
   const updateComparisonProduct = (oldProductId, newProduct) => {
-    // Kiểm tra categoryId
-    if (selectedProducts.length > 0) {
-      const firstProductCategory = selectedProducts[0].categoryId;
-      if (newProduct.categoryId !== firstProductCategory) {
-        alert('Chỉ có thể so sánh các sản phẩm cùng danh mục');
-        return;
-      }
-    }
-
     // Kiểm tra sản phẩm mới đã có trong danh sách chưa
     if (selectedProducts.find(p => p.id === newProduct.id)) {
       return; // Sản phẩm đã tồn tại, không thay thế
