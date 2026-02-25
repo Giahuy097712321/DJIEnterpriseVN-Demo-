@@ -89,6 +89,11 @@ router.get('/items/:id', async (req, res) => {
             return res.status(404).json({ message: "Sản phẩm không tìm thấy" });
         }
 
+        // Sản phẩm chỉ dùng để so sánh không có trang chi tiết
+        if (item.comparison_only) {
+            return res.status(403).json({ message: "Sản phẩm này chỉ dùng để so sánh", comparison_only: true });
+        }
+
         res.json(item);
     } catch (error) {
         console.error("Lỗi lấy sản phẩm:", error);
