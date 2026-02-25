@@ -19,6 +19,7 @@ async function runMigrations() {
 
     // List of migration files to run in order
     const migrationFiles = [
+      'cleanup_excessive_keys.sql',
       'spec_group_types_migration.sql',
       'fix_group_type_id_migration.sql',
       'spec_item_types_migration.sql',

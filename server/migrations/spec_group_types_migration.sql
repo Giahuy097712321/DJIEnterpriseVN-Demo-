@@ -9,8 +9,7 @@ CREATE TABLE IF NOT EXISTS `spec_group_types` (
   `group_title_vi` VARCHAR(255) NOT NULL UNIQUE,
   `group_title_en` VARCHAR(255),
   `sort_order` INT DEFAULT 0,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  KEY `group_title_vi` (`group_title_vi`)
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ============================================================
