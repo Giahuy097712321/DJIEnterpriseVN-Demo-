@@ -11,8 +11,7 @@ const SpecGroupType = sequelize.define(
     },
     group_title_vi: { 
       type: DataTypes.STRING(255), 
-      allowNull: false,
-  
+      allowNull: true,
     },
     group_title_en: { 
       type: DataTypes.STRING(255), 

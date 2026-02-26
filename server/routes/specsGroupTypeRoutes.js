@@ -67,22 +67,35 @@ router.post('/', async (req, res) => {
     try {
         const { group_title_vi, group_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
-        if (!group_title_vi && !group_title_en) {
+        const titleVi = group_title_vi ? group_title_vi.trim() : null;
+        const titleEn = group_title_en ? group_title_en.trim() : null;
+
+        if (!titleVi && !titleEn) {
             return res.status(400).json({ message: "Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)" });
         }
 
-        // Check tên đã tồn tại
-        const existing = await SpecGroupType.findOne({
-            where: { group_title_vi }
-        });
+        // Check tên đã tồn tại - chỉ kiểm tra nếu có giá trị
+        if (titleVi) {
+            const existingVi = await SpecGroupType.findOne({
+                where: { group_title_vi: titleVi }
+            });
+            if (existingVi) {
+                return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
+            }
+        }
 
-        if (existing) {
-            return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
+        if (titleEn) {
+            const existingEn = await SpecGroupType.findOne({
+                where: { group_title_en: titleEn }
+            });
+            if (existingEn) {
+                return res.status(409).json({ message: "Tên loại nhóm (EN) này đã tồn tại" });
+            }
         }
 
         const newGroupType = await SpecGroupType.create({
-            group_title_vi,
-            group_title_en: group_title_en || null,
+            group_title_vi: titleVi,
+            group_title_en: titleEn,
             sort_order: sort_order || 0,
             show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : true,
             show_on_specs: show_on_specs !== undefined ? show_on_specs : true
@@ -112,10 +125,18 @@ router.put('/:group_type_id', async (req, res) => {
             return res.status(404).json({ message: "Không tìm thấy loại nhóm" });
         }
 
+        const titleVi = group_title_vi ? group_title_vi.trim() : null;
+        const titleEn = group_title_en ? group_title_en.trim() : null;
+
+        // Check at least one title is provided
+        if (!titleVi && !titleEn) {
+            return res.status(400).json({ message: "Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)" });
+        }
+
         // Nếu update tên, check không trùng với tên khác
-        if (group_title_vi && group_title_vi !== groupType.group_title_vi) {
+        if (titleVi && titleVi !== groupType.group_title_vi) {
             const existing = await SpecGroupType.findOne({
-                where: { group_title_vi }
+                where: { group_title_vi: titleVi }
             });
 
             if (existing) {
@@ -123,9 +144,9 @@ router.put('/:group_type_id', async (req, res) => {
             }
         }
 
-        if (group_title_en && group_title_en !== groupType.group_title_en) {
+        if (titleEn && titleEn !== groupType.group_title_en) {
             const existing = await SpecGroupType.findOne({
-                where: { group_title_en }
+                where: { group_title_en: titleEn }
             });
 
             if (existing) {
@@ -134,8 +155,8 @@ router.put('/:group_type_id', async (req, res) => {
         }
 
         await groupType.update({
-            group_title_vi: group_title_vi !== undefined ? group_title_vi : groupType.group_title_vi,
-            group_title_en: group_title_en !== undefined ? group_title_en : groupType.group_title_en,
+            group_title_vi: titleVi,
+            group_title_en: titleEn,
             sort_order: sort_order !== undefined ? sort_order : groupType.sort_order,
             show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : groupType.show_on_comparison,
             show_on_specs: show_on_specs !== undefined ? show_on_specs : groupType.show_on_specs

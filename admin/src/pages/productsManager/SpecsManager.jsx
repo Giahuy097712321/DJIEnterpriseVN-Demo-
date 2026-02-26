@@ -138,7 +138,7 @@ export default function SpecsManager() {
   const filteredGroupTypes = distinctGroups.filter((g) => {
     const search = searchGroupType.toLowerCase();
     return (
-      g.group_title_vi.toLowerCase().includes(search) ||
+      (g.group_title_vi && g.group_title_vi.toLowerCase().includes(search)) ||
       (g.group_title_en && g.group_title_en.toLowerCase().includes(search))
     );
   });
@@ -146,7 +146,7 @@ export default function SpecsManager() {
   const filteredItemTypes = distinctItemTypes.filter((it) => {
     const search = searchItemType.toLowerCase();
     return (
-      it.spec_title_vi.toLowerCase().includes(search) ||
+      (it.spec_title_vi && it.spec_title_vi.toLowerCase().includes(search)) ||
       (it.spec_title_en && it.spec_title_en.toLowerCase().includes(search))
     );
   });
@@ -637,9 +637,9 @@ export default function SpecsManager() {
                       // Auto-detect and set group_type_id when user selects from datalist or exact match
                       const matched = distinctGroups.find(
                         (g) => {
-                          const fullName = `${g.group_title_vi} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`.trim();
+                          const fullName = `${g.group_title_vi || ''} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`.trim();
                           return fullName.toLowerCase() === newValue.toLowerCase() ||
-                                 g.group_title_vi.toLowerCase() === newValue.toLowerCase() ||
+                                 g.group_title_vi?.toLowerCase() === newValue.toLowerCase() ||
                                  g.group_title_en?.toLowerCase() === newValue.toLowerCase();
                         }
                       );
@@ -651,16 +651,16 @@ export default function SpecsManager() {
                     onBlur={() => {
                       const selected = distinctGroups.find(
                         (g) =>
-                          g.group_title_vi.toLowerCase() === searchGroupType.toLowerCase() ||
+                          g.group_title_vi?.toLowerCase() === searchGroupType.toLowerCase() ||
                           g.group_title_en?.toLowerCase() === searchGroupType.toLowerCase()
                       );
                       if (selected) {
                         setGroupForm({ ...groupForm, group_type_id: selected.group_type_id });
-                        setSearchGroupType(`${selected.group_title_vi} ${selected.group_title_en ? '(' + selected.group_title_en + ')' : ''}`);
+                        setSearchGroupType(`${selected.group_title_vi || ''} ${selected.group_title_en ? '(' + selected.group_title_en + ')' : ''}`.trim());
                       } else if (searchGroupType && groupForm.group_type_id) {
                         const current = distinctGroups.find(g => g.group_type_id === groupForm.group_type_id);
                         if (current) {
-                          setSearchGroupType(`${current.group_title_vi} ${current.group_title_en ? '(' + current.group_title_en + ')' : ''}`);
+                          setSearchGroupType(`${current.group_title_vi || ''} ${current.group_title_en ? '(' + current.group_title_en + ')' : ''}`.trim());
                         }
                       }
                     }}
@@ -672,7 +672,7 @@ export default function SpecsManager() {
                     {filteredGroupTypes.map((g) => (
                       <option
                         key={g.group_type_id}
-                        value={`${g.group_title_vi} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`}
+                        value={`${g.group_title_vi || ''} ${g.group_title_en ? '(' + g.group_title_en + ')' : ''}`.trim()}
                       />
                     ))}
                   </datalist>
@@ -746,9 +746,9 @@ export default function SpecsManager() {
                       // Find exact match or first matching item
                       const matched = itemsToShow.find(
                         (it) => {
-                          const fullName = `${it.spec_title_vi} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`.trim();
+                          const fullName = `${it.spec_title_vi || ''} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`.trim();
                           return fullName.toLowerCase() === newValue.toLowerCase() ||
-                                 it.spec_title_vi.toLowerCase() === newValue.toLowerCase() ||
+                                 it.spec_title_vi?.toLowerCase() === newValue.toLowerCase() ||
                                  it.spec_title_en?.toLowerCase() === newValue.toLowerCase();
                         }
                       );
@@ -773,16 +773,16 @@ export default function SpecsManager() {
 
                       const selected = itemsToShow.find(
                         (it) =>
-                          it.spec_title_vi.toLowerCase() === searchItemType.toLowerCase() ||
+                          it.spec_title_vi?.toLowerCase() === searchItemType.toLowerCase() ||
                           it.spec_title_en?.toLowerCase() === searchItemType.toLowerCase()
                       );
                       if (selected) {
                         setItemForm({ ...itemForm, spec_item_type_id: selected.spec_item_type_id });
-                        setSearchItemType(`${selected.spec_title_vi} ${selected.spec_title_en ? '(' + selected.spec_title_en + ')' : ''}`);
+                        setSearchItemType(`${selected.spec_title_vi || ''} ${selected.spec_title_en ? '(' + selected.spec_title_en + ')' : ''}`.trim());
                       } else if (searchItemType && itemForm.spec_item_type_id) {
                         const current = itemsToShow.find(it => it.spec_item_type_id === itemForm.spec_item_type_id);
                         if (current) {
-                          setSearchItemType(`${current.spec_title_vi} ${current.spec_title_en ? '(' + current.spec_title_en + ')' : ''}`);
+                          setSearchItemType(`${current.spec_title_vi || ''} ${current.spec_title_en ? '(' + current.spec_title_en + ')' : ''}`.trim());
                         }
                       }
                     }}
@@ -808,7 +808,7 @@ export default function SpecsManager() {
                       return itemsToShow.map((it) => (
                         <option
                           key={it.spec_item_type_id}
-                          value={`${it.spec_title_vi} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`}
+                          value={`${it.spec_title_vi || ''} ${it.spec_title_en ? '(' + it.spec_title_en + ')' : ''}`.trim()}
                         />
                       ));
                     })()}
