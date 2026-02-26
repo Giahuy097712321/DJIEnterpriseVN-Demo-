@@ -67,8 +67,8 @@ router.post('/', async (req, res) => {
     try {
         const { group_title_vi, group_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
-        if (!group_title_vi) {
-            return res.status(400).json({ message: "group_title_vi là bắt buộc" });
+        if (!group_title_vi && !group_title_en) {
+            return res.status(400).json({ message: "Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)" });
         }
 
         // Check tên đã tồn tại
@@ -77,7 +77,7 @@ router.post('/', async (req, res) => {
         });
 
         if (existing) {
-            return res.status(409).json({ message: "Tên loại nhóm này đã tồn tại" });
+            return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
         }
 
         const newGroupType = await SpecGroupType.create({
@@ -119,7 +119,17 @@ router.put('/:group_type_id', async (req, res) => {
             });
 
             if (existing) {
-                return res.status(409).json({ message: "Tên loại nhóm này đã tồn tại" });
+                return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
+            }
+        }
+
+        if (group_title_en && group_title_en !== groupType.group_title_en) {
+            const existing = await SpecGroupType.findOne({
+                where: { group_title_en }
+            });
+
+            if (existing) {
+                return res.status(409).json({ message: "Tên loại nhóm (EN) này đã tồn tại" });
             }
         }
 

@@ -53,8 +53,8 @@ router.post('/', async (req, res) => {
     try {
         const { spec_title_vi, spec_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
-        if (!spec_title_vi) {
-            return res.status(400).json({ message: 'spec_title_vi là bắt buộc' });
+        if (!spec_title_vi && !spec_title_en) {
+            return res.status(400).json({ message: 'Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)' });
         }
 
         // Kiểm tra trùng lặp
@@ -103,7 +103,16 @@ router.put('/:spec_item_type_id', async (req, res) => {
                 where: { spec_title_vi }
             });
             if (existing) {
-                return res.status(409).json({ message: 'Tên item type này đã được sử dụng' });
+                return res.status(409).json({ message: 'Tên item type (VI) này đã được sử dụng' });
+            }
+        }
+
+        if (spec_title_en && spec_title_en !== itemType.spec_title_en) {
+            const existing = await SpecItemType.findOne({
+                where: { spec_title_en }
+            });
+            if (existing) {
+                return res.status(409).json({ message: 'Tên item type (EN) này đã được sử dụng' });
             }
         }
 
