@@ -21,7 +21,7 @@
   padding: 0 24px;
 }
 
-/* --- HERO & PAINPOINTS (Giữ nguyên) --- */
+/* --- HERO --- */
 .app-hero {
   position: relative;
   height: 400px;
@@ -68,6 +68,7 @@
   margin: 0 auto;
 }
 
+/* --- PAINPOINTS & ADVANTAGES --- */
 .comparison-section {
   padding: 60px 0;
   background-color: #f7f8fa;
@@ -125,52 +126,6 @@
   top: 3px;
 }
 
-/* --- SOLUTION NAV WRAPPER --- */
-.solution-nav-wrapper {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 0; /* Dính sát mép trên vì navbar chính đã là relative */
-  z-index: 1000;
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  padding: 16px 0;
-  box-shadow: 0 4px 20px -5px rgba(0,0,0,0.1);
-  margin-bottom: 40px;
-  width: 100%;
-}
-
-.solution-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.tab-btn {
-  padding: 10px 24px;
-  border: 1px solid #e5e7eb; /* Viền xám nhạt */
-  background: #fff;
-  color: #6b7280; /* Chữ xám */
-  border-radius: 99px; /* Bo tròn kiểu viên thuốc (Pill shape) */
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-weight: 500;
-}
-
-.tab-btn:hover {
-  border-color: #d1d5db;
-  color: #111;
-}
-
-/* --- STATE ACTIVE (HIGHLIGHT) --- */
-.tab-btn.active {
-  background-color: rgba(0,0,0,.06); /* Màu nền xám giống trong hình */
-  color: #111; /* Chữ đen đậm */
-  border-color: #f3f4f6; /* Viền trùng màu nền */
-  font-weight: 600;
-}
-
 /* --- SOLUTION SECTION --- */
 .solution-section {
   padding: 0 0 60px 0;
@@ -190,53 +145,52 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  
-  /* CẬP NHẬT: Màu trắng tuyệt đối (Solid White), không dùng rgba nữa */
-  background-color: #ffffff; 
-  
-  /* Xóa dòng backdrop-filter vì không cần hiệu ứng mờ nữa */
-  /* backdrop-filter: blur(8px); */
-  
-  padding: 16px 0;
-  box-shadow: none; /* Không bóng đổ */
-  border-bottom: none; /* Không đường viền */
-  
-  margin-bottom: 40px;
+  background-color: #ffffff;
+  padding: 20px 0; /* Tăng khoảng cách đệm trên dưới */
+  border-bottom: 1px solid #f0f0f0; /* Đường kẻ mờ ở dưới */
   width: 100%;
 }
+
 .solution-tabs {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 8px; /* Khoảng cách giữa các nút hẹp lại một chút */
   flex-wrap: wrap;
 }
+
+/* --- STYLE NÚT BÌNH THƯỜNG --- */
 .tab-btn {
   padding: 10px 24px;
-  border: 1px solid #e0e0e0;
-  background: #fff;
-  color: #666;
-  border-radius: 24px;
-  font-size: 14px;
+  border: none; /* Bỏ viền hoàn toàn cho giống hình */
+  background: transparent; /* Nền trong suốt */
+  color: #333; /* Màu chữ xám đậm */
+  border-radius: 30px; /* Bo tròn mạnh để tạo hình viên thuốc */
+  font-size: 15px;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: 500;
-}
-.tab-btn:hover {
-  border-color: #333;
-  color: #111;
-  background-color: #f9f9f9;
+  font-weight: 400;
 }
 
-/* Khoảng cách cuộn */
+/* Hiệu ứng khi di chuột qua nút chưa active */
+.tab-btn:hover {
+  background-color: #f7f7f7;
+  color: #000;
+}
+
+/* --- STYLE NÚT KHI ĐƯỢC HIGHLIGHT (GIỐNG HÌNH) --- */
+.tab-btn.active {
+  background-color: #eeeeee; /* Màu nền xám nhạt như trong ảnh */
+  color: #000; /* Chữ đen hoàn toàn */
+  font-weight: 500; /* Chữ hơi đậm một chút */
+  border: none; /* Đảm bảo không có viền */
+}
+
 .solution-block-wrapper {
   margin-bottom: 100px;
-
-  /* Giảm khoảng cách scroll-margin vì không cần trừ hao cho Navbar nữa */
-  /* Chỉ cần trừ hao cho chính thanh menu này (~70-80px) */
-  scroll-margin-top: 100px;
+  scroll-margin-top: 80px;
 }
 
-/* Styles Solution content, Contact giữ nguyên */
+/* --- SOLUTION BANNER --- */
 .solution-banner {
   position: relative;
   height: 450px;
@@ -295,88 +249,115 @@
   justify-content: center;
   top: 4px;
 }
-.sol-cta-btn {
-  background-color: #fff;
-  color: #111;
-  padding: 8px 24px;
-  border-radius: 20px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.sol-cta-btn:hover {
-  background-color: #f0f0f0;
-}
-.solution-specs {
-  background-color: #f5f5f5;
-  padding: 40px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 30px;
-}
-@media (min-width: 768px) {
-  .solution-specs {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-}
-.spec-col h4 {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 16px;
-  color: #333;
-}
-.spec-item {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  align-items: flex-start;
-}
-.spec-icon {
-  width: 40px;
-  height: 40px;
-  background: #fff;
-  border-radius: 4px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: #0070d5;
-}
-.spec-text h5 {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 4px 0;
-}
-.spec-text p {
-  font-size: 13px;
-  color: #666;
-  margin: 0;
-  line-height: 1.4;
-}
-.spec-link {
-  color: #0070d5;
-  font-size: 13px;
-  text-decoration: none;
-  display: block;
-  margin-top: 4px;
-}
-.workflow-step {
-  margin-bottom: 16px;
-}
-.workflow-step strong {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-.workflow-step p {
-  font-size: 12px;
-  color: #666;
-  margin: 0;
-  line-height: 1.4;
+
+/* =========================================
+   DJI 3-COLUMN LAYOUT (DRONE, PAYLOAD, WORKFLOW)
+   ========================================= */
+.dji-solutions-layout {
+  background-color: #f7f8fa;
+  padding: 50px 20px;
 }
 
+.dji-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dji-col {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+/* Kẻ vạch dọc giữa các cột như DJI */
+.dji-col.bordered {
+  border-left: 1px solid #e0e0e0;
+  padding-left: 40px;
+}
+
+.dji-col h4 {
+  font-size: 20px;
+  font-weight: 400;
+  color: #111;
+  margin-bottom: 5px;
+}
+
+.dji-prod-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.dji-prod-img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  background: transparent;
+}
+
+.dji-prod-info h5 {
+  font-size: 16px;
+  color: #111;
+  margin: 0 0 6px 0;
+  font-weight: 600;
+}
+
+.dji-prod-info p {
+  font-size: 13px;
+  color: #666;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+.dji-link {
+  font-size: 14px;
+  color: #0070d5;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dji-link:hover {
+  text-decoration: underline;
+}
+
+.dji-workflow {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.dji-workflow-step {
+  font-size: 13px;
+  color: #444;
+  line-height: 1.6;
+}
+
+.dji-workflow-step strong {
+  display: block;
+  color: #111;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+@media (max-width: 900px) {
+  .dji-grid-3 {
+      grid-template-columns: 1fr;
+      gap: 40px;
+  }
+  .dji-col.bordered {
+      border-left: none;
+      border-top: 1px solid #e0e0e0;
+      padding-left: 0;
+      padding-top: 30px;
+  }
+}
+
+/* --- CONTACT SECTION --- */
 .contact-section {
   padding: 80px 24px;
   background-color: #ffffff;
@@ -474,6 +455,8 @@
 .submit-btn-blue:hover {
   background-color: #333;
 }
+
+/* --- BACK NAV --- */
 .back-nav {
   background: #f7f8fa;
   padding: 30px;

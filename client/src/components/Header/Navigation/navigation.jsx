@@ -113,37 +113,37 @@ const Navigation = () => {
     const entry = menuData[item];
     if (!entry) return item;
 
-    if (lang === "vi") return entry.nameVi || entry.titleVi || entry.labelVi || item;
+    if (lang === "vi")
+      return entry.nameVi || entry.titleVi || entry.labelVi || item;
     return entry.nameEn || entry.titleEn || entry.labelEn || item;
   };
 
-  const getLocalizedField = (obj, viKeys = [], enKeys = [], fallbackKeys = []) => {
+  const getLocalizedField = (
+    obj,
+    viKeys = [],
+    enKeys = [],
+    fallbackKeys = [],
+  ) => {
     if (!obj) return "";
     if (typeof obj === "string") return obj;
 
     const tryKeys = (keys) => {
       for (const k of keys) {
-        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "")
+          return obj[k];
       }
       return null;
     };
 
-    // Prefer explicit Vietnamese keys, then generic/fallback keys (e.g., `title`, `name`),
-    // then English keys. This ensures items that store Vietnamese under generic keys
-    // display correctly when `lang === 'vi'`.
     if (lang === "vi") {
       return tryKeys(viKeys) || tryKeys(fallbackKeys) || tryKeys(enKeys) || "";
     }
-
-    // For English, prefer explicit English keys, then generic/fallback keys, then Vietnamese.
     return tryKeys(enKeys) || tryKeys(fallbackKeys) || tryKeys(viKeys) || "";
   };
 
-  // ĐÃ SỬA: Fetch kết hợp cả menu tĩnh và dữ liệu Sản phẩm ĐỘNG
   useEffect(() => {
     const fetchAllData = async () => {
       try {
-        // Chạy song song 2 API để web load nhanh hơn
         const [navRes, prodRes] = await Promise.all([
           fetch(`${API_URL}/api/navigation`).catch(() => null),
           fetch(`${API_URL}/api/product-manager`).catch(() => null),
@@ -155,7 +155,6 @@ const Navigation = () => {
         setMenuData((prevData) => {
           const newData = { ...prevData };
 
-          // 1. Cập nhật các menu tĩnh (Lĩnh vực, Hỗ trợ, Tin tức)
           if (navResult && navResult.success && navResult.data) {
             newData["Lĩnh vực"] =
               navResult.data.Industries ||
@@ -169,18 +168,15 @@ const Navigation = () => {
               ...prevData["Tin tức"],
               ...navResult.data.Insights,
             };
-            // Lấy tạm sản phẩm nếu có
             newData["Sản phẩm"] =
               navResult.data.Products ||
               navResult.data["Sản phẩm"] ||
               prevData["Sản phẩm"];
           }
 
-          // 2. Ghi đè riêng Menu "Sản phẩm" bằng Dữ liệu ĐỘNG từ DB
           if (prodResult && prodResult.success && prodResult.data) {
             const categories = prodResult.data;
 
-            // Tự động phân loại hàng trên/hàng dưới dựa theo cột 'row'
             const topCategories = categories.filter((cat) => cat.row === "top");
             const bottomCategories = categories.filter(
               (cat) => cat.row === "bottom",
@@ -190,10 +186,12 @@ const Navigation = () => {
               id: cat.id,
               nameVi: cat.nameVi || cat.name || cat.category || "",
               nameEn: cat.nameEn || cat.name || cat.category || "",
-              descriptionVi: cat.descriptionVi || cat.description || cat.desc || "",
-              descriptionEn: cat.descriptionEn || cat.description || cat.desc || "",
-              image: cat.image, // Gắn ảnh
-              items: cat.items || [], // Gắn danh sách máy bay/phụ kiện con
+              descriptionVi:
+                cat.descriptionVi || cat.description || cat.desc || "",
+              descriptionEn:
+                cat.descriptionEn || cat.description || cat.desc || "",
+              image: cat.image,
+              items: cat.items || [],
             });
 
             newData["Sản phẩm"] = {
@@ -212,7 +210,6 @@ const Navigation = () => {
     fetchAllData();
   }, []);
 
-  // Fetch toàn bộ sản phẩm để tạo map (Name -> ID) dùng khi menu thiếu ID
   useEffect(() => {
     const buildProductMap = async () => {
       try {
@@ -258,14 +255,12 @@ const Navigation = () => {
     };
   }, []);
 
-  // HÀM QUAN TRỌNG: Điều hướng theo ID số giống trang products.jsx
   const handleProductNavigate = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!item) return;
 
-    // Ưu tiên lấy trường .id (số nguyên) từ database
     let productId =
       typeof item === "object"
         ? item.id !== undefined
@@ -274,13 +269,11 @@ const Navigation = () => {
         : undefined;
     const label = typeof item === "object" ? item.label || item.name : item;
 
-    // Nếu không có ID, thử tìm trong map theo tên
     if (!productId && label) {
       const found = productMap[label] || productMap[label.trim()];
       if (found) productId = found.id;
     }
 
-    // Kiểm tra ID hợp lệ (bao gồm cả số 0)
     if (productId !== undefined && productId !== null && productId !== "") {
       handleLinkClick();
       navigate(`/product/${productId}`);
@@ -343,12 +336,18 @@ const Navigation = () => {
                             : item === "Hệ sinh thái"
                               ? "/ecosystem"
                               : menuData[item]?.type === "sidebar"
-                                ? "/industries"
+                                ? "#"
                                 : "#"
                       }
                       className="nav-link"
                       style={{ color: "black" }}
-                      onClick={handleLinkClick}
+                      onClick={(e) => {
+                        if (menuData[item]?.type === "sidebar") {
+                          e.preventDefault();
+                        } else {
+                          handleLinkClick();
+                        }
+                      }}
                     >
                       {getMenuLabel(item)}
                     </Link>
@@ -369,8 +368,12 @@ const Navigation = () => {
                 setLangOpen(true);
               }}
               onMouseLeave={() => {
-                if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-                closeTimeoutRef.current = setTimeout(() => setLangOpen(false), 150);
+                if (closeTimeoutRef.current)
+                  clearTimeout(closeTimeoutRef.current);
+                closeTimeoutRef.current = setTimeout(
+                  () => setLangOpen(false),
+                  150,
+                );
               }}
             >
               <button
@@ -446,37 +449,123 @@ const Navigation = () => {
                       onMouseEnter={() => setActiveSubTab(idx)}
                       className={`mm-tab-item ${activeSubTab === idx ? "active" : ""}`}
                     >
-                      {getLocalizedField(tab, ["nameVi", "name_vi"], ["nameEn", "name_en"], ["name", "label"]) || tab.name || tab.label || ""}
+                      {getLocalizedField(
+                        tab,
+                        ["nameVi", "name_vi"],
+                        ["nameEn", "name_en"],
+                        ["name", "label"],
+                      ) ||
+                        tab.name ||
+                        tab.label ||
+                        ""}
                     </div>
                   ))}
                 </div>
-                <div className="mm-content-area">
-                  <div className="mm-grid-5">
-                    {menuData[hoveredMenu].tabs[activeSubTab]?.content?.map(
-                      (col, idx) => (
-                        <div key={idx}>
-                          <h4 className="mm-column-title">
-                            {getLocalizedField(col, ["titleVi", "title_vi"], ["titleEn", "title_en"], ["title", "name"]) || col.title || col.name}
-                          </h4>
-                          <ul className="mm-list">
-                            {col.items?.map((subItem, sIdx) => (
-                              <li key={sIdx}>
-                                <Link
-                                  to={`/industries/${(typeof subItem === "object" ? (subItem.slug || subItem.slug_vi || subItem.slug_en) : null) || ensureSlug((typeof subItem === "object" ? (subItem.label || subItem.name || subItem.labelVi || subItem.labelEn) : subItem))}`}
-                                  className="mm-list-link"
-                                  onClick={handleLinkClick}
-                                >
-                                  {typeof subItem === "object"
-                                    ? getLocalizedField(subItem, ["labelVi", "label_vi"], ["labelEn", "label_en"], ["label", "name", "title"]) || subItem.label || subItem.name || ""
-                                    : subItem}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
+
+                {/* ĐÃ SỬA: Đóng gói toàn bộ logic render nội dung Lĩnh vực để nối đúng slug cha */}
+                <div
+                  className="mm-content-area"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: "300px",
+                  }}
+                >
+                  {(() => {
+                    const activeTabData =
+                      menuData[hoveredMenu].tabs[activeSubTab];
+                    if (!activeTabData) return null;
+
+                    const tabName =
+                      getLocalizedField(
+                        activeTabData,
+                        ["nameVi", "name_vi"],
+                        ["nameEn", "name_en"],
+                        ["name", "label"],
+                      ) ||
+                      activeTabData.name ||
+                      activeTabData.label ||
+                      "";
+
+                    // Lấy slug của Ngành Cha (Ví dụ: an-ninh-cong-cong)
+                    const parentSlug =
+                      activeTabData.slug ||
+                      activeTabData.slug_vi ||
+                      activeTabData.slug_en ||
+                      ensureSlug(tabName);
+
+                    return (
+                      <>
+                        <div className="mm-grid-5">
+                          {activeTabData.content?.map((col, idx) => (
+                            <div key={idx}>
+                              <h4 className="mm-column-title">
+                                {getLocalizedField(
+                                  col,
+                                  ["titleVi", "title_vi"],
+                                  ["titleEn", "title_en"],
+                                  ["title", "name"],
+                                ) ||
+                                  col.title ||
+                                  col.name}
+                              </h4>
+                              <ul className="mm-list">
+                                {col.items?.map((subItem, sIdx) => {
+                                  const subItemName =
+                                    typeof subItem === "object"
+                                      ? getLocalizedField(
+                                          subItem,
+                                          ["labelVi", "label_vi"],
+                                          ["labelEn", "label_en"],
+                                          ["label", "name", "title"],
+                                        ) ||
+                                        subItem.label ||
+                                        subItem.name ||
+                                        ""
+                                      : subItem;
+
+                                  // Lấy slug của ứng dụng con (Ví dụ: nhan-thuc-tinh-huong)
+                                  const subItemSlug =
+                                    (typeof subItem === "object"
+                                      ? subItem.slug ||
+                                        subItem.slug_vi ||
+                                        subItem.slug_en
+                                      : null) || ensureSlug(subItemName);
+
+                                  return (
+                                    <li key={sIdx}>
+                                      {/* ĐÃ SỬA LỖI: Gắn thêm parentSlug vào URL để khớp với Route */}
+                                      <Link
+                                        to={`/industries/${parentSlug}/${subItemSlug}`}
+                                        className="mm-list-link"
+                                        onClick={handleLinkClick}
+                                      >
+                                        {subItemName}
+                                      </Link>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          ))}
                         </div>
-                      ),
-                    )}
-                  </div>
+
+                        {/* Nút Tìm hiểu thêm */}
+                        <div className="mm-explore-more">
+                          <Link
+                            to={`/industries/${parentSlug}`}
+                            onClick={handleLinkClick}
+                            className="explore-link"
+                          >
+                            {lang === "vi"
+                              ? `Tìm hiểu thêm về ${tabName}`
+                              : `Explore ${tabName}`}
+                            <span className="explore-arrow">›</span>
+                          </Link>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -495,7 +584,6 @@ const Navigation = () => {
                           <div className="mm-prod-img-wrapper">
                             {col.image && (
                               <img
-                                /* Tự động fix lỗi link ảnh aps giống trang Admin để luôn hiển thị */
                                 src={col.image.replace(
                                   "dji-official-aps.djicdn.com",
                                   "dji-official-fe.djicdn.com",
@@ -510,13 +598,29 @@ const Navigation = () => {
                           </div>
                           <div className="mm-prod-content">
                             <h4 className="mm-prod-category">
-                              {getLocalizedField(col, ["nameVi", "name_vi"], ["nameEn", "name_en"], ["name", "category"]) || col.category || col.name}
+                              {getLocalizedField(
+                                col,
+                                ["nameVi", "name_vi"],
+                                ["nameEn", "name_en"],
+                                ["name", "category"],
+                              ) ||
+                                col.category ||
+                                col.name}
                             </h4>
 
-                            {/* HIỂN THỊ DESCRIPTION TỪ DB */}
-                            {getLocalizedField(col, ["descriptionVi", "description_vi"], ["descriptionEn", "description_en"], ["description", "desc"]) && (
+                            {getLocalizedField(
+                              col,
+                              ["descriptionVi", "description_vi"],
+                              ["descriptionEn", "description_en"],
+                              ["description", "desc"],
+                            ) && (
                               <span className="mm-prod-desc">
-                                {getLocalizedField(col, ["descriptionVi", "description_vi"], ["descriptionEn", "description_en"], ["description", "desc"]) }
+                                {getLocalizedField(
+                                  col,
+                                  ["descriptionVi", "description_vi"],
+                                  ["descriptionEn", "description_en"],
+                                  ["description", "desc"],
+                                )}
                               </span>
                             )}
 
@@ -524,9 +628,15 @@ const Navigation = () => {
                               {col.items?.map((item, iIdx) => {
                                 const label =
                                   typeof item === "object"
-                                    ? (lang === "vi"
-                                        ? (item.nameVi || item.labelVi || item.name || item.label)
-                                        : (item.nameEn || item.labelEn || item.name || item.label))
+                                    ? lang === "vi"
+                                      ? item.nameVi ||
+                                        item.labelVi ||
+                                        item.name ||
+                                        item.label
+                                      : item.nameEn ||
+                                        item.labelEn ||
+                                        item.name ||
+                                        item.label
                                     : item;
                                 return (
                                   <li key={iIdx} className="mm-prod-item">
@@ -536,7 +646,7 @@ const Navigation = () => {
                                         handleProductNavigate(e, item)
                                       }
                                     >
-                                        <span>{label}</span>
+                                      <span>{label}</span>
                                     </div>
                                   </li>
                                 );
@@ -567,9 +677,30 @@ const Navigation = () => {
                           className="mm-column-title"
                           style={{ marginBottom: "4px" }}
                         >
-                          {getLocalizedField(col, ["titleVi", "title_vi"], ["titleEn", "title_en"], ["title", "name"]) || col.title || col.name}
+                          {getLocalizedField(
+                            col,
+                            ["titleVi", "title_vi"],
+                            ["titleEn", "title_en"],
+                            ["title", "name"],
+                          ) ||
+                            col.title ||
+                            col.name}
                         </h4>
-                        <span>{getLocalizedField(col, ["descVi", "desc_vi"], ["descEn", "desc_en"], ["desc", "description", "descriptionVi", "descriptionEn"]) || col.desc || col.description}</span>
+                        <span>
+                          {getLocalizedField(
+                            col,
+                            ["descVi", "desc_vi"],
+                            ["descEn", "desc_en"],
+                            [
+                              "desc",
+                              "description",
+                              "descriptionVi",
+                              "descriptionEn",
+                            ],
+                          ) ||
+                            col.desc ||
+                            col.description}
+                        </span>
                       </Link>
                     </div>
                   ))}

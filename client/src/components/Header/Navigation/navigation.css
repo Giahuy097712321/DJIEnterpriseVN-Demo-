@@ -738,3 +738,37 @@
 .mobile-sub-item:hover {
   color: #0070d5;
 }
+/* =========================================
+   NÚT TÌM HIỂU THÊM (EXPLORE MORE) - MEGA MENU
+   ========================================= */
+.mm-explore-more {
+  margin-top: auto; /* Vẫn giữ tính năng đẩy xuống dưới cùng */
+  padding-top: 30px; /* Cách xa các danh sách phía trên một chút */
+  padding-bottom: 20px; 
+  text-align: left; /* SỬA Ở ĐÂY: Căn trái để thẳng hàng với cột đầu tiên giống DJI */
+}
+
+.explore-link {
+  color: #333; /* Màu xám đậm nhẹ nhàng giống web gốc */
+  font-weight: 400; /* SỬA Ở ĐÂY: Bỏ in đậm (bold) để chữ thanh thoát hơn */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.explore-link:hover {
+  color: #0070d5; /* Màu xanh đặc trưng của DJI khi hover */
+}
+
+.explore-arrow {
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.explore-link:hover .explore-arrow {
+  transform: translateX(4px); /* Mũi tên nhích nhẹ sang phải */
+}

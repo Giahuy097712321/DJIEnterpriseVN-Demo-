@@ -11,24 +11,22 @@ const Industry = sequelize.define('Industry', {
     type: DataTypes.STRING,
     allowNull: false
   },
-  // --- CÁC CỘT QUAN TRỌNG VỪA THÊM ---
   slug: {
     type: DataTypes.STRING,
     allowNull: true
   },
   description: {
-    type: DataTypes.TEXT, // Dùng TEXT cho nội dung dài
+    type: DataTypes.TEXT, 
     allowNull: true
   },
   heroImage: {
-    type: DataTypes.STRING(500), // Ảnh bìa lớn
+    type: DataTypes.STRING(500), 
     allowNull: true
   },
   image: {
-    type: DataTypes.STRING(500), // Ảnh nhỏ (thumbnail)
+    type: DataTypes.STRING(500), 
     allowNull: true
   },
-  // ------------------------------------
   parentId: {
     type: DataTypes.INTEGER,
     allowNull: true
@@ -44,6 +42,11 @@ const Industry = sequelize.define('Industry', {
   },
   footerLink: {
     type: DataTypes.STRING,
+    allowNull: true
+  },
+  // 👇 ĐÂY LÀ DÒNG BẮT BUỘC PHẢI THÊM ĐỂ LẤY ĐƯỢC GIẢI PHÁP / ĐIỂM YẾU 👇
+  content: {
+    type: DataTypes.JSON,
     allowNull: true
   }
 }, {
