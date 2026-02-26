@@ -233,7 +233,7 @@ export default function GroupTypesManager() {
   const filteredGroupTypes = groupTypes.filter((gt) => {
     const searchLower = searchGroupTypes.toLowerCase();
     return (
-      gt.group_title_vi.toLowerCase().includes(searchLower) ||
+      (gt.group_title_vi && gt.group_title_vi.toLowerCase().includes(searchLower)) ||
       (gt.group_title_en && gt.group_title_en.toLowerCase().includes(searchLower))
     );
   });
@@ -392,7 +392,7 @@ export default function GroupTypesManager() {
                       }
                     >
                       <td className="gt-td-id">{gt.group_type_id}</td>
-                      <td className="gt-td-title">{gt.group_title_vi}</td>
+                      <td className="gt-td-title">{gt.group_title_vi || "—"}</td>
                       <td className="gt-td-title en">
                         {gt.group_title_en || "—"}
                       </td>

@@ -146,7 +146,7 @@ export default function SpecItemTypesManager() {
   const filteredItemTypes = itemTypes.filter((it) => {
     const search = searchText.toLowerCase();
     return (
-      it.spec_title_vi.toLowerCase().includes(search) ||
+      (it.spec_title_vi && it.spec_title_vi.toLowerCase().includes(search)) ||
       (it.spec_title_en && it.spec_title_en.toLowerCase().includes(search))
     );
   });
@@ -296,7 +296,7 @@ export default function SpecItemTypesManager() {
                   {filteredItemTypes.map((it, idx) => (
                     <tr key={it.spec_item_type_id}>
                       <td className="sit-td-id">{it.spec_item_type_id}</td>
-                      <td className="sit-td-title">{it.spec_title_vi}</td>
+                      <td className="sit-td-title">{it.spec_title_vi || "—"}</td>
                       <td className="sit-td-title en">
                         {it.spec_title_en || "—"}
                       </td>

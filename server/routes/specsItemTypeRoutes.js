@@ -53,22 +53,35 @@ router.post('/', async (req, res) => {
     try {
         const { spec_title_vi, spec_title_en, sort_order, show_on_comparison, show_on_specs } = req.body;
 
-        if (!spec_title_vi && !spec_title_en) {
+        const titleVi = spec_title_vi ? spec_title_vi.trim() : null;
+        const titleEn = spec_title_en ? spec_title_en.trim() : null;
+
+        if (!titleVi && !titleEn) {
             return res.status(400).json({ message: 'Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)' });
         }
 
-        // Kiểm tra trùng lặp
-        const existing = await SpecItemType.findOne({
-            where: { spec_title_vi }
-        });
+        // Kiểm tra trùng lặp - chỉ kiểm tra nếu có giá trị
+        if (titleVi) {
+            const existingVi = await SpecItemType.findOne({
+                where: { spec_title_vi: titleVi }
+            });
+            if (existingVi) {
+                return res.status(409).json({ message: 'Tên thông số (VI) này đã tồn tại' });
+            }
+        }
 
-        if (existing) {
-            return res.status(409).json({ message: 'Item type này đã tồn tại' });
+        if (titleEn) {
+            const existingEn = await SpecItemType.findOne({
+                where: { spec_title_en: titleEn }
+            });
+            if (existingEn) {
+                return res.status(409).json({ message: 'Tên thông số (EN) này đã tồn tại' });
+            }
         }
 
         const newItemType = await SpecItemType.create({
-            spec_title_vi,
-            spec_title_en: spec_title_en || null,
+            spec_title_vi: titleVi,
+            spec_title_en: titleEn,
             sort_order: sort_order || 0,
             show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : true,
             show_on_specs: show_on_specs !== undefined ? show_on_specs : true
@@ -97,19 +110,27 @@ router.put('/:spec_item_type_id', async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy item type' });
         }
 
+        const titleVi = spec_title_vi ? spec_title_vi.trim() : null;
+        const titleEn = spec_title_en ? spec_title_en.trim() : null;
+
+        // Check at least one title is provided
+        if (!titleVi && !titleEn) {
+            return res.status(400).json({ message: 'Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)' });
+        }
+
         // Kiểm tra xung đột tên nếu đang thay đổi
-        if (spec_title_vi && spec_title_vi !== itemType.spec_title_vi) {
+        if (titleVi && titleVi !== itemType.spec_title_vi) {
             const existing = await SpecItemType.findOne({
-                where: { spec_title_vi }
+                where: { spec_title_vi: titleVi }
             });
             if (existing) {
                 return res.status(409).json({ message: 'Tên item type (VI) này đã được sử dụng' });
             }
         }
 
-        if (spec_title_en && spec_title_en !== itemType.spec_title_en) {
+        if (titleEn && titleEn !== itemType.spec_title_en) {
             const existing = await SpecItemType.findOne({
-                where: { spec_title_en }
+                where: { spec_title_en: titleEn }
             });
             if (existing) {
                 return res.status(409).json({ message: 'Tên item type (EN) này đã được sử dụng' });
@@ -119,8 +140,8 @@ router.put('/:spec_item_type_id', async (req, res) => {
         const { show_on_comparison, show_on_specs } = req.body;
 
         await itemType.update({
-            spec_title_vi: spec_title_vi !== undefined ? spec_title_vi : itemType.spec_title_vi,
-            spec_title_en: spec_title_en !== undefined ? spec_title_en : itemType.spec_title_en,
+            spec_title_vi: titleVi,
+            spec_title_en: titleEn,
             sort_order: sort_order !== undefined ? sort_order : itemType.sort_order,
             show_on_comparison: show_on_comparison !== undefined ? show_on_comparison : itemType.show_on_comparison,
             show_on_specs: show_on_specs !== undefined ? show_on_specs : itemType.show_on_specs
