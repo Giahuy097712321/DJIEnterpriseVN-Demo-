@@ -812,3 +812,57 @@
   border-color: #dc3545;
   color: #dc3545;
 }
+/* ─── DRAG & DROP STYLES ──────────────────────────────────── */
+
+/* Group card dragging */
+.spec-group-card {
+  transition: opacity 0.1s, background 0.1s;
+}
+
+.spec-group-card.dragging {
+  opacity: 0.5;
+}
+
+.spec-group-card.drag-over {
+  background: rgba(0, 80, 184, 0.08);
+  border: 2px dashed var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(0, 80, 184, 0.1);
+}
+
+/* Table row dragging */
+.spec-table tbody tr {
+  transition: opacity 0.1s, background 0.1s;
+}
+
+.spec-table tbody tr.spec-row-dragging {
+  opacity: 0.5;
+}
+
+.spec-table tbody tr.spec-row-drag-over {
+  background: rgba(0, 80, 184, 0.12) !important;
+  border-top: 2px solid var(--primary-blue);
+  border-bottom: 2px solid var(--primary-blue);
+}
+
+/* Cursor feedback */
+.spec-group-card[draggable="true"] {
+  cursor: grab;
+}
+
+.spec-group-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.spec-table tbody tr[draggable="true"] {
+  cursor: grab;
+}
+
+.spec-table tbody tr[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+/* Grip icon highlight on drag */
+.spec-table tbody tr.spec-row-dragging .grip-icon {
+  color: var(--primary-blue);
+  font-weight: bold;
+}

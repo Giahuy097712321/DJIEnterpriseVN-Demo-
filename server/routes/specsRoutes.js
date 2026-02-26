@@ -288,6 +288,11 @@ router.post('/items', async (req, res) => {
 });
 
 // ============================================================
+// 6.5 CẬP NHẬT HÀNG LOẠT SORT_ORDER CỦA ITEMS
+//    PUT /api/specs/items/batch-update-order
+//    Body: { items: [{ spec_id, sort_order }, ...] }
+// ============================================================
+// ============================================================
 // 7. CẬP NHẬT NHÓM SPEC
 //    PUT /api/specs/groups/:group_id
 // ============================================================
@@ -325,6 +330,33 @@ router.put('/groups/:group_id', async (req, res) => {
         res.json(updatedGroup);
     } catch (error) {
         console.error("Lỗi cập nhật nhóm spec:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 7.5 CẬP NHẬT HÀNG LOẠT SORT_ORDER CỦA ITEMS
+//    PUT /api/specs/items/batch-update-order
+//    Body: { items: [{ spec_id, sort_order }, ...] }
+// ============================================================
+router.put('/items/batch-update-order', async (req, res) => {
+    try {
+        const { items } = req.body;
+        
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({ message: "Invalid items array" });
+        }
+
+        // Update sort_order for each item
+        await Promise.all(
+            items.map(({ spec_id, sort_order }) =>
+                SpecItem.update({ sort_order }, { where: { spec_id } })
+            )
+        );
+
+        res.json({ success: true, message: "Cập nhật thứ tự thành công" });
+    } catch (error) {
+        console.error("Lỗi cập nhật thứ tự:", error);
         res.status(500).json({ message: "Lỗi server" });
     }
 });
