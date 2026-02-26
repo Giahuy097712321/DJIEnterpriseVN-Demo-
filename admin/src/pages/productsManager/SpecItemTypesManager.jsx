@@ -12,6 +12,7 @@ import {
   FaGlobe,
   FaList,
   FaTags,
+  FaSearch,
 } from "react-icons/fa";
 import "./SpecItemTypesManager.css";
 
@@ -27,6 +28,7 @@ export default function SpecItemTypesManager() {
   // UI State
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [searchText, setSearchText] = useState("");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -78,8 +80,8 @@ export default function SpecItemTypesManager() {
   const handleSave = async (e) => {
     e.preventDefault();
 
-    if (!formData.spec_title_vi.trim()) {
-      toast.warning("Tên thông số (Tiếng Việt) là bắt buộc!");
+    if (!formData.spec_title_vi.trim() && !formData.spec_title_en.trim()) {
+      toast.warning("Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)!");
       return;
     }
 
@@ -139,6 +141,15 @@ export default function SpecItemTypesManager() {
       toast.error(err.message || "Lỗi khi xóa");
     }
   };
+
+  // ─── FILTER DATA ────────────────────────────────────────────
+  const filteredItemTypes = itemTypes.filter((it) => {
+    const search = searchText.toLowerCase();
+    return (
+      it.spec_title_vi.toLowerCase().includes(search) ||
+      (it.spec_title_en && it.spec_title_en.toLowerCase().includes(search))
+    );
+  });
 
   // ─── RENDER ────────────────────────────────────────────────
   return (
@@ -230,6 +241,24 @@ export default function SpecItemTypesManager() {
 
         {/* Right Panel - List */}
         <div className="sit-list-panel">
+          {!loading && itemTypes.length > 0 && (
+            <div className="sit-search-box">
+              <FaSearch className="sit-search-icon" />
+              <input
+                type="text"
+                placeholder="Tìm kiếm loại thông số..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                className="sit-search-input"
+              />
+              {searchText && (
+                <span className="sit-search-result">
+                  {filteredItemTypes.length} / {itemTypes.length}
+                </span>
+              )}
+            </div>
+          )}
+
           {loading ? (
             <div className="sit-loading">
               <div className="sit-spinner" />
@@ -240,6 +269,12 @@ export default function SpecItemTypesManager() {
               <FaTags size={48} />
               <h3>Chưa có loại thông số nào</h3>
               <p>Bấm "Thêm Loại Thông Số" ở cột trái để tạo.</p>
+            </div>
+          ) : filteredItemTypes.length === 0 ? (
+            <div className="sit-empty">
+              <FaSearch size={48} />
+              <h3>Không tìm thấy kết quả</h3>
+              <p>Hãy thử tìm kiếm với từ khóa khác.</p>
             </div>
           ) : (
             <div className="sit-table-wrapper">
@@ -258,7 +293,7 @@ export default function SpecItemTypesManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {itemTypes.map((it, idx) => (
+                  {filteredItemTypes.map((it, idx) => (
                     <tr key={it.spec_item_type_id}>
                       <td className="sit-td-id">{it.spec_item_type_id}</td>
                       <td className="sit-td-title">{it.spec_title_vi}</td>

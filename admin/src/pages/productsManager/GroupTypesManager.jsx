@@ -14,6 +14,7 @@ import {
   FaLayerGroup,
   FaTags,
   FaCheck,
+  FaSearch,
 } from "react-icons/fa";
 import "./GroupTypesManager.css";
 
@@ -34,6 +35,7 @@ export default function GroupTypesManager() {
   const [selectedItemTypeIds, setSelectedItemTypeIds] = useState([]);
   const [savingItemTypes, setSavingItemTypes] = useState(false);
   const [searchItemTypes, setSearchItemTypes] = useState("");
+  const [searchGroupTypes, setSearchGroupTypes] = useState("");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -98,8 +100,8 @@ export default function GroupTypesManager() {
   const handleSave = async (e) => {
     e.preventDefault();
 
-    if (!formData.group_title_vi.trim()) {
-      toast.warning("Tên nhóm (Tiếng Việt) là bắt buộc!");
+    if (!formData.group_title_vi.trim() && !formData.group_title_en.trim()) {
+      toast.warning("Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)!");
       return;
     }
 
@@ -227,6 +229,15 @@ export default function GroupTypesManager() {
     );
   });
 
+  // Helper: filter group types by search
+  const filteredGroupTypes = groupTypes.filter((gt) => {
+    const searchLower = searchGroupTypes.toLowerCase();
+    return (
+      gt.group_title_vi.toLowerCase().includes(searchLower) ||
+      (gt.group_title_en && gt.group_title_en.toLowerCase().includes(searchLower))
+    );
+  });
+
   // ─── RENDER ────────────────────────────────────────────────
   return (
     <div className="group-types-container">
@@ -317,6 +328,24 @@ export default function GroupTypesManager() {
 
         {/* Right Panel - List */}
         <div className="gt-list-panel">
+          {!loading && groupTypes.length > 0 && (
+            <div className="gt-search-box">
+              <FaSearch className="gt-search-icon" />
+              <input
+                type="text"
+                placeholder="Tìm kiếm loại nhóm..."
+                value={searchGroupTypes}
+                onChange={(e) => setSearchGroupTypes(e.target.value)}
+                className="gt-search-input"
+              />
+              {searchGroupTypes && (
+                <span className="gt-search-result">
+                  {filteredGroupTypes.length} / {groupTypes.length}
+                </span>
+              )}
+            </div>
+          )}
+
           {loading ? (
             <div className="gt-loading">
               <div className="gt-spinner" />
@@ -327,6 +356,12 @@ export default function GroupTypesManager() {
               <FaLayerGroup size={48} />
               <h3>Chưa có loại nhóm nào</h3>
               <p>Bấm "Thêm Loại Nhóm" ở cột trái để tạo.</p>
+            </div>
+          ) : filteredGroupTypes.length === 0 ? (
+            <div className="gt-empty">
+              <FaSearch size={48} />
+              <h3>Không tìm thấy kết quả</h3>
+              <p>Hãy thử tìm kiếm với từ khóa khác.</p>
             </div>
           ) : (
             <>
@@ -347,7 +382,7 @@ export default function GroupTypesManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {groupTypes.map((gt, idx) => (
+                  {filteredGroupTypes.map((gt, idx) => (
                     <tr
                       key={gt.group_type_id}
                       className={
