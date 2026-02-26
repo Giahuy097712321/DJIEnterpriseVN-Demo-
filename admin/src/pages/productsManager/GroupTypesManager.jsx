@@ -224,7 +224,7 @@ export default function GroupTypesManager() {
   const filteredItemTypes = allItemTypes.filter((it) => {
     const searchLower = searchItemTypes.toLowerCase();
     return (
-      it.spec_title_vi.toLowerCase().includes(searchLower) ||
+      (it.spec_title_vi && it.spec_title_vi.toLowerCase().includes(searchLower)) ||
       (it.spec_title_en && it.spec_title_en.toLowerCase().includes(searchLower))
     );
   });
