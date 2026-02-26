@@ -67,10 +67,19 @@ router.delete("/category/:id", async (req, res) => {
 // POST /api/product-manager/item/save - Thêm/Sửa Sản phẩm
 router.post("/item/save", async (req, res) => {
   try {
-    const { id, name, link, series, image, order, categoryId, comparison_only } = req.body;
+    const { id, name, link, series, image, order, categoryId, comparison_only, show_compare_button } = req.body;
     if (id) {
       await ProductItem.update(
-        { name, link, series, image, order, categoryId, comparison_only: comparison_only || false },
+        { 
+          name, 
+          link, 
+          series, 
+          image, 
+          order, 
+          categoryId, 
+          comparison_only: comparison_only || false,
+          show_compare_button: show_compare_button !== undefined ? show_compare_button : true 
+        },
         { where: { id } }
       );
     } else {
@@ -82,6 +91,7 @@ router.post("/item/save", async (req, res) => {
         order,
         categoryId,
         comparison_only: comparison_only || false,
+        show_compare_button: show_compare_button !== undefined ? show_compare_button : true,
       });
     }
     res.json({ success: true, message: "Lưu sản phẩm thành công!" });

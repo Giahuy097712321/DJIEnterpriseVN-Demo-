@@ -113,6 +113,7 @@ export default function ListProducts() {
     image: "",
     order: 0,
     comparison_only: false,
+    show_compare_button: true,
   });
 
   const fetchData = async () => {
@@ -224,6 +225,7 @@ export default function ListProducts() {
         image: "",
         order: 0,
         comparison_only: false,
+        show_compare_button: true,
       });
     }
   };
@@ -239,6 +241,7 @@ export default function ListProducts() {
       image: item.image || "",
       order: item.order || 0,
       comparison_only: item.comparison_only || false,
+      show_compare_button: item.show_compare_button !== undefined ? item.show_compare_button : true,
     });
   };
 
@@ -703,6 +706,21 @@ export default function ListProducts() {
                           }
                         />
                         Chỉ dùng để so sánh (không hiển thị trên menu sản phẩm)
+                      </label>
+                    </div>
+                    <div className="comparison-only-row">
+                      <label className="comparison-only-label">
+                        <input
+                          type="checkbox"
+                          checked={itemFormData.show_compare_button !== false}
+                          onChange={(e) =>
+                            setItemFormData({
+                              ...itemFormData,
+                              show_compare_button: e.target.checked,
+                            })
+                          }
+                        />
+                        Hiển thị nút "So sánh" trên trang sản phẩm
                       </label>
                     </div>
                     <div className="form-footer-action">

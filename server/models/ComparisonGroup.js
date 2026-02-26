@@ -22,6 +22,11 @@ const ComparisonGroup = sequelize.define(
       allowNull: false,
       defaultValue: true,
     },
+    parent_product_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+    },
   },
   {
     tableName: "comparison_groups",

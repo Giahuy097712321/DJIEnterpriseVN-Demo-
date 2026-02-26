@@ -11,7 +11,7 @@ const ProductHeader = () => {
   const [productName, setProductName] = useState('Loading...');
   const [currentProduct, setCurrentProduct] = useState(null);
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-  const { startNewComparison } = useComparison();
+  const { startNewComparison, startGroupComparison } = useComparison();
   const { lang } = useLanguage();
 
   const t = (vi, en) => {
@@ -23,18 +23,13 @@ const ProductHeader = () => {
     const fetchProduct = async () => {
       try {
         const url = `${API_BASE_URL}/api/products/items/${currentId}`;
-        console.log('Fetching product from:', url);
-        
         const response = await fetch(url);
-        console.log('Response status:', response.status);
         
         if (response.ok) {
           const product = await response.json();
-          console.log('Product data:', product);
           setProductName(product.name);
           setCurrentProduct(product);
         } else {
-          console.error('API error:', response.status, response.statusText);
           setProductName('Product');
         }
       } catch (error) {
@@ -50,40 +45,62 @@ const ProductHeader = () => {
 
   const isSpecsActive = (() => {
     try {
-      // active only when the pathname contains the current product's specs route
       return location.pathname.includes(`/product/${currentId}/specs`) || location.pathname.endsWith('/specs');
     } catch (e) {
       return false;
     }
   })();
 
-  const handleCompareClick = () => {
-    if (currentProduct) {
-      startNewComparison(currentProduct);
-      navigate('/comparison');
+  const handleCompareClick = async () => {
+    if (!currentProduct) return;
+
+    try {
+      // Check if this product is a "parent" of a comparison group (series product)
+      const res = await fetch(
+        `${API_BASE_URL}/api/comparison-groups/client/by-parent/${currentProduct.id}`
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+
+        if (data.group && data.products && data.products.length > 0) {
+          // This is a series product → start comparison with its sub-products
+          startGroupComparison(data.group.id, data.products);
+          navigate('/comparison');
+          return;
+        }
+      }
+    } catch (err) {
+      console.error('Error checking parent group:', err);
     }
+
+    // Not a series parent → regular comparison (add itself)
+    startNewComparison(currentProduct);
+    navigate('/comparison');
   };
 
   return (
-    <div className="specs-header">
-      <div className="specs-product-nav">
-        <h1>{productName}</h1>
-        <div className="specs-nav-links">
-          <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); handleCompareClick(); }}>{t('So sánh', 'Compare')}</a>
-          <Link
-            to={`/product/${currentId}/specs`}
-            className={isSpecsActive ? 'nav-link active' : 'nav-link'}
-          >
-            {t('Thông số', 'Specs')}
-          </Link>
-          <a href="#" className="nav-link">{t('Video', 'Video')}</a>
-          <a href="#" className="nav-link">{t('Tải xuống', 'Downloads')}</a>
-          <a href="#" className="nav-link">{t('FAQ', 'FAQ')}</a>
-          <a href="#" className="nav-link">{t('Mua ngay', 'Buy Now')}</a>
-          <a href="#" className="nav-link cta">{t('Liên hệ', 'Contact Us')}</a>
+      <div className="specs-header">
+        <div className="specs-product-nav">
+          <h1>{productName}</h1>
+          <div className="specs-nav-links">
+            {currentProduct?.show_compare_button !== false && (
+              <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); handleCompareClick(); }}>{t('So sánh', 'Compare')}</a>
+            )}
+            <Link
+              to={`/product/${currentId}/specs`}
+              className={isSpecsActive ? 'nav-link active' : 'nav-link'}
+            >
+              {t('Thông số', 'Specs')}
+            </Link>
+            <a href="#" className="nav-link">{t('Video', 'Video')}</a>
+            <a href="#" className="nav-link">{t('Tải xuống', 'Downloads')}</a>
+            <a href="#" className="nav-link">{t('FAQ', 'FAQ')}</a>
+            <a href="#" className="nav-link">{t('Mua ngay', 'Buy Now')}</a>
+            <a href="#" className="nav-link cta">{t('Liên hệ', 'Contact Us')}</a>
+          </div>
         </div>
       </div>
-    </div>
   );
 };
 

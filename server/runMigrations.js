@@ -24,6 +24,7 @@ async function runMigrations() {
       'fix_group_type_id_migration.sql',
       'spec_item_types_migration.sql',
       'fix_spec_item_type_id_migration.sql',
+      'add_show_compare_button.sql',
     ];
 
     for (const migrationFile of migrationFiles) {

@@ -36,6 +36,12 @@ const ProductItem = sequelize.define(
       allowNull: false,
       defaultValue: false,
     },
+    // Hiển thị nút "So sánh" trên trang sản phẩm
+    show_compare_button: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
   },
   {
     tableName: "ProductItems",

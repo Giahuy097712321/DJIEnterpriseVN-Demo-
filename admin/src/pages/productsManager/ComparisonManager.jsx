@@ -12,6 +12,10 @@ import {
   FaSyncAlt,
   FaChevronDown,
   FaChevronUp,
+  FaPlus,
+  FaTrash,
+  FaEdit,
+  FaLayerGroup,
 } from "react-icons/fa";
 import "./ComparisonManager.css";
 
@@ -21,103 +25,177 @@ export default function ComparisonManager() {
   const navigate = useNavigate();
 
   // Data
+  const [groups, setGroups] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // UI State
-  const [expandedProductId, setExpandedProductId] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [productSearch, setProductSearch] = useState("");
+  // Group form
+  const [showGroupForm, setShowGroupForm] = useState(false);
+  const [editingGroup, setEditingGroup] = useState(null);
+  const [groupForm, setGroupForm] = useState({ name: "", description: "", parent_product_id: "" });
 
-  // Comparable products for expanded product
-  const [selectedComparableIds, setSelectedComparableIds] = useState([]);
-  const [savingComparisons, setSavingComparisons] = useState(false);
+  // Expanded group for product assignment
+  const [expandedGroupId, setExpandedGroupId] = useState(null);
+  const [selectedProductIds, setSelectedProductIds] = useState([]);
+  const [productSearch, setProductSearch] = useState("");
+  const [saving, setSaving] = useState(false);
 
   // ─── FETCH DATA ─────────────────────────────────────────────
-  const fetchAllProducts = useCallback(async () => {
-    setLoading(true);
+  const fetchGroups = useCallback(async () => {
     try {
-      const res = await fetch(`${API_URL}/api/product-comparisons/admin/all`);
-      if (!res.ok) throw new Error("Lỗi tải sản phẩm");
+      const res = await fetch(`${API_URL}/api/comparison-groups`);
+      if (!res.ok) throw new Error("Error");
       const data = await res.json();
-      setAllProducts(data);
+      setGroups(data);
     } catch (err) {
-      console.error("Lỗi tải sản phẩm:", err);
-      toast.error("Không thể tải danh sách sản phẩm");
-    } finally {
-      setLoading(false);
+      console.error("Error fetching groups:", err);
+      toast.error("Không thể tải nhóm so sánh");
+    }
+  }, []);
+
+  const fetchProducts = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/product-manager?includeComparisonOnly=true`);
+      if (!res.ok) throw new Error("Error");
+      const data = await res.json();
+      // Flatten categories -> items
+      const items = [];
+      (data.data || []).forEach((cat) => {
+        (cat.items || []).forEach((item) => {
+          items.push({ ...item, category: { id: cat.id, name: cat.name } });
+        });
+      });
+      setAllProducts(items);
+    } catch (err) {
+      console.error("Error fetching products:", err);
     }
   }, []);
 
   useEffect(() => {
-    fetchAllProducts();
-  }, [fetchAllProducts]);
+    setLoading(true);
+    Promise.all([fetchGroups(), fetchProducts()]).finally(() => setLoading(false));
+  }, [fetchGroups, fetchProducts]);
 
-  // ─── EXPAND/COLLAPSE PRODUCT ────────────────────────────────
-  const handleExpandProduct = async (productId) => {
-    if (expandedProductId === productId) {
-      setExpandedProductId(null);
-      setSelectedComparableIds([]);
-      setSearchTerm("");
+  // ─── GROUP CRUD ─────────────────────────────────────────────
+  const handleCreateGroup = () => {
+    setEditingGroup(null);
+    setGroupForm({ name: "", description: "", parent_product_id: "" });
+    setShowGroupForm(true);
+  };
+
+  const handleEditGroup = (group) => {
+    setEditingGroup(group);
+    setGroupForm({
+      name: group.name,
+      description: group.description || "",
+      parent_product_id: group.parent_product_id || "",
+    });
+    setShowGroupForm(true);
+  };
+
+  const handleSaveGroup = async () => {
+    if (!groupForm.name.trim()) {
+      toast.error("Tên nhóm là bắt buộc");
       return;
     }
 
-    setExpandedProductId(productId);
-    setSearchTerm("");
-
-    // Load current comparable products
     try {
-      const res = await fetch(`${API_URL}/api/product-comparisons/admin/${productId}`);
-      if (!res.ok) throw new Error("Lỗi tải");
-      const data = await res.json();
-      setSelectedComparableIds(data.map(p => p.id));
+      const url = editingGroup
+        ? `${API_URL}/api/comparison-groups/${editingGroup.id}`
+        : `${API_URL}/api/comparison-groups`;
+      const method = editingGroup ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(groupForm),
+      });
+
+      if (!res.ok) throw new Error("Error");
+      toast.success(editingGroup ? "Đã cập nhật nhóm!" : "Đã tạo nhóm mới!");
+      setShowGroupForm(false);
+      setEditingGroup(null);
+      setGroupForm({ name: "", description: "", parent_product_id: "" });
+      fetchGroups();
     } catch (err) {
-      console.error("Lỗi tải sản phẩm so sánh:", err);
-      setSelectedComparableIds([]);
+      toast.error("Lỗi khi lưu nhóm");
     }
   };
 
-  // ─── TOGGLE COMPARABLE PRODUCT ──────────────────────────────
-  const toggleComparable = (productId) => {
-    setSelectedComparableIds(prev =>
+  const handleDeleteGroup = async (groupId) => {
+    if (!window.confirm("Xóa nhóm này? Sản phẩm sẽ được gỡ khỏi nhóm.")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/comparison-groups/${groupId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Error");
+      toast.success("Đã xóa nhóm!");
+      if (expandedGroupId === groupId) {
+        setExpandedGroupId(null);
+        setSelectedProductIds([]);
+      }
+      fetchGroups();
+    } catch (err) {
+      toast.error("Lỗi khi xóa nhóm");
+    }
+  };
+
+  // ─── EXPAND GROUP / PRODUCT ASSIGNMENT ──────────────────────
+  const handleExpandGroup = (groupId) => {
+    if (expandedGroupId === groupId) {
+      setExpandedGroupId(null);
+      setSelectedProductIds([]);
+      setProductSearch("");
+      return;
+    }
+
+    setExpandedGroupId(groupId);
+    setProductSearch("");
+
+    // Load current products in this group
+    const group = groups.find((g) => g.id === groupId);
+    if (group && group.products) {
+      setSelectedProductIds(group.products.map((p) => p.id));
+    } else {
+      setSelectedProductIds([]);
+    }
+  };
+
+  const toggleProduct = (productId) => {
+    setSelectedProductIds((prev) =>
       prev.includes(productId)
-        ? prev.filter(id => id !== productId)
+        ? prev.filter((id) => id !== productId)
         : [...prev, productId]
     );
   };
 
-  // ─── SAVE COMPARABLE PRODUCTS ───────────────────────────────
-  const handleSaveComparisons = async () => {
-    if (!expandedProductId) return;
+  const handleSaveProducts = async () => {
+    if (!expandedGroupId) return;
 
-    setSavingComparisons(true);
+    setSaving(true);
     try {
       const res = await fetch(
-        `${API_URL}/api/product-comparisons/admin/${expandedProductId}`,
+        `${API_URL}/api/comparison-groups/${expandedGroupId}/products`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ comparable_ids: selectedComparableIds }),
+          body: JSON.stringify({ product_ids: selectedProductIds }),
         }
       );
 
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Lỗi lưu");
-      }
-
+      if (!res.ok) throw new Error("Error");
       toast.success("Lưu thành công!");
-      fetchAllProducts();
+      fetchGroups();
     } catch (err) {
-      console.error(err);
-      toast.error(err.message || "Lỗi khi lưu");
+      toast.error("Lỗi khi lưu");
     } finally {
-      setSavingComparisons(false);
+      setSaving(false);
     }
   };
 
-  // ─── FILTER ─────────────────────────────────────────────────
-  const filteredMainProducts = allProducts.filter(p => {
+  // ─── FILTER PRODUCTS ────────────────────────────────────────
+  const filteredProducts = allProducts.filter((p) => {
     const search = productSearch.toLowerCase();
     return (
       p.name.toLowerCase().includes(search) ||
@@ -126,19 +204,11 @@ export default function ComparisonManager() {
     );
   });
 
-  const filteredComparableProducts = allProducts
-    .filter(p => p.id !== expandedProductId)
-    .filter(p => {
-      const search = searchTerm.toLowerCase();
-      return (
-        p.name.toLowerCase().includes(search) ||
-        (p.series && p.series.toLowerCase().includes(search)) ||
-        (p.category?.name && p.category.name.toLowerCase().includes(search))
-      );
-    });
-
   // Stats
-  const productsWithComparisons = allProducts.filter(p => p.comparableCount > 0).length;
+  const totalProducts = groups.reduce(
+    (sum, g) => sum + (g.products?.length || 0),
+    0
+  );
 
   // ─── RENDER ────────────────────────────────────────────────
   return (
@@ -151,10 +221,11 @@ export default function ComparisonManager() {
         <div>
           <h2 className="cm-title">
             <FaExchangeAlt className="cm-title-icon" />
-            Quản Lý So Sánh Sản Phẩm
+            Quản Lý Nhóm So Sánh
           </h2>
           <p className="cm-subtitle">
-            Chọn sản phẩm rồi gán các sản phẩm có thể so sánh với nó
+            Tạo nhóm so sánh và gán sản phẩm vào từng nhóm — các sản phẩm trong
+            cùng nhóm có thể so sánh với nhau
           </p>
         </div>
       </div>
@@ -162,181 +233,319 @@ export default function ComparisonManager() {
       {/* ═══ STATS ═══ */}
       <div className="cm-stats">
         <div className="cm-stat-card">
-          <FaExchangeAlt className="cm-stat-icon total" />
+          <FaLayerGroup className="cm-stat-icon total" />
           <div className="cm-stat-info">
-            <span className="cm-stat-value">{allProducts.length}</span>
-            <span className="cm-stat-label">Tổng sản phẩm</span>
+            <span className="cm-stat-value">{groups.length}</span>
+            <span className="cm-stat-label">Nhóm so sánh</span>
           </div>
         </div>
         <div className="cm-stat-card">
-          <FaCheckSquare className="cm-stat-icon enabled" />
+          <FaExchangeAlt className="cm-stat-icon enabled" />
           <div className="cm-stat-info">
-            <span className="cm-stat-value">{productsWithComparisons}</span>
-            <span className="cm-stat-label">Có so sánh</span>
+            <span className="cm-stat-value">{totalProducts}</span>
+            <span className="cm-stat-label">Sản phẩm đã gán</span>
           </div>
         </div>
         <div className="cm-stat-card">
           <FaSquare className="cm-stat-icon disabled" />
           <div className="cm-stat-info">
-            <span className="cm-stat-value">{allProducts.length - productsWithComparisons}</span>
-            <span className="cm-stat-label">Chưa có so sánh</span>
+            <span className="cm-stat-value">{allProducts.length}</span>
+            <span className="cm-stat-label">Tổng sản phẩm</span>
           </div>
         </div>
       </div>
 
       {/* ═══ TOOLBAR ═══ */}
       <div className="cm-toolbar">
-        <div className="cm-filters">
-          <div className="cm-search-box">
-            <FaSearch className="cm-search-icon" />
-            <input
-              type="text"
-              placeholder="Tìm sản phẩm..."
-              value={productSearch}
-              onChange={(e) => setProductSearch(e.target.value)}
-            />
-            {productSearch && (
-              <button className="cm-clear-search" onClick={() => setProductSearch("")}>
-                <FaTimes />
-              </button>
-            )}
-          </div>
-        </div>
-        <button className="cm-btn-refresh" onClick={fetchAllProducts} title="Làm mới">
+        <button className="cm-btn-create" onClick={handleCreateGroup}>
+          <FaPlus /> Tạo nhóm mới
+        </button>
+        <button
+          className="cm-btn-refresh"
+          onClick={() => {
+            setLoading(true);
+            Promise.all([fetchGroups(), fetchProducts()]).finally(() =>
+              setLoading(false)
+            );
+          }}
+          title="Làm mới"
+        >
           <FaSyncAlt />
         </button>
       </div>
 
-      {/* ═══ PRODUCT LIST ═══ */}
-      <div className="cm-product-list-wrapper">
+      {/* ═══ GROUP FORM (Modal-style) ═══ */}
+      {showGroupForm && (
+        <div className="cm-group-form-overlay">
+          <div className="cm-group-form">
+            <h3>{editingGroup ? "Sửa nhóm" : "Tạo nhóm mới"}</h3>
+            <div className="cm-form-field">
+              <label>Tên nhóm *</label>
+              <input
+                type="text"
+                value={groupForm.name}
+                onChange={(e) =>
+                  setGroupForm({ ...groupForm, name: e.target.value })
+                }
+                placeholder="VD: Small Enterprise Drones, Matrice Series..."
+                autoFocus
+              />
+            </div>
+            <div className="cm-form-field">
+              <label>Mô tả</label>
+              <textarea
+                value={groupForm.description}
+                onChange={(e) =>
+                  setGroupForm({ ...groupForm, description: e.target.value })
+                }
+                placeholder="Mô tả nhóm so sánh..."
+                rows={3}
+              />
+            </div>
+            <div className="cm-form-field">
+              <label>Sản phẩm cha (Series)</label>
+              <select
+                value={groupForm.parent_product_id}
+                onChange={(e) =>
+                  setGroupForm({ ...groupForm, parent_product_id: e.target.value ? Number(e.target.value) : "" })
+                }
+              >
+                <option value="">— Không có (nhóm độc lập) —</option>
+                {allProducts.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} {p.series ? `(${p.series})` : ""}
+                  </option>
+                ))}
+              </select>
+              <small className="cm-form-hint">
+                Chọn sản phẩm cha (VD: Matrice 4 Series). Khi ấn "So sánh" ở trang sản phẩm cha → hiện ra các sản phẩm con trong nhóm này.
+              </small>
+            </div>
+            <div className="cm-form-actions">
+              <button
+                className="cm-btn-cancel"
+                onClick={() => {
+                  setShowGroupForm(false);
+                  setEditingGroup(null);
+                }}
+              >
+                Hủy
+              </button>
+              <button className="cm-btn-save" onClick={handleSaveGroup}>
+                <FaSave /> {editingGroup ? "Cập nhật" : "Tạo nhóm"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ GROUP LIST ═══ */}
+      <div className="cm-groups-list">
         {loading ? (
           <div className="cm-loading">
             <div className="cm-spinner" />
             <span>Đang tải...</span>
           </div>
-        ) : filteredMainProducts.length === 0 ? (
+        ) : groups.length === 0 ? (
           <div className="cm-empty">
-            <FaExchangeAlt size={48} />
-            <h3>Không tìm thấy sản phẩm</h3>
+            <FaLayerGroup size={48} />
+            <h3>Chưa có nhóm so sánh</h3>
+            <p>Tạo nhóm mới để bắt đầu gán sản phẩm</p>
           </div>
         ) : (
-          <div className="cm-product-cards">
-            {filteredMainProducts.map((product) => (
-              <div
-                key={product.id}
-                className={`cm-product-card ${expandedProductId === product.id ? "expanded" : ""}`}
-              >
-                {/* Product Header */}
+          groups.map((group) => (
+            <div
+              key={group.id}
+              className={`cm-group-card ${
+                expandedGroupId === group.id ? "expanded" : ""
+              }`}
+            >
+              {/* Group Header */}
+              <div className="cm-group-card-header">
                 <div
-                  className="cm-product-card-header"
-                  onClick={() => handleExpandProduct(product.id)}
+                  className="cm-group-card-info"
+                  onClick={() => handleExpandGroup(group.id)}
                 >
-                  <div className="cm-product-card-image">
-                    {product.image ? (
-                      <img
-                        src={product.image.startsWith("http") ? product.image : `${API_URL}${product.image}`}
-                        alt={product.name}
-                        onError={(e) => { e.target.style.display = "none"; }}
-                      />
-                    ) : (
-                      <FaExchangeAlt />
-                    )}
+                  <div className="cm-group-icon">
+                    <FaLayerGroup />
                   </div>
-                  <div className="cm-product-card-info">
-                    <h4 className="cm-product-card-name">{product.name}</h4>
-                    <span className="cm-product-card-meta">
-                      {product.category?.name || "Không có danh mục"}
-                      {product.comparableCount > 0 && (
-                        <span className="cm-comparable-badge">
-                          {product.comparableCount} sản phẩm so sánh
-                        </span>
+                  <div>
+                    <h4 className="cm-group-name">{group.name}</h4>
+                    <span className="cm-group-meta">
+                      {group.products?.length || 0} sản phẩm
+                      {group.parentProduct && (
+                        <> • Cha: <strong>{group.parentProduct.name}</strong></>
                       )}
+                      {group.description && ` • ${group.description}`}
                     </span>
                   </div>
-                  <span className="cm-expand-icon">
-                    {expandedProductId === product.id ? <FaChevronUp /> : <FaChevronDown />}
-                  </span>
                 </div>
+                <div className="cm-group-actions">
+                  <button
+                    className="cm-btn-icon edit"
+                    onClick={() => handleEditGroup(group)}
+                    title="Sửa nhóm"
+                  >
+                    <FaEdit />
+                  </button>
+                  <button
+                    className="cm-btn-icon delete"
+                    onClick={() => handleDeleteGroup(group.id)}
+                    title="Xóa nhóm"
+                  >
+                    <FaTrash />
+                  </button>
+                  <button
+                    className="cm-btn-icon expand"
+                    onClick={() => handleExpandGroup(group.id)}
+                  >
+                    {expandedGroupId === group.id ? (
+                      <FaChevronUp />
+                    ) : (
+                      <FaChevronDown />
+                    )}
+                  </button>
+                </div>
+              </div>
 
-                {/* Expanded: Comparable Products Selection */}
-                {expandedProductId === product.id && (
-                  <div className="cm-comparable-body">
-                    <div className="cm-comparable-header">
-                      <p className="cm-comparable-desc">
-                        Chọn sản phẩm có thể so sánh với <strong>{product.name}</strong>:
-                      </p>
-                    </div>
-
-                    <div className="cm-comparable-toolbar">
-                      <div className="cm-search-box">
-                        <FaSearch className="cm-search-icon" />
-                        <input
-                          type="text"
-                          placeholder="Tìm sản phẩm để so sánh..."
-                          value={searchTerm}
-                          onChange={(e) => setSearchTerm(e.target.value)}
+              {/* Products preview (collapsed) */}
+              {expandedGroupId !== group.id && group.products?.length > 0 && (
+                <div className="cm-group-preview">
+                  {group.products.slice(0, 6).map((p) => (
+                    <div key={p.id} className="cm-preview-item">
+                      {p.image ? (
+                        <img
+                          src={
+                            p.image.startsWith("http")
+                              ? p.image
+                              : `${API_URL}${p.image}`
+                          }
+                          alt={p.name}
+                          onError={(e) => {
+                            e.target.style.display = "none";
+                          }}
                         />
-                        {searchTerm && (
-                          <button className="cm-clear-search" onClick={() => setSearchTerm("")}>
-                            <FaTimes />
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        className="cm-btn-save-products"
-                        onClick={handleSaveComparisons}
-                        disabled={savingComparisons}
-                      >
-                        <FaSave /> {savingComparisons ? "Đang lưu..." : "Lưu thay đổi"}
-                      </button>
-                    </div>
-
-                    <div className="cm-products-grid">
-                      {filteredComparableProducts.length === 0 ? (
-                        <div className="cm-no-products">
-                          {searchTerm ? "Không tìm thấy sản phẩm" : "Không có sản phẩm khả dụng"}
-                        </div>
                       ) : (
-                        filteredComparableProducts.map((cp) => {
-                          const isSelected = selectedComparableIds.includes(cp.id);
-                          return (
-                            <div
-                              key={cp.id}
-                              className={`cm-product-item ${isSelected ? "selected" : ""}`}
-                              onClick={() => toggleComparable(cp.id)}
-                            >
-                              <span className="cm-product-checkbox">
-                                {isSelected ? <FaCheckSquare /> : <FaSquare />}
-                              </span>
-                              <div className="cm-product-image">
-                                {cp.image ? (
-                                  <img
-                                    src={cp.image.startsWith("http") ? cp.image : `${API_URL}${cp.image}`}
-                                    alt={cp.name}
-                                    onError={(e) => { e.target.style.display = "none"; }}
-                                  />
-                                ) : (
-                                  <FaExchangeAlt />
-                                )}
-                              </div>
-                              <div className="cm-product-details">
-                                <span className="cm-product-name">{cp.name}</span>
-                                {cp.category && (
-                                  <span className="cm-product-category">{cp.category.name}</span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })
+                        <FaExchangeAlt />
+                      )}
+                      <span>{p.name}</span>
+                    </div>
+                  ))}
+                  {group.products.length > 6 && (
+                    <div className="cm-preview-more">
+                      +{group.products.length - 6} thêm
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Expanded: Product assignment */}
+              {expandedGroupId === group.id && (
+                <div className="cm-group-body">
+                  <div className="cm-group-body-toolbar">
+                    <div className="cm-search-box">
+                      <FaSearch className="cm-search-icon" />
+                      <input
+                        type="text"
+                        placeholder="Tìm sản phẩm..."
+                        value={productSearch}
+                        onChange={(e) => setProductSearch(e.target.value)}
+                      />
+                      {productSearch && (
+                        <button
+                          className="cm-clear-search"
+                          onClick={() => setProductSearch("")}
+                        >
+                          <FaTimes />
+                        </button>
                       )}
                     </div>
+                    <div className="cm-group-body-actions">
+                      <span className="cm-selected-count">
+                        {selectedProductIds.length} sản phẩm được chọn
+                      </span>
+                      <button
+                        className="cm-btn-save-products"
+                        onClick={handleSaveProducts}
+                        disabled={saving}
+                      >
+                        <FaSave /> {saving ? "Đang lưu..." : "Lưu"}
+                      </button>
+                    </div>
                   </div>
-                )}
-              </div>
-            ))}
-          </div>
+
+                  <div className="cm-products-grid">
+                    {filteredProducts.length === 0 ? (
+                      <div className="cm-no-products">
+                        Không tìm thấy sản phẩm
+                      </div>
+                    ) : (
+                      filteredProducts.map((p) => {
+                        const isSelected = selectedProductIds.includes(p.id);
+                        const isInOtherGroup =
+                          p.comparison_group_id &&
+                          p.comparison_group_id !== expandedGroupId;
+                        const otherGroup = isInOtherGroup
+                          ? groups.find((g) => g.id === p.comparison_group_id)
+                          : null;
+
+                        return (
+                          <div
+                            key={p.id}
+                            className={`cm-product-item ${
+                              isSelected ? "selected" : ""
+                            } ${isInOtherGroup ? "in-other-group" : ""}`}
+                            onClick={() => toggleProduct(p.id)}
+                          >
+                            <span className="cm-product-checkbox">
+                              {isSelected ? (
+                                <FaCheckSquare />
+                              ) : (
+                                <FaSquare />
+                              )}
+                            </span>
+                            <div className="cm-product-image">
+                              {p.image ? (
+                                <img
+                                  src={
+                                    p.image.startsWith("http")
+                                      ? p.image
+                                      : `${API_URL}${p.image}`
+                                  }
+                                  alt={p.name}
+                                  onError={(e) => {
+                                    e.target.style.display = "none";
+                                  }}
+                                />
+                              ) : (
+                                <FaExchangeAlt />
+                              )}
+                            </div>
+                            <div className="cm-product-details">
+                              <span className="cm-product-name">{p.name}</span>
+                              {p.category && (
+                                <span className="cm-product-category">
+                                  {p.category.name}
+                                </span>
+                              )}
+                              {isInOtherGroup && otherGroup && (
+                                <span className="cm-product-other-group">
+                                  Đang ở: {otherGroup.name}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
         )}
       </div>
     </div>
   );
 }
+

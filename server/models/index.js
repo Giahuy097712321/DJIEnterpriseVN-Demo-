@@ -13,7 +13,6 @@ const SpecGroup = require('./SpecGroup');
 const SpecItem = require('./SpecItem');
 const GroupTypeItemType = require('./GroupTypeItemType');
 const ComparisonGroup = require('./ComparisonGroup');
-const ProductComparison = require('./ProductComparison');
 
 // Thiết lập mối quan hệ (Associations)
 ProductCategory.hasMany(ProductItem, { foreignKey: 'categoryId', as: 'items' });
@@ -23,15 +22,9 @@ ProductItem.belongsTo(ProductCategory, { foreignKey: 'categoryId', as: 'category
 ComparisonGroup.hasMany(ProductItem, { foreignKey: 'comparison_group_id', as: 'products' });
 ProductItem.belongsTo(ComparisonGroup, { foreignKey: 'comparison_group_id', as: 'comparison_group' });
 
-// Per-product comparison associations (many-to-many through ProductComparison)
-ProductItem.belongsToMany(ProductItem, {
-  through: ProductComparison,
-  as: 'comparableProducts',
-  foreignKey: 'product_id',
-  otherKey: 'comparable_product_id',
-});
-ProductComparison.belongsTo(ProductItem, { foreignKey: 'product_id', as: 'source_product' });
-ProductComparison.belongsTo(ProductItem, { foreignKey: 'comparable_product_id', as: 'comparable_product' });
+// Parent product association (series product that owns this comparison group)
+ComparisonGroup.belongsTo(ProductItem, { foreignKey: 'parent_product_id', as: 'parentProduct' });
+ProductItem.hasOne(ComparisonGroup, { foreignKey: 'parent_product_id', as: 'ownedComparisonGroup' });
 
 // Specs associations
 SpecGroupType.hasMany(SpecGroup, { foreignKey: 'group_type_id', as: 'spec_groups' });
@@ -76,5 +69,4 @@ module.exports = {
   SpecItem,
   GroupTypeItemType,
   ComparisonGroup,
-  ProductComparison
 };
