@@ -62,6 +62,12 @@ export default function SpecsManager() {
     sort_order: 0,
   });
 
+  // Drag & Drop State
+  const [draggedItemId, setDraggedItemId] = useState(null);
+  const [dragOverItemId, setDragOverItemId] = useState(null);
+  const [draggedGroupId, setDraggedGroupId] = useState(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState(null);
+
   // ─── FETCH DATA ─────────────────────────────────────────────
   const fetchSpecs = useCallback(async () => {
     if (!productId) return;
@@ -333,6 +339,155 @@ export default function SpecsManager() {
       console.error(err);
       toast.error("Lỗi khi xóa thông số");
     }
+  };
+
+  // ─── DRAG & DROP HANDLERS ──────────────────────────────────
+  // Handle items dragging within a group
+  const handleItemDragStart = (e, specId) => {
+    setDraggedItemId(specId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleItemDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const handleItemDragEnter = (specId) => {
+    setDragOverItemId(specId);
+  };
+
+  const handleItemDrop = async (e, groupId, targetSpecId) => {
+    e.preventDefault();
+    
+    if (!draggedItemId || draggedItemId === targetSpecId) {
+      setDraggedItemId(null);
+      setDragOverItemId(null);
+      return;
+    }
+
+    try {
+      // Find the group
+      const group = groups.find((g) => g.group_id === groupId);
+      if (!group || !group.items) return;
+
+      // Get current sorted items
+      const sortedItems = [...group.items].sort((a, b) => a.sort_order - b.sort_order);
+      
+      // Find indices
+      const draggedIndex = sortedItems.findIndex((i) => i.spec_id === draggedItemId);
+      const targetIndex = sortedItems.findIndex((i) => i.spec_id === targetSpecId);
+
+      if (draggedIndex === -1 || targetIndex === -1) return;
+
+      // Swap items in array
+      [sortedItems[draggedIndex], sortedItems[targetIndex]] = [
+        sortedItems[targetIndex],
+        sortedItems[draggedIndex],
+      ];
+
+      // Assign new sort_order to all items
+      const itemsToUpdate = sortedItems.map((item, index) => ({
+        spec_id: item.spec_id,
+        sort_order: index,
+      }));
+
+      // Call API to update all items
+      const res = await fetch(`${API_URL}/api/specs/items/batch-update-order`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: itemsToUpdate }),
+      });
+
+      if (!res.ok) throw new Error("Cập nhật thất bại");
+      toast.success("Đã cập nhật thứ tự!");
+      fetchSpecs(); // Reload to ensure correct order
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi cập nhật thứ tự");
+      fetchSpecs(); // Reload data
+    } finally {
+      setDraggedItemId(null);
+      setDragOverItemId(null);
+    }
+  };
+
+  const handleItemDragEnd = () => {
+    setDraggedItemId(null);
+    setDragOverItemId(null);
+  };
+
+  // Handle groups dragging
+  const handleGroupDragStart = (e, groupId) => {
+    setDraggedGroupId(groupId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleGroupDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const handleGroupDragEnter = (groupId) => {
+    setDragOverGroupId(groupId);
+  };
+
+  const handleGroupDrop = async (e, targetGroupId) => {
+    e.preventDefault();
+
+    if (!draggedGroupId || draggedGroupId === targetGroupId) {
+      setDraggedGroupId(null);
+      setDragOverGroupId(null);
+      return;
+    }
+
+    try {
+      const draggedGroup = groups.find((g) => g.group_id === draggedGroupId);
+      const targetGroup = groups.find((g) => g.group_id === targetGroupId);
+
+      if (!draggedGroup || !targetGroup) return;
+
+      // Get all sorted groups
+      const sortedGroups = [...groups].sort((a, b) => a.sort_order - b.sort_order);
+      
+      // Find indices
+      const draggedIndex = sortedGroups.findIndex((g) => g.group_id === draggedGroupId);
+      const targetIndex = sortedGroups.findIndex((g) => g.group_id === targetGroupId);
+
+      if (draggedIndex === -1 || targetIndex === -1) return;
+
+      // Swap groups in array
+      [sortedGroups[draggedIndex], sortedGroups[targetIndex]] = [
+        sortedGroups[targetIndex],
+        sortedGroups[draggedIndex],
+      ];
+
+      // Update all groups with new sort_order
+      await Promise.all(
+        sortedGroups.map((group, index) =>
+          fetch(`${API_URL}/api/specs/groups/${group.group_id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sort_order: index }),
+          })
+        )
+      );
+
+      toast.success("Đã cập nhật vị trí nhóm!");
+      fetchSpecs(); // Reload to ensure correct order
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi cập nhật vị trí nhóm");
+      fetchSpecs(); // Reload data
+    } finally {
+      setDraggedGroupId(null);
+      setDragOverGroupId(null);
+    }
+  };
+
+  const handleGroupDragEnd = () => {
+    setDraggedGroupId(null);
+    setDragOverGroupId(null);
   };
 
   // Toggle visibility for groups (per-product)
@@ -741,7 +896,16 @@ export default function SpecsManager() {
           const items = group.items || [];
 
           return (
-            <div key={group.group_id} className="spec-group-card">
+            <div
+              key={group.group_id}
+              className={`spec-group-card ${draggedGroupId === group.group_id ? "dragging" : ""} ${dragOverGroupId === group.group_id ? "drag-over" : ""}`}
+              draggable
+              onDragStart={(e) => handleGroupDragStart(e, group.group_id)}
+              onDragOver={handleGroupDragOver}
+              onDragEnter={() => handleGroupDragEnter(group.group_id)}
+              onDrop={(e) => handleGroupDrop(e, group.group_id)}
+              onDragEnd={handleGroupDragEnd}
+            >
               {/* Group Header */}
               <div
                 className={`spec-group-header ${isExpanded ? "expanded" : ""}`}
@@ -858,11 +1022,17 @@ export default function SpecsManager() {
                           .map((item, idx) => (
                           <tr
                             key={item.spec_id}
-                            className={
-                              editingItemId === item.spec_id
-                                ? "spec-row-editing"
-                                : ""
-                            }
+                            draggable
+                            className={`
+                              ${editingItemId === item.spec_id ? "spec-row-editing" : ""}
+                              ${draggedItemId === item.spec_id ? "spec-row-dragging" : ""}
+                              ${dragOverItemId === item.spec_id ? "spec-row-drag-over" : ""}
+                            `.trim()}
+                            onDragStart={(e) => handleItemDragStart(e, item.spec_id)}
+                            onDragOver={handleItemDragOver}
+                            onDragEnter={() => handleItemDragEnter(item.spec_id)}
+                            onDrop={(e) => handleItemDrop(e, group.group_id, item.spec_id)}
+                            onDragEnd={handleItemDragEnd}
                           >
                             <td className="spec-td-order">
                               <FaGripVertical className="grip-icon" />
