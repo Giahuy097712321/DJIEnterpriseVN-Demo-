@@ -128,8 +128,14 @@ export default function GroupTypesManager() {
       }
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Lỗi lưu");
+        let errorMessage = "Lỗi lưu";
+        try {
+          const errorData = await res.json();
+          errorMessage = errorData.message || errorData.error || "Lỗi lưu";
+        } catch {
+          errorMessage = `Lỗi ${res.status}: ${res.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
 
       toast.success(editingId ? "Cập nhật thành công!" : "Thêm thành công!");
@@ -150,8 +156,14 @@ export default function GroupTypesManager() {
       });
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Lỗi xóa");
+        let errorMessage = "Lỗi xóa";
+        try {
+          const errorData = await res.json();
+          errorMessage = errorData.message || errorData.error || "Lỗi xóa";
+        } catch {
+          errorMessage = `Lỗi ${res.status}: ${res.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
 
       toast.success("Xóa thành công!");
@@ -201,8 +213,14 @@ export default function GroupTypesManager() {
       );
 
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Lỗi lưu");
+        let errorMessage = "Lỗi lưu";
+        try {
+          const errorData = await res.json();
+          errorMessage = errorData.message || errorData.error || "Lỗi lưu";
+        } catch {
+          errorMessage = `Lỗi ${res.status}: ${res.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
 
       toast.success("Cập nhật thông số thành công!");
