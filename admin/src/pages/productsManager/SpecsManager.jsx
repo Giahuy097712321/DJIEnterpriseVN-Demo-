@@ -19,6 +19,12 @@ import {
   FaEyeSlash,
   FaExchangeAlt,
   FaClipboardList,
+  FaFileImport,
+  FaFileExport,
+  FaDownload,
+  FaUpload,
+  FaCheckCircle,
+  FaExclamationTriangle,
 } from "react-icons/fa";
 import "./SpecsManager.css";
 
@@ -67,6 +73,14 @@ export default function SpecsManager() {
   const [dragOverItemId, setDragOverItemId] = useState(null);
   const [draggedGroupId, setDraggedGroupId] = useState(null);
   const [dragOverGroupId, setDragOverGroupId] = useState(null);
+
+  // Import/Export State
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importFile, setImportFile] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+  const [importSheets, setImportSheets] = useState([]);
+  const [selectedSheet, setSelectedSheet] = useState('');
 
   // ─── FETCH DATA ─────────────────────────────────────────────
   const fetchSpecs = useCallback(async () => {
@@ -570,6 +584,92 @@ export default function SpecsManager() {
   // ─── HELPERS ───────────────────────────────────────────────
   const totalSpecs = Array.isArray(groups) ? groups.reduce((sum, g) => sum + (g.items?.length || 0), 0) : 0;
 
+  // ─── IMPORT/EXPORT HANDLERS ───────────────────────────────
+  const handleDownloadTemplate = () => {
+    window.open(`${API_URL}/api/specs/template`, '_blank');
+  };
+
+  const handleExportSpecs = () => {
+    window.open(`${API_URL}/api/specs/export/${productId}`, '_blank');
+  };
+
+  const handleImportFile = async () => {
+    if (!importFile) {
+      toast.warning("Vui lòng chọn file!");
+      return;
+    }
+
+    setImporting(true);
+    setImportResult(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', importFile);
+
+      const url = selectedSheet 
+        ? `${API_URL}/api/specs/import/${productId}?sheet=${encodeURIComponent(selectedSheet)}`
+        : `${API_URL}/api/specs/import/${productId}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Import thất bại');
+      }
+
+      setImportResult(data);
+      toast.success(data.message);
+      fetchSpecs(); // Reload specs
+    } catch (err) {
+      console.error('Import error:', err);
+      toast.error(err.message || 'Lỗi khi import');
+      setImportResult({ success: 0, total: 0, errors: [{ message: err.message }] });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const resetImportModal = () => {
+    setShowImportModal(false);
+    setImportFile(null);
+    setImportResult(null);
+    setImportSheets([]);
+    setSelectedSheet('');
+  };
+
+  // Read sheet names from Excel file when file is selected
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    setImportFile(file);
+    setImportResult(null);
+    setImportSheets([]);
+    setSelectedSheet('');
+
+    if (file && !file.name.toLowerCase().endsWith('.csv')) {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch(`${API_URL}/api/specs/sheets`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.sheets && data.sheets.length > 0) {
+          setImportSheets(data.sheets);
+          if (data.sheets.length === 1) {
+            setSelectedSheet(data.sheets[0]);
+          }
+        }
+      } catch (err) {
+        console.log('Could not read sheets:', err);
+      }
+    }
+  };
+
   // ─── RENDER ────────────────────────────────────────────────
   return (
     <div className="spec-container">
@@ -596,6 +696,25 @@ export default function SpecsManager() {
             <FaListUl />
             <span>{totalSpecs} thông số</span>
           </div>
+        </div>
+
+        {/* Import/Export Buttons */}
+        <div className="spec-import-export-btns">
+          <button
+            className="spec-btn-import"
+            onClick={() => setShowImportModal(true)}
+            title="Import từ Excel/CSV"
+          >
+            <FaFileImport /> Import Excel
+          </button>
+          <button
+            className="spec-btn-export"
+            onClick={handleExportSpecs}
+            title="Export ra Excel"
+            disabled={groups.length === 0}
+          >
+            <FaFileExport /> Export
+          </button>
         </div>
 
         {/* Add Group Button */}
@@ -1113,6 +1232,118 @@ export default function SpecsManager() {
           );
         })}
       </div>
+
+      {/* Import Modal */}
+      {showImportModal && (
+        <div className="spec-modal-overlay" onClick={resetImportModal}>
+          <div className="spec-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="spec-modal-header">
+              <h3><FaFileImport /> Import Thông Số Từ Excel</h3>
+              <button className="spec-btn-close" onClick={resetImportModal}>
+                <FaTimes />
+              </button>
+            </div>
+            
+            <div className="spec-modal-body">
+              {/* Instructions */}
+              <div className="spec-import-instructions">
+                <h4>Hướng dẫn:</h4>
+                <ol>
+                  <li>Tải file mẫu Excel</li>
+                  <li>Điền thông số vào file theo định dạng</li>
+                  <li>Upload file đã điền</li>
+                </ol>
+                <p className="spec-import-note">
+                  <strong>Cột:</strong> Nhóm Thông số EN, Tên Thông Số EN, Thông số EN, Nhóm Thông số VN, Tên Thông Số VN, Thông số VN
+                </p>
+              </div>
+
+              {/* Download Template */}
+              <button 
+                className="spec-btn-template"
+                onClick={handleDownloadTemplate}
+              >
+                <FaDownload /> Tải File Mẫu Excel
+              </button>
+
+              {/* File Upload */}
+              <div className="spec-file-upload">
+                <label className="spec-file-label">
+                  <FaUpload />
+                  <span>{importFile ? importFile.name : 'Chọn file Excel/CSV...'}</span>
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    onChange={handleFileChange}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+              </div>
+
+              {/* Sheet Selector - shown when file has multiple sheets */}
+              {importSheets.length > 1 && (
+                <div className="spec-sheet-selector">
+                  <label>Chọn Sheet:</label>
+                  <select 
+                    value={selectedSheet} 
+                    onChange={(e) => setSelectedSheet(e.target.value)}
+                  >
+                    <option value="">-- Chọn sheet --</option>
+                    {importSheets.map((s, idx) => (
+                      <option key={idx} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Import Result */}
+              {importResult && (
+                <div className={`spec-import-result ${importResult.success === importResult.total ? 'success' : 'warning'}`}>
+                  <div className="spec-import-result-header">
+                    {importResult.success === importResult.total ? (
+                      <FaCheckCircle className="success-icon" />
+                    ) : (
+                      <FaExclamationTriangle className="warning-icon" />
+                    )}
+                    <span>Import hoàn tất: {importResult.success}/{importResult.total} thông số</span>
+                  </div>
+                  {importResult.errors?.length > 0 && (
+                    <div className="spec-import-errors">
+                      <strong>Lỗi:</strong>
+                      <ul>
+                        {importResult.errors.slice(0, 5).map((err, idx) => (
+                          <li key={idx}>
+                            {err.row ? `Dòng ${err.row}: ` : ''}{err.message}
+                          </li>
+                        ))}
+                        {importResult.errors.length > 5 && (
+                          <li>...và {importResult.errors.length - 5} lỗi khác</li>
+                        )}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="spec-modal-footer">
+              <button 
+                className="spec-btn-cancel" 
+                onClick={resetImportModal}
+              >
+                Đóng
+              </button>
+              <button 
+                className="spec-btn-import-submit"
+                onClick={handleImportFile}
+                disabled={!importFile || importing}
+              >
+                {importing ? 'Đang import...' : 'Import'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
