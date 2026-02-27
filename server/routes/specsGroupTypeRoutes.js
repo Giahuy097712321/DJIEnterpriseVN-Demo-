@@ -133,8 +133,8 @@ router.put('/:group_type_id', async (req, res) => {
             return res.status(400).json({ message: "Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)" });
         }
 
-        // Nếu update tên, check không trùng với tên khác
-        if (titleVi && titleVi !== groupType.group_title_vi) {
+        // Nếu update tên, check không trùng với tên khác (so sánh case-insensitive)
+        if (titleVi && titleVi.toLowerCase() !== (groupType.group_title_vi || '').toLowerCase()) {
             const existing = await SpecGroupType.findOne({
                 where: { group_title_vi: titleVi }
             });
@@ -144,7 +144,7 @@ router.put('/:group_type_id', async (req, res) => {
             }
         }
 
-        if (titleEn && titleEn !== groupType.group_title_en) {
+        if (titleEn && titleEn.toLowerCase() !== (groupType.group_title_en || '').toLowerCase()) {
             const existing = await SpecGroupType.findOne({
                 where: { group_title_en: titleEn }
             });
