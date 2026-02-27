@@ -866,3 +866,339 @@
   color: var(--primary-blue);
   font-weight: bold;
 }
+
+/* ─── IMPORT/EXPORT BUTTONS ──────────────────────────────── */
+.spec-import-export-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.spec-btn-import,
+.spec-btn-export {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border-color);
+}
+
+.spec-btn-import {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: #fff;
+  border: none;
+}
+
+.spec-btn-import:hover {
+  background: linear-gradient(135deg, #218838 0%, #1eba8c 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.35);
+}
+
+.spec-btn-export {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.spec-btn-export:hover:not(:disabled) {
+  background: var(--bg-header);
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+.spec-btn-export:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── IMPORT MODAL ─────────────────────────────────────────── */
+.spec-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+
+.spec-modal {
+  background: var(--bg-card);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 520px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.spec-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.spec-modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spec-modal-header h3 svg {
+  color: #28a745;
+}
+
+.spec-modal-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.spec-import-instructions {
+  background: var(--bg-header);
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.spec-import-instructions h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.spec-import-instructions ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.8;
+}
+
+.spec-import-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: rgba(255, 193, 7, 0.1);
+  border-radius: 6px;
+  border-left: 3px solid #ffc107;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.spec-import-note code {
+  background: rgba(0, 0, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.spec-btn-template {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, var(--primary-blue) 0%, #1976d2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spec-btn-template:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 80, 184, 0.35);
+}
+
+.spec-file-upload {
+  border: 2px dashed var(--border-color);
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+
+.spec-file-upload:hover {
+  border-color: var(--primary-blue);
+  background: rgba(0, 80, 184, 0.04);
+}
+
+.spec-file-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  cursor: pointer;
+  color: var(--text-sub);
+  font-size: 14px;
+}
+
+.spec-file-label svg {
+  font-size: 20px;
+  color: var(--primary-blue);
+}
+
+.spec-sheet-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spec-sheet-selector label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.spec-sheet-selector select {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.spec-sheet-selector select:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(0, 80, 184, 0.1);
+}
+
+.spec-import-result {
+  padding: 16px;
+  border-radius: 10px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.spec-import-result.success {
+  background: rgba(40, 167, 69, 0.1);
+  border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.spec-import-result.warning {
+  background: rgba(255, 193, 7, 0.1);
+  border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.spec-import-result-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.spec-import-result-header .success-icon {
+  color: #28a745;
+  font-size: 18px;
+}
+
+.spec-import-result-header .warning-icon {
+  color: #ffc107;
+  font-size: 18px;
+}
+
+.spec-import-errors {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.spec-import-errors ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.spec-import-errors li {
+  line-height: 1.6;
+  color: #dc3545;
+}
+
+.spec-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-header);
+  border-radius: 0 0 16px 16px;
+}
+
+.spec-btn-cancel {
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spec-btn-cancel:hover {
+  background: var(--bg-header);
+  color: var(--text-main);
+}
+
+.spec-btn-import-submit {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spec-btn-import-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.35);
+}
+
+.spec-btn-import-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
