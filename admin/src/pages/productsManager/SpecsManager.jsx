@@ -196,7 +196,11 @@ export default function SpecsManager() {
       const payload = {
         product_id: parseInt(productId),
         group_type_id: groupForm.group_type_id,
-        sort_order: parseInt(groupForm.sort_order) || 0,
+        // When creating new group, set sort_order = number of existing groups (will appear at end)
+        // When editing, use the sort_order input or current value
+        sort_order: editingGroupId 
+          ? (parseInt(groupForm.sort_order) || 0)
+          : (parseInt(groupForm.sort_order) || groups.length),
       };
 
       let res;
