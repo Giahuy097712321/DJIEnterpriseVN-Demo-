@@ -118,8 +118,8 @@ router.put('/:spec_item_type_id', async (req, res) => {
             return res.status(400).json({ message: 'Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)' });
         }
 
-        // Kiểm tra xung đột tên nếu đang thay đổi
-        if (titleVi && titleVi !== itemType.spec_title_vi) {
+        // Kiểm tra xung đột tên nếu đang thay đổi (so sánh case-insensitive)
+        if (titleVi && titleVi.toLowerCase() !== (itemType.spec_title_vi || '').toLowerCase()) {
             const existing = await SpecItemType.findOne({
                 where: { spec_title_vi: titleVi }
             });
@@ -128,7 +128,7 @@ router.put('/:spec_item_type_id', async (req, res) => {
             }
         }
 
-        if (titleEn && titleEn !== itemType.spec_title_en) {
+        if (titleEn && titleEn.toLowerCase() !== (itemType.spec_title_en || '').toLowerCase()) {
             const existing = await SpecItemType.findOne({
                 where: { spec_title_en: titleEn }
             });
