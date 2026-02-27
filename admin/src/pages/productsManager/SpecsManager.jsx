@@ -38,6 +38,7 @@ export default function SpecsManager() {
   // Data
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [productName, setProductName] = useState('');
 
   // UI State
   const [expandedGroups, setExpandedGroups] = useState({});
@@ -147,6 +148,24 @@ export default function SpecsManager() {
     };
     fetchDistinctItemTypes();
   }, []);
+
+  // Fetch product name
+  useEffect(() => {
+    if (!productId) return;
+    const fetchProductName = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/products/items/${productId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setProductName(data.name || `Sản phẩm #${productId}`);
+        }
+      } catch (err) {
+        console.error("Lỗi tải tên sản phẩm:", err);
+        setProductName(`Sản phẩm #${productId}`);
+      }
+    };
+    fetchProductName();
+  }, [productId]);
 
   // ─── FILTER HELPERS ────────────────────────────────────────
   const filteredGroupTypes = distinctGroups.filter((g) => {
@@ -682,7 +701,7 @@ export default function SpecsManager() {
           </button>
           <div>
             <h3 className="spec-form-title">Thông Số Kỹ Thuật</h3>
-            <span className="spec-form-subtitle">Sản phẩm #{productId}</span>
+            <span className="spec-form-subtitle">{productName || `Sản phẩm #${productId}`}</span>
           </div>
         </div>
 
