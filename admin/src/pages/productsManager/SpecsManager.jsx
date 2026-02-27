@@ -291,12 +291,20 @@ export default function SpecsManager() {
     }
 
     try {
+      // Get current items in the group to calculate sort_order for new items
+      const group = groups.find((g) => g.group_id === groupId);
+      const itemCount = (group?.items || []).length;
+
       const payload = {
         group_id: groupId,
         spec_item_type_id: itemForm.spec_item_type_id,
         spec_value_vi: itemForm.spec_value_vi.trim() || null,
         spec_value_en: itemForm.spec_value_en.trim() || null,
-        sort_order: parseInt(itemForm.sort_order) || 0,
+        // When creating new item, set sort_order = 0 (will be sorted by spec_id / insertion order)
+        // When editing, use the sort_order input or current value
+        sort_order: editingItemId 
+          ? (parseInt(itemForm.sort_order) || 0)
+          : (parseInt(itemForm.sort_order) || 0),
       };
 
       let res;
@@ -371,23 +379,23 @@ export default function SpecsManager() {
       const group = groups.find((g) => g.group_id === groupId);
       if (!group || !group.items) return;
 
-      // Get current sorted items
-      const sortedItems = [...group.items].sort((a, b) => a.sort_order - b.sort_order);
+      // Get items in current order (by spec_id)
+      const items = [...group.items].sort((a, b) => a.spec_id - b.spec_id);
       
-      // Find indices
-      const draggedIndex = sortedItems.findIndex((i) => i.spec_id === draggedItemId);
-      const targetIndex = sortedItems.findIndex((i) => i.spec_id === targetSpecId);
+      // Find dragged and target items
+      const draggedItem = items.find((i) => i.spec_id === draggedItemId);
+      const targetItem = items.find((i) => i.spec_id === targetSpecId);
+      if (!draggedItem || !targetItem) return;
 
-      if (draggedIndex === -1 || targetIndex === -1) return;
+      // Create new order: remove dragged item, then insert after target
+      const newOrder = items.filter((i) => i.spec_id !== draggedItemId);
+      const targetIndex = newOrder.findIndex((i) => i.spec_id === targetSpecId);
+      
+      // Insert after target (targetIndex + 1)
+      newOrder.splice(targetIndex + 1, 0, draggedItem);
 
-      // Swap items in array
-      [sortedItems[draggedIndex], sortedItems[targetIndex]] = [
-        sortedItems[targetIndex],
-        sortedItems[draggedIndex],
-      ];
-
-      // Assign new sort_order to all items
-      const itemsToUpdate = sortedItems.map((item, index) => ({
+      // Update sort_order for all items
+      const itemsToUpdate = newOrder.map((item, index) => ({
         spec_id: item.spec_id,
         sort_order: index,
       }));
@@ -442,29 +450,25 @@ export default function SpecsManager() {
     }
 
     try {
-      const draggedGroup = groups.find((g) => g.group_id === draggedGroupId);
-      const targetGroup = groups.find((g) => g.group_id === targetGroupId);
-
-      if (!draggedGroup || !targetGroup) return;
-
       // Get all sorted groups
       const sortedGroups = [...groups].sort((a, b) => a.sort_order - b.sort_order);
       
-      // Find indices
-      const draggedIndex = sortedGroups.findIndex((g) => g.group_id === draggedGroupId);
-      const targetIndex = sortedGroups.findIndex((g) => g.group_id === targetGroupId);
+      // Find dragged and target groups
+      const draggedGroup = sortedGroups.find((g) => g.group_id === draggedGroupId);
+      const targetGroup = sortedGroups.find((g) => g.group_id === targetGroupId);
 
-      if (draggedIndex === -1 || targetIndex === -1) return;
+      if (!draggedGroup || !targetGroup) return;
 
-      // Swap groups in array
-      [sortedGroups[draggedIndex], sortedGroups[targetIndex]] = [
-        sortedGroups[targetIndex],
-        sortedGroups[draggedIndex],
-      ];
+      // Create new order: remove dragged group, then insert after target
+      const newOrder = sortedGroups.filter((g) => g.group_id !== draggedGroupId);
+      const targetIndex = newOrder.findIndex((g) => g.group_id === targetGroupId);
+      
+      // Insert after target (targetIndex + 1)
+      newOrder.splice(targetIndex + 1, 0, draggedGroup);
 
       // Update all groups with new sort_order
       await Promise.all(
-        sortedGroups.map((group, index) =>
+        newOrder.map((group, index) =>
           fetch(`${API_URL}/api/specs/groups/${group.group_id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -1013,9 +1017,13 @@ export default function SpecsManager() {
                       <tbody>
                         {items
                           .sort((a, b) => {
-                            // Sắp xếp theo sort_order, nếu equal thì theo spec_id (nhập trước thì có ID nhỏ hơn)
-                            if (a.sort_order !== b.sort_order) {
-                              return (a.sort_order || 0) - (b.sort_order || 0);
+                            // Primary: sort by sort_order (if it's been set by drag-drop)
+                            // Secondary: sort by spec_id (insertion order)
+                            const aOrder = a.sort_order || 0;
+                            const bOrder = b.sort_order || 0;
+                            
+                            if (aOrder !== bOrder) {
+                              return aOrder - bOrder;
                             }
                             return a.spec_id - b.spec_id;
                           })
