@@ -401,144 +401,147 @@ export default function GroupTypesManager() {
                 </thead>
                 <tbody>
                   {filteredGroupTypes.map((gt, idx) => (
-                    <tr
-                      key={gt.group_type_id}
-                      className={
-                        selectedGroupTypeId === gt.group_type_id
-                          ? "gt-row-selected"
-                          : ""
-                      }
-                    >
-                      <td className="gt-td-id">{gt.group_type_id}</td>
-                      <td className="gt-td-title">{gt.group_title_vi || "—"}</td>
-                      <td className="gt-td-title en">
-                        {gt.group_title_en || "—"}
-                      </td>
-                      <td className="gt-td-item-count">
-                        <button
-                          className={`gt-btn-items ${
-                            selectedGroupTypeId === gt.group_type_id
-                              ? "active"
-                              : ""
-                          }`}
-                          onClick={() => handleSelectGroupType(gt)}
-                          title="Quản lý thông số"
-                        >
-                          <FaTags />
-                          <span>{(gt.item_types || []).length}</span>
-                        </button>
-                      </td>
-                      <td className="gt-td-order">{gt.sort_order}</td>
-                      <td className="gt-td-actions">
-                        <button
-                          className="gt-btn-icon-sm"
-                          onClick={() => handleEdit(gt)}
-                          title="Sửa"
-                        >
-                          <FaEdit />
-                        </button>
-                        <button
-                          className="gt-btn-icon-sm danger"
-                          onClick={() => handleDelete(gt.group_type_id)}
-                          title="Xóa"
-                        >
-                          <FaTrash />
-                        </button>
-                      </td>
-                    </tr>
+                    <React.Fragment key={gt.group_type_id}>
+                      <tr
+                        className={
+                          selectedGroupTypeId === gt.group_type_id
+                            ? "gt-row-selected"
+                            : ""
+                        }
+                      >
+                        <td className="gt-td-id">{gt.group_type_id}</td>
+                        <td className="gt-td-title">{gt.group_title_vi || "—"}</td>
+                        <td className="gt-td-title en">
+                          {gt.group_title_en || "—"}
+                        </td>
+                        <td className="gt-td-item-count">
+                          <button
+                            className={`gt-btn-items ${
+                              selectedGroupTypeId === gt.group_type_id
+                                ? "active"
+                                : ""
+                            }`}
+                            onClick={() => handleSelectGroupType(gt)}
+                            title="Quản lý thông số"
+                          >
+                            <FaTags />
+                            <span>{(gt.item_types || []).length}</span>
+                          </button>
+                        </td>
+                        <td className="gt-td-order">{gt.sort_order}</td>
+                        <td className="gt-td-actions">
+                          <button
+                            className="gt-btn-icon-sm"
+                            onClick={() => handleEdit(gt)}
+                            title="Sửa"
+                          >
+                            <FaEdit />
+                          </button>
+                          <button
+                            className="gt-btn-icon-sm danger"
+                            onClick={() => handleDelete(gt.group_type_id)}
+                            title="Xóa"
+                          >
+                            <FaTrash />
+                          </button>
+                        </td>
+                      </tr>
+
+                      {/* Item Types Panel - appears below selected group */}
+                      {selectedGroupTypeId === gt.group_type_id && (
+                        <tr className="gt-row-item-types">
+                          <td colSpan="6">
+                            <div className="gt-item-types-panel-inline">
+                              <div className="gt-itp-header">
+                                <div className="gt-itp-title">
+                                  <FaTags />
+                                  <span>
+                                    Thông số của nhóm:{" "}
+                                    <strong>{gt.group_title_vi || ""}</strong>
+                                  </span>
+                                </div>
+                                <input
+                                  type="text"
+                                  className="gt-itp-search"
+                                  placeholder="Tìm kiếm thông số..."
+                                  value={searchItemTypes}
+                                  onChange={(e) => setSearchItemTypes(e.target.value)}
+                                />
+                                <div className="gt-itp-actions">
+                                  <button
+                                    className="gt-btn-save-items"
+                                    onClick={handleSaveItemTypes}
+                                    disabled={savingItemTypes}
+                                  >
+                                    <FaSave />{" "}
+                                    {savingItemTypes ? "Đang lưu..." : "Lưu thông số"}
+                                  </button>
+                                  <button
+                                    className="gt-btn-close-items"
+                                    onClick={() => {
+                                      setSelectedGroupTypeId(null);
+                                      setSelectedItemTypeIds([]);
+                                      setSearchItemTypes("");
+                                    }}
+                                  >
+                                    <FaTimes />
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="gt-itp-body">
+                                {allItemTypes.length === 0 ? (
+                                  <p className="gt-itp-empty">
+                                    Chưa có loại thông số nào. Hãy tạo trong "Quản Lý Loại
+                                    Thông Số" trước.
+                                  </p>
+                                ) : filteredItemTypes.length === 0 ? (
+                                  <p className="gt-itp-empty">
+                                    {searchItemTypes ? "Không tìm thấy loại thông số" : "Chưa có loại thông số nào"}
+                                  </p>
+                                ) : (
+                                  <div className="gt-itp-grid">
+                                    {filteredItemTypes.map((it) => {
+                                      const isSelected = selectedItemTypeIds.includes(
+                                        it.spec_item_type_id
+                                      );
+                                      return (
+                                        <div
+                                          key={it.spec_item_type_id}
+                                          className={`gt-itp-chip ${
+                                            isSelected ? "selected" : ""
+                                          }`}
+                                          onClick={() =>
+                                            toggleItemType(it.spec_item_type_id)
+                                          }
+                                        >
+                                          <span className="gt-itp-chip-check">
+                                            {isSelected ? <FaCheck /> : null}
+                                          </span>
+                                          <div className="gt-itp-chip-text">
+                                            <span className="gt-itp-chip-vi">
+                                              {it.spec_title_vi}
+                                            </span>
+                                            {it.spec_title_en && (
+                                              <span className="gt-itp-chip-en">
+                                                {it.spec_title_en}
+                                              </span>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
                   ))}
                 </tbody>
               </table>
             </div>
-
-            {/* Item Types Panel */}
-            {selectedGroupTypeId && (
-              <div className="gt-item-types-panel">
-                <div className="gt-itp-header">
-                  <div className="gt-itp-title">
-                    <FaTags />
-                    <span>
-                      Thông số của nhóm:{" "}
-                      <strong>
-                        {selectedGroupType?.group_title_vi || ""}
-                      </strong>
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    className="gt-itp-search"
-                    placeholder="Tìm kiếm thông số..."
-                    value={searchItemTypes}
-                    onChange={(e) => setSearchItemTypes(e.target.value)}
-                  />
-                  <div className="gt-itp-actions">
-                    <button
-                      className="gt-btn-save-items"
-                      onClick={handleSaveItemTypes}
-                      disabled={savingItemTypes}
-                    >
-                      <FaSave />{" "}
-                      {savingItemTypes ? "Đang lưu..." : "Lưu thông số"}
-                    </button>
-                    <button
-                      className="gt-btn-close-items"
-                      onClick={() => {
-                        setSelectedGroupTypeId(null);
-                        setSelectedItemTypeIds([]);
-                        setSearchItemTypes("");
-                      }}
-                    >
-                      <FaTimes />
-                    </button>
-                  </div>
-                </div>
-                <div className="gt-itp-body">
-                  {allItemTypes.length === 0 ? (
-                    <p className="gt-itp-empty">
-                      Chưa có loại thông số nào. Hãy tạo trong "Quản Lý Loại
-                      Thông Số" trước.
-                    </p>
-                  ) : filteredItemTypes.length === 0 ? (
-                    <p className="gt-itp-empty">
-                      {searchItemTypes ? "Không tìm thấy loại thông số" : "Chưa có loại thông số nào"}
-                    </p>
-                  ) : (
-                    <div className="gt-itp-grid">
-                      {filteredItemTypes.map((it) => {
-                        const isSelected = selectedItemTypeIds.includes(
-                          it.spec_item_type_id
-                        );
-                        return (
-                          <div
-                            key={it.spec_item_type_id}
-                            className={`gt-itp-chip ${
-                              isSelected ? "selected" : ""
-                            }`}
-                            onClick={() =>
-                              toggleItemType(it.spec_item_type_id)
-                            }
-                          >
-                            <span className="gt-itp-chip-check">
-                              {isSelected ? <FaCheck /> : null}
-                            </span>
-                            <div className="gt-itp-chip-text">
-                              <span className="gt-itp-chip-vi">
-                                {it.spec_title_vi}
-                              </span>
-                              {it.spec_title_en && (
-                                <span className="gt-itp-chip-en">
-                                  {it.spec_title_en}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
             </>
           )}
         </div>
