@@ -81,13 +81,13 @@ export default function SpecsManager() {
       setGroups(groupsArray);
       
       // Preserve user's expanded/collapsed preferences
-      // Only auto-expand groups that are NEW (not in the current expandedGroups state)
+      // Only auto-collapse groups that are NEW (not in the current expandedGroups state)
       setExpandedGroups((prevExpanded) => {
         const newExpanded = { ...prevExpanded };
         groupsArray.forEach((g) => {
-          // If group didn't exist before, auto-expand it
+          // If group didn't exist before, keep it collapsed (false)
           if (!(g.group_id in prevExpanded)) {
-            newExpanded[g.group_id] = true;
+            newExpanded[g.group_id] = false;
           }
         });
         return newExpanded;
