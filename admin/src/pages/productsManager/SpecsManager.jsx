@@ -25,6 +25,7 @@ import {
   FaUpload,
   FaCheckCircle,
   FaExclamationTriangle,
+  FaLanguage,
 } from "react-icons/fa";
 import "./SpecsManager.css";
 
@@ -82,6 +83,40 @@ export default function SpecsManager() {
   const [importResult, setImportResult] = useState(null);
   const [importSheets, setImportSheets] = useState([]);
   const [selectedSheet, setSelectedSheet] = useState('');
+  const [autoTranslateImport, setAutoTranslateImport] = useState(true);
+
+  // Translation State
+  const [translatingField, setTranslatingField] = useState(null);
+
+  // ─── TRANSLATION HANDLER ──────────────────────────────────
+  const handleTranslate = async (text, from, to, targetField) => {
+    if (!text || !text.trim()) {
+      toast.warning('Không có nội dung để dịch');
+      return;
+    }
+    setTranslatingField(targetField);
+    try {
+      const res = await fetch(`${API_URL}/api/specs/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, from, to }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      
+      if (targetField === 'spec_value_vi') {
+        setItemForm(prev => ({ ...prev, spec_value_vi: data.translated }));
+      } else if (targetField === 'spec_value_en') {
+        setItemForm(prev => ({ ...prev, spec_value_en: data.translated }));
+      }
+      toast.success('Dịch thành công!');
+    } catch (err) {
+      console.error('Translation error:', err);
+      toast.error(err.message || 'Lỗi khi dịch');
+    } finally {
+      setTranslatingField(null);
+    }
+  };
 
   // ─── FETCH DATA ─────────────────────────────────────────────
   const fetchSpecs = useCallback(async () => {
@@ -624,10 +659,15 @@ export default function SpecsManager() {
     try {
       const formData = new FormData();
       formData.append('file', importFile);
+      if (autoTranslateImport) {
+        formData.append('auto_translate', 'true');
+      }
 
-      const url = selectedSheet 
-        ? `${API_URL}/api/specs/import/${productId}?sheet=${encodeURIComponent(selectedSheet)}`
-        : `${API_URL}/api/specs/import/${productId}`;
+      let url = `${API_URL}/api/specs/import/${productId}`;
+      const params = new URLSearchParams();
+      if (selectedSheet) params.append('sheet', selectedSheet);
+      if (autoTranslateImport) params.append('auto_translate', 'true');
+      if (params.toString()) url += `?${params.toString()}`;
 
       const res = await fetch(url, {
         method: 'POST',
@@ -972,27 +1012,57 @@ export default function SpecsManager() {
                 <label>
                   <FaFlag className="lang-icon vi" /> Giá trị (VI)
                 </label>
-                <textarea
-                  value={itemForm.spec_value_vi}
-                  onChange={(e) =>
-                    setItemForm({ ...itemForm, spec_value_vi: e.target.value })
-                  }
-                  placeholder="VD: Khoảng 249 g (để trống sẽ hiển thị N/A)"
-                  rows={2}
-                />
+                <div className="spec-textarea-with-translate">
+                  <textarea
+                    value={itemForm.spec_value_vi}
+                    onChange={(e) =>
+                      setItemForm({ ...itemForm, spec_value_vi: e.target.value })
+                    }
+                    placeholder="VD: Khoảng 249 g (để trống sẽ hiển thị N/A)"
+                    rows={2}
+                  />
+                  <button
+                    type="button"
+                    className="spec-btn-translate"
+                    title="Dịch từ tiếng Anh sang tiếng Việt"
+                    disabled={!itemForm.spec_value_en || translatingField === 'spec_value_vi'}
+                    onClick={() => handleTranslate(itemForm.spec_value_en, 'en', 'vi', 'spec_value_vi')}
+                  >
+                    {translatingField === 'spec_value_vi' ? (
+                      <span className="spec-translate-spinner" />
+                    ) : (
+                      <><FaLanguage /> EN→VI</>
+                    )}
+                  </button>
+                </div>
               </div>
               <div className="spec-input-row">
                 <label>
                   <FaGlobe className="lang-icon en" /> Giá trị (EN)
                 </label>
-                <textarea
-                  value={itemForm.spec_value_en}
-                  onChange={(e) =>
-                    setItemForm({ ...itemForm, spec_value_en: e.target.value })
-                  }
-                  placeholder="VD: Approx. 249 g (để trống sẽ hiển thị N/A)"
-                  rows={2}
-                />
+                <div className="spec-textarea-with-translate">
+                  <textarea
+                    value={itemForm.spec_value_en}
+                    onChange={(e) =>
+                      setItemForm({ ...itemForm, spec_value_en: e.target.value })
+                    }
+                    placeholder="VD: Approx. 249 g (để trống sẽ hiển thị N/A)"
+                    rows={2}
+                  />
+                  <button
+                    type="button"
+                    className="spec-btn-translate"
+                    title="Dịch từ tiếng Việt sang tiếng Anh"
+                    disabled={!itemForm.spec_value_vi || translatingField === 'spec_value_en'}
+                    onClick={() => handleTranslate(itemForm.spec_value_vi, 'vi', 'en', 'spec_value_en')}
+                  >
+                    {translatingField === 'spec_value_en' ? (
+                      <span className="spec-translate-spinner" />
+                    ) : (
+                      <><FaLanguage /> VI→EN</>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1314,6 +1384,22 @@ export default function SpecsManager() {
                   </select>
                 </div>
               )}
+
+              {/* Auto-Translate Toggle */}
+              <div className="spec-auto-translate-toggle">
+                <label className="spec-translate-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={autoTranslateImport}
+                    onChange={(e) => setAutoTranslateImport(e.target.checked)}
+                  />
+                  <FaLanguage className="spec-translate-icon" />
+                  <span>Tự động dịch</span>
+                </label>
+                <p className="spec-translate-hint">
+                  Khi bật, hệ thống sẽ tự động dịch các cột còn thiếu (VD: file chỉ có tiếng Anh → tự động tạo tiếng Việt)
+                </p>
+              </div>
 
               {/* Import Result */}
               {importResult && (

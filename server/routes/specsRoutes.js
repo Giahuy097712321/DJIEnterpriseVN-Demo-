@@ -9,6 +9,85 @@ const SpecItem = require('../models/SpecItem');
 const SpecItemType = require('../models/SpecItemType');
 const { Op } = require('sequelize');
 
+// ─── TRANSLATION HELPER ────────────────────────────────────
+// Uses google-translate-api-x for auto-translation
+let translate;
+try {
+    translate = require('google-translate-api-x');
+} catch (e) {
+    console.warn('google-translate-api-x not installed. Auto-translate will be disabled.');
+}
+
+/**
+ * Translate text from one language to another
+ * @param {string} text - Text to translate
+ * @param {string} from - Source language code (e.g. 'en', 'vi', 'auto')
+ * @param {string} to - Target language code (e.g. 'en', 'vi')
+ * @returns {Promise<string>} Translated text
+ */
+async function translateText(text, from = 'auto', to = 'vi') {
+    if (!text || !text.trim()) return '';
+    if (!translate) return text; // fallback: return original if no translate lib
+    
+    try {
+        const result = await translate(text, { from, to });
+        return result.text || text;
+    } catch (err) {
+        console.error(`Translation error (${from}->${to}):`, err.message);
+        return text; // fallback: return original on error
+    }
+}
+
+/**
+ * Batch translate multiple texts
+ * @param {string[]} texts - Array of texts to translate
+ * @param {string} from - Source language code
+ * @param {string} to - Target language code
+ * @returns {Promise<string[]>} Array of translated texts
+ */
+async function batchTranslate(texts, from = 'auto', to = 'vi') {
+    if (!translate || !texts || texts.length === 0) return texts;
+    
+    // Filter out empty strings and track their indices
+    const nonEmptyIndices = [];
+    const nonEmptyTexts = [];
+    texts.forEach((t, i) => {
+        if (t && t.trim()) {
+            nonEmptyIndices.push(i);
+            nonEmptyTexts.push(t);
+        }
+    });
+    
+    if (nonEmptyTexts.length === 0) return texts;
+    
+    try {
+        // Translate in batches of 20 to avoid rate limits
+        const batchSize = 20;
+        const results = [...texts]; // copy original
+        
+        for (let i = 0; i < nonEmptyTexts.length; i += batchSize) {
+            const batch = nonEmptyTexts.slice(i, i + batchSize);
+            const translations = await Promise.all(
+                batch.map(t => translateText(t, from, to))
+            );
+            translations.forEach((translated, j) => {
+                const originalIdx = nonEmptyIndices[i + j];
+                results[originalIdx] = translated;
+            });
+            
+            // Small delay between batches to avoid rate limiting
+            if (i + batchSize < nonEmptyTexts.length) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+        
+        return results;
+    } catch (err) {
+        console.error('Batch translation error:', err.message);
+        return texts; // fallback
+    }
+}
+
 // Multer config for file upload (memory storage)
 const upload = multer({ 
     storage: multer.memoryStorage(),
@@ -711,6 +790,36 @@ router.post('/sheets', upload.single('file'), (req, res) => {
 });
 
 // ============================================================
+// TRANSLATE TEXT
+// POST /api/specs/translate
+// Body: { text: string | string[], from: 'en'|'vi'|'auto', to: 'en'|'vi' }
+// ============================================================
+router.post('/translate', async (req, res) => {
+    try {
+        const { text, from = 'auto', to = 'vi' } = req.body;
+        
+        if (!text) {
+            return res.status(400).json({ message: 'Vui lòng cung cấp text để dịch' });
+        }
+
+        if (!translate) {
+            return res.status(503).json({ message: 'Dịch tự động chưa được cài đặt trên server' });
+        }
+
+        if (Array.isArray(text)) {
+            const translated = await batchTranslate(text, from, to);
+            return res.json({ translated });
+        } else {
+            const translated = await translateText(text, from, to);
+            return res.json({ translated });
+        }
+    } catch (error) {
+        console.error("Lỗi dịch:", error);
+        res.status(500).json({ message: "Lỗi server khi dịch" });
+    }
+});
+
+// ============================================================
 // BULK IMPORT SPECS FROM EXCEL/CSV
 // POST /api/specs/import/:product_id
 // File format: Excel/CSV với các cột:
@@ -901,6 +1010,73 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
             });
         }
 
+        // ─── AUTO-TRANSLATE DETECTION ────────────────────────────
+        const autoTranslate = req.body?.auto_translate === 'true' || req.query?.auto_translate === 'true';
+        
+        // Detect if file has only English columns (no Vietnamese columns)
+        const hasViGroupCol = columns.some(k => {
+            const kl = k.toLowerCase();
+            return kl.includes('nhóm thông số vn') || kl.includes('group_name_vi') || kl.includes('nhóm thông số');
+        });
+        const hasViSpecCol = columns.some(k => {
+            const kl = k.toLowerCase();
+            return (kl.includes('tên thông số vn') || kl.includes('spec_name_vi') || kl.includes('tên thông số')) && !kl.includes('en');
+        });
+        const hasEnGroupCol = columns.some(k => {
+            const kl = k.toLowerCase();
+            return kl.includes('nhóm thông số en') || kl.includes('group_name_en') || kl.includes('group name');
+        });
+        const hasEnSpecCol = columns.some(k => {
+            const kl = k.toLowerCase();
+            return kl.includes('tên thông số en') || kl.includes('spec_name_en') || kl.includes('spec name');
+        });
+        
+        const isEnglishOnly = hasEnGroupCol && hasEnSpecCol && !hasViGroupCol && !hasViSpecCol;
+        const shouldTranslate = autoTranslate && translate;
+        
+        console.log("Import - Language detection:", { 
+            isEnglishOnly, autoTranslate, shouldTranslate,
+            hasViGroupCol, hasViSpecCol, hasEnGroupCol, hasEnSpecCol 
+        });
+
+        // ─── PRE-TRANSLATE: Batch translate unique texts ────────
+        const translationCache = {}; // Cache: en_text -> vi_text
+        
+        if (shouldTranslate && (isEnglishOnly || autoTranslate)) {
+            console.log("Import - Starting auto-translation for", rows.length, "rows");
+            
+            // Collect unique texts to translate
+            const uniqueGroupNames = new Set();
+            const uniqueSpecNames = new Set();
+            const uniqueValues = new Set();
+            
+            for (const row of rows) {
+                const groupEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'nhóm thông số', 'group name']) || '';
+                const specEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'tên thông số', 'spec name'], ['nhóm']) || '';
+                const valEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en', 'thông số', 'giá trị'], ['nhóm', 'tên']) || '';
+                
+                if (groupEn.trim()) uniqueGroupNames.add(groupEn.trim());
+                if (specEn.trim()) uniqueSpecNames.add(specEn.trim());
+                if (valEn.trim()) uniqueValues.add(valEn.trim());
+            }
+            
+            const allTexts = [...uniqueGroupNames, ...uniqueSpecNames, ...uniqueValues];
+            console.log("Import - Translating", allTexts.length, "unique texts");
+            
+            if (allTexts.length > 0) {
+                try {
+                    const translated = await batchTranslate(allTexts, 'en', 'vi');
+                    allTexts.forEach((original, idx) => {
+                        translationCache[original] = translated[idx];
+                    });
+                    console.log("Import - Translation cache built with", Object.keys(translationCache).length, "entries");
+                } catch (err) {
+                    console.error("Import - Translation failed, continuing without translation:", err.message);
+                    results.errors.push({ message: "Dịch tự động thất bại, sẽ import dữ liệu gốc" });
+                }
+            }
+        }
+
         // Cache for group types and item types
         const groupTypeCache = {};
         const itemTypeCache = {};
@@ -933,17 +1109,73 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
             try {
                 // Extract data with flexible column names
                 // excludePatterns prevent "Thông số VN" from matching "Nhóm Thông số VN" or "Tên Thông Số VN"
-                const groupNameVi = findColumn(row, ['nhóm thông số vn', 'nhóm thông số', 'group_name_vi', 'tên nhóm', 'group name']) || '';
-                const groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en']) || '';
-                const specNameVi = findColumn(row, ['tên thông số vn', 'tên thông số', 'spec_name_vi', 'spec name'], ['nhóm']) || '';
-                const specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en'], ['nhóm']) || '';
-                const valueVi = findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn', 'giá trị'], ['nhóm', 'tên']) || '';
-                const valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en'], ['nhóm', 'tên']) || '';
+                let groupNameVi = findColumn(row, ['nhóm thông số vn', 'nhóm thông số', 'group_name_vi', 'tên nhóm'], []) || '';
+                let groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'group name']) || '';
+                let specNameVi = findColumn(row, ['tên thông số vn', 'tên thông số', 'spec_name_vi'], ['nhóm']) || '';
+                let specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'spec name'], ['nhóm']) || '';
+                let valueVi = findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn', 'giá trị'], ['nhóm', 'tên']) || '';
+                let valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en'], ['nhóm', 'tên']) || '';
 
-                if (!groupNameVi.trim() || !specNameVi.trim()) {
-                    results.errors.push({ row: rowIndex, message: "Thiếu tên nhóm hoặc tên thông số" });
+                // ─── AUTO-TRANSLATE: Fill missing Vietnamese from English ───
+                if (shouldTranslate || (isEnglishOnly && Object.keys(translationCache).length > 0)) {
+                    // If English-only file, use English columns as primary source
+                    if (isEnglishOnly) {
+                        if (!groupNameVi.trim() && groupNameEn.trim()) {
+                            groupNameVi = translationCache[groupNameEn.trim()] || groupNameEn;
+                        }
+                        if (!specNameVi.trim() && specNameEn.trim()) {
+                            specNameVi = translationCache[specNameEn.trim()] || specNameEn;
+                        }
+                        if (!valueVi.trim() && valueEn.trim()) {
+                            valueVi = translationCache[valueEn.trim()] || valueEn;
+                        }
+                    } else {
+                        // Mixed file - translate missing fields
+                        if (!groupNameVi.trim() && groupNameEn.trim()) {
+                            groupNameVi = translationCache[groupNameEn.trim()] || groupNameEn;
+                        }
+                        if (!groupNameEn.trim() && groupNameVi.trim()) {
+                            // Also translate VI->EN if English is missing
+                            groupNameEn = translationCache[groupNameVi.trim()] || groupNameVi;
+                        }
+                        if (!specNameVi.trim() && specNameEn.trim()) {
+                            specNameVi = translationCache[specNameEn.trim()] || specNameEn;
+                        }
+                        if (!specNameEn.trim() && specNameVi.trim()) {
+                            specNameEn = translationCache[specNameVi.trim()] || specNameVi;
+                        }
+                        if (!valueVi.trim() && valueEn.trim()) {
+                            valueVi = translationCache[valueEn.trim()] || valueEn;
+                        }
+                        if (!valueEn.trim() && valueVi.trim()) {
+                            valueEn = translationCache[valueVi.trim()] || valueVi;
+                        }
+                    }
+                    
+                    // For English-only, also set groupNameEn if not already set
+                    if (isEnglishOnly && !groupNameEn.trim()) {
+                        groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'nhóm thông số', 'group name']) || '';
+                    }
+                    if (isEnglishOnly && !specNameEn.trim()) {
+                        specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'tên thông số', 'spec name'], ['nhóm']) || '';
+                    }
+                    if (isEnglishOnly && !valueEn.trim()) {
+                        valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en', 'thông số', 'giá trị'], ['nhóm', 'tên']) || '';
+                    }
+                }
+
+                if (!groupNameVi.trim() && !groupNameEn.trim()) {
+                    results.errors.push({ row: rowIndex, message: "Thiếu tên nhóm" });
                     continue;
                 }
+                if (!specNameVi.trim() && !specNameEn.trim()) {
+                    results.errors.push({ row: rowIndex, message: "Thiếu tên thông số" });
+                    continue;
+                }
+                
+                // If still missing Vi after translation, use En as fallback
+                if (!groupNameVi.trim()) groupNameVi = groupNameEn;
+                if (!specNameVi.trim()) specNameVi = specNameEn;
 
                 // 1. Find or create GroupType
                 let groupType;
