@@ -503,6 +503,49 @@ router.put('/items/:spec_id', async (req, res) => {
 });
 
 // ============================================================
+// 8b. XÓA HÀNG LOẠT NHÓM SPEC
+//     POST /api/specs/groups/bulk-delete
+// ============================================================
+router.post('/groups/bulk-delete', async (req, res) => {
+    try {
+        const { group_ids } = req.body;
+        if (!Array.isArray(group_ids) || group_ids.length === 0) {
+            return res.status(400).json({ message: "Danh sách group_ids không hợp lệ" });
+        }
+
+        // Xóa tất cả items trong các nhóm
+        await SpecItem.destroy({ where: { group_id: { [Op.in]: group_ids } } });
+        // Xóa các nhóm
+        const deletedCount = await SpecGroup.destroy({ where: { group_id: { [Op.in]: group_ids } } });
+
+        res.json({ message: `Đã xóa ${deletedCount} nhóm thông số`, deletedCount });
+    } catch (error) {
+        console.error("Lỗi xóa hàng loạt nhóm:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
+// 8c. XÓA HÀNG LOẠT ITEM SPEC
+//     POST /api/specs/items/bulk-delete
+// ============================================================
+router.post('/items/bulk-delete', async (req, res) => {
+    try {
+        const { spec_ids } = req.body;
+        if (!Array.isArray(spec_ids) || spec_ids.length === 0) {
+            return res.status(400).json({ message: "Danh sách spec_ids không hợp lệ" });
+        }
+
+        const deletedCount = await SpecItem.destroy({ where: { spec_id: { [Op.in]: spec_ids } } });
+
+        res.json({ message: `Đã xóa ${deletedCount} thông số`, deletedCount });
+    } catch (error) {
+        console.error("Lỗi xóa hàng loạt items:", error);
+        res.status(500).json({ message: "Lỗi server" });
+    }
+});
+
+// ============================================================
 // 9. XÓA NHÓM SPEC (xóa kèm tất cả items)
 //    DELETE /api/specs/groups/:group_id
 // ============================================================

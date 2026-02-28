@@ -26,6 +26,8 @@ import {
   FaCheckCircle,
   FaExclamationTriangle,
   FaLanguage,
+  FaCheckSquare,
+  FaRegSquare,
 } from "react-icons/fa";
 import "./SpecsManager.css";
 
@@ -87,6 +89,12 @@ export default function SpecsManager() {
 
   // Translation State
   const [translatingField, setTranslatingField] = useState(null);
+
+  // Multi-select State
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedGroups, setSelectedGroups] = useState(new Set());
+  const [selectedItems, setSelectedItems] = useState(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   // ─── TRANSLATION HANDLER ──────────────────────────────────
   const handleTranslate = async (text, from, to, targetField) => {
@@ -418,6 +426,137 @@ export default function SpecsManager() {
     } catch (err) {
       console.error(err);
       toast.error("Lỗi khi xóa thông số");
+    }
+  };
+
+  // ─── MULTI-SELECT HANDLERS ─────────────────────────────────
+  const toggleSelectMode = () => {
+    if (selectMode) {
+      // Exiting select mode — clear selections
+      setSelectedGroups(new Set());
+      setSelectedItems(new Set());
+    }
+    setSelectMode(!selectMode);
+  };
+
+  const toggleSelectGroup = (groupId) => {
+    setSelectedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) {
+        next.delete(groupId);
+        // Also deselect all items in this group
+        const group = groups.find((g) => g.group_id === groupId);
+        if (group?.items) {
+          setSelectedItems((prevItems) => {
+            const nextItems = new Set(prevItems);
+            group.items.forEach((item) => nextItems.delete(item.spec_id));
+            return nextItems;
+          });
+        }
+      } else {
+        next.add(groupId);
+        // Also select all items in this group
+        const group = groups.find((g) => g.group_id === groupId);
+        if (group?.items) {
+          setSelectedItems((prevItems) => {
+            const nextItems = new Set(prevItems);
+            group.items.forEach((item) => nextItems.add(item.spec_id));
+            return nextItems;
+          });
+        }
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectItem = (specId, groupId) => {
+    setSelectedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(specId)) {
+        next.delete(specId);
+      } else {
+        next.add(specId);
+      }
+      return next;
+    });
+  };
+
+  const selectAllGroups = () => {
+    const allGroupIds = groups.map((g) => g.group_id);
+    const allItemIds = groups.flatMap((g) => (g.items || []).map((i) => i.spec_id));
+    setSelectedGroups(new Set(allGroupIds));
+    setSelectedItems(new Set(allItemIds));
+  };
+
+  const deselectAll = () => {
+    setSelectedGroups(new Set());
+    setSelectedItems(new Set());
+  };
+
+  const totalSelected = selectedGroups.size + selectedItems.size;
+
+  const handleBulkDelete = async () => {
+    // Tính items bị xóa = items chọn riêng + items thuộc nhóm bị xóa
+    const groupItemCount = groups
+      .filter((g) => selectedGroups.has(g.group_id))
+      .reduce((sum, g) => sum + (g.items?.length || 0), 0);
+    const standaloneItemCount = [...selectedItems].filter((id) => {
+      // Exclude items that are already in a selected group
+      for (const g of groups) {
+        if (selectedGroups.has(g.group_id) && g.items?.some((i) => i.spec_id === id)) {
+          return false;
+        }
+      }
+      return true;
+    }).length;
+
+    const msg = [];
+    if (selectedGroups.size > 0) msg.push(`${selectedGroups.size} nhóm (${groupItemCount} thông số bên trong)`);
+    if (standaloneItemCount > 0) msg.push(`${standaloneItemCount} thông số`);
+
+    if (!window.confirm(`Xóa ${msg.join(' và ')}?\nHành động này không thể hoàn tác!`)) return;
+
+    setBulkDeleting(true);
+    try {
+      // 1. Delete standalone items first (not in selected groups)
+      const standaloneItemIds = [...selectedItems].filter((id) => {
+        for (const g of groups) {
+          if (selectedGroups.has(g.group_id) && g.items?.some((i) => i.spec_id === id)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (standaloneItemIds.length > 0) {
+        const res = await fetch(`${API_URL}/api/specs/items/bulk-delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ spec_ids: standaloneItemIds }),
+        });
+        if (!res.ok) throw new Error("Xóa thông số thất bại");
+      }
+
+      // 2. Delete groups (will cascade delete items inside)
+      if (selectedGroups.size > 0) {
+        const res = await fetch(`${API_URL}/api/specs/groups/bulk-delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ group_ids: [...selectedGroups] }),
+        });
+        if (!res.ok) throw new Error("Xóa nhóm thất bại");
+      }
+
+      toast.success("Đã xóa thành công!");
+      setSelectedGroups(new Set());
+      setSelectedItems(new Set());
+      setSelectMode(false);
+      fetchSpecs();
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi khi xóa hàng loạt");
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -774,7 +913,39 @@ export default function SpecsManager() {
           >
             <FaFileExport /> Export
           </button>
+          <button
+            className={`spec-btn-select-mode ${selectMode ? 'active' : ''}`}
+            onClick={toggleSelectMode}
+            title={selectMode ? 'Thoát chế độ chọn' : 'Chọn nhiều để xóa'}
+            disabled={groups.length === 0}
+          >
+            {selectMode ? <><FaTimes /> Hủy</> : <><FaCheckSquare /> Chọn xóa</>}
+          </button>
         </div>
+
+        {/* Bulk Delete Bar */}
+        {selectMode && (
+          <div className="spec-bulk-bar">
+            <div className="spec-bulk-info">
+              <span>Đã chọn: <strong>{selectedGroups.size}</strong> nhóm, <strong>{selectedItems.size}</strong> thông số</span>
+            </div>
+            <div className="spec-bulk-actions">
+              <button className="spec-btn-select-all" onClick={selectAllGroups}>
+                Chọn tất cả
+              </button>
+              <button className="spec-btn-deselect" onClick={deselectAll} disabled={totalSelected === 0}>
+                Bỏ chọn
+              </button>
+              <button
+                className="spec-btn-bulk-delete"
+                onClick={handleBulkDelete}
+                disabled={totalSelected === 0 || bulkDeleting}
+              >
+                <FaTrash /> {bulkDeleting ? 'Đang xóa...' : `Xóa (${totalSelected})`}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Add Group Button */}
         {!showAddGroup && (
@@ -1114,7 +1285,7 @@ export default function SpecsManager() {
           return (
             <div
               key={group.group_id}
-              className={`spec-group-card ${draggedGroupId === group.group_id ? "dragging" : ""} ${dragOverGroupId === group.group_id ? "drag-over" : ""}`}
+              className={`spec-group-card ${draggedGroupId === group.group_id ? "dragging" : ""} ${dragOverGroupId === group.group_id ? "drag-over" : ""} ${selectMode && selectedGroups.has(group.group_id) ? "selected" : ""}`}
               draggable
               onDragStart={(e) => handleGroupDragStart(e, group.group_id)}
               onDragOver={handleGroupDragOver}
@@ -1128,6 +1299,22 @@ export default function SpecsManager() {
                 onClick={() => toggleGroup(group.group_id)}
               >
                 <div className="spec-group-left">
+                  {selectMode && (
+                    <button
+                      className="spec-checkbox-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSelectGroup(group.group_id);
+                      }}
+                      title="Chọn nhóm này"
+                    >
+                      {selectedGroups.has(group.group_id) ? (
+                        <FaCheckSquare className="spec-checked" />
+                      ) : (
+                        <FaRegSquare />
+                      )}
+                    </button>
+                  )}
                   {isExpanded ? <FaChevronDown /> : <FaChevronRight />}
                   <FaLayerGroup className="spec-group-icon" />
                   <div className="spec-group-titles">
@@ -1204,6 +1391,7 @@ export default function SpecsManager() {
                     <table className="spec-table">
                       <thead>
                         <tr>
+                          {selectMode && <th style={{ width: "36px" }}></th>}
                           <th style={{ width: "40px" }}>#</th>
                           <th>
                             <FaFlag className="lang-icon vi" /> Tiêu đề (VI)
@@ -1247,6 +1435,7 @@ export default function SpecsManager() {
                               ${editingItemId === item.spec_id ? "spec-row-editing" : ""}
                               ${draggedItemId === item.spec_id ? "spec-row-dragging" : ""}
                               ${dragOverItemId === item.spec_id ? "spec-row-drag-over" : ""}
+                              ${selectMode && selectedItems.has(item.spec_id) ? "spec-row-selected" : ""}
                             `.trim()}
                             onDragStart={(e) => handleItemDragStart(e, item.spec_id)}
                             onDragOver={handleItemDragOver}
@@ -1254,6 +1443,23 @@ export default function SpecsManager() {
                             onDrop={(e) => handleItemDrop(e, group.group_id, item.spec_id)}
                             onDragEnd={handleItemDragEnd}
                           >
+                            {selectMode && (
+                              <td className="spec-td-checkbox">
+                                <button
+                                  className="spec-checkbox-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleSelectItem(item.spec_id, group.group_id);
+                                  }}
+                                >
+                                  {selectedItems.has(item.spec_id) ? (
+                                    <FaCheckSquare className="spec-checked" />
+                                  ) : (
+                                    <FaRegSquare />
+                                  )}
+                                </button>
+                              </td>
+                            )}
                             <td className="spec-td-order">
                               <FaGripVertical className="grip-icon" />
                               {idx + 1}
