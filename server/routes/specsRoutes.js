@@ -1179,18 +1179,26 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
 
                 // 1. Find or create GroupType
                 let groupType;
-                const groupTypeCacheKey = groupNameVi.trim().toLowerCase();
+                const groupTypeCacheKeyVi = groupNameVi.trim().toLowerCase();
+                const groupTypeCacheKeyEn = groupNameEn.trim().toLowerCase();
                 
-                if (groupTypeCache[groupTypeCacheKey]) {
-                    groupType = groupTypeCache[groupTypeCacheKey];
+                if (groupTypeCache[groupTypeCacheKeyVi]) {
+                    groupType = groupTypeCache[groupTypeCacheKeyVi];
+                } else if (groupTypeCacheKeyEn && groupTypeCache[groupTypeCacheKeyEn]) {
+                    groupType = groupTypeCache[groupTypeCacheKeyEn];
                 } else {
+                    // Build OR conditions: search by both VI and EN names
+                    const orConditions = [
+                        { group_title_vi: groupNameVi.trim() },
+                        { group_title_en: groupNameVi.trim() }
+                    ];
+                    if (groupNameEn.trim()) {
+                        orConditions.push({ group_title_en: groupNameEn.trim() });
+                        orConditions.push({ group_title_vi: groupNameEn.trim() });
+                    }
+
                     groupType = await SpecGroupType.findOne({
-                        where: { 
-                            [Op.or]: [
-                                { group_title_vi: groupNameVi.trim() },
-                                { group_title_en: groupNameVi.trim() }
-                            ]
-                        }
+                        where: { [Op.or]: orConditions }
                     });
 
                     if (!groupType) {
@@ -1200,23 +1208,34 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                             group_title_en: groupNameEn.trim() || null
                         });
                     }
-                    groupTypeCache[groupTypeCacheKey] = groupType;
+                    groupTypeCache[groupTypeCacheKeyVi] = groupType;
+                    if (groupTypeCacheKeyEn) {
+                        groupTypeCache[groupTypeCacheKeyEn] = groupType;
+                    }
                 }
 
                 // 2. Find or create ItemType
                 let itemType;
-                const itemTypeCacheKey = specNameVi.trim().toLowerCase();
+                const itemTypeCacheKeyVi = specNameVi.trim().toLowerCase();
+                const itemTypeCacheKeyEn = specNameEn.trim().toLowerCase();
                 
-                if (itemTypeCache[itemTypeCacheKey]) {
-                    itemType = itemTypeCache[itemTypeCacheKey];
+                if (itemTypeCache[itemTypeCacheKeyVi]) {
+                    itemType = itemTypeCache[itemTypeCacheKeyVi];
+                } else if (itemTypeCacheKeyEn && itemTypeCache[itemTypeCacheKeyEn]) {
+                    itemType = itemTypeCache[itemTypeCacheKeyEn];
                 } else {
+                    // Build OR conditions: search by both VI and EN names
+                    const orConditions = [
+                        { spec_title_vi: specNameVi.trim() },
+                        { spec_title_en: specNameVi.trim() }
+                    ];
+                    if (specNameEn.trim()) {
+                        orConditions.push({ spec_title_en: specNameEn.trim() });
+                        orConditions.push({ spec_title_vi: specNameEn.trim() });
+                    }
+
                     itemType = await SpecItemType.findOne({
-                        where: { 
-                            [Op.or]: [
-                                { spec_title_vi: specNameVi.trim() },
-                                { spec_title_en: specNameVi.trim() }
-                            ]
-                        }
+                        where: { [Op.or]: orConditions }
                     });
 
                     if (!itemType) {
@@ -1226,7 +1245,10 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                             spec_title_en: specNameEn.trim() || null
                         });
                     }
-                    itemTypeCache[itemTypeCacheKey] = itemType;
+                    itemTypeCache[itemTypeCacheKeyVi] = itemType;
+                    if (itemTypeCacheKeyEn) {
+                        itemTypeCache[itemTypeCacheKeyEn] = itemType;
+                    }
                 }
 
                 // 3. Find or create SpecGroup for this product
