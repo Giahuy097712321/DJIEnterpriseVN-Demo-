@@ -1213,7 +1213,7 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                     console.log(`Import - Created new GroupType: "${newViTitle}" / "${newEnTitle}"`);
                     // Update preloaded maps
                     if (newEnTitle) groupTypeByEn[newEnTitle.toLowerCase()] = groupType;
-                    groupTypeByVi[newViTitle.toLowerCase()] = groupType;
+                    if (newViTitle) groupTypeByVi[newViTitle.toLowerCase()] = groupType;
                 }
 
                 // Cache for this import session
@@ -1250,7 +1250,7 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                     console.log(`Import - Created new ItemType: "${newViTitle}" / "${newEnTitle}"`);
                     // Update preloaded maps
                     if (newEnTitle) itemTypeByEn[newEnTitle.toLowerCase()] = itemType;
-                    itemTypeByVi[newViTitle.toLowerCase()] = itemType;
+                    if (newViTitle) itemTypeByVi[newViTitle.toLowerCase()] = itemType;
                 }
 
                 // Cache for this import session
