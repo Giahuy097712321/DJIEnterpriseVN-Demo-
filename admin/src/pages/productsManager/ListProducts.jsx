@@ -17,6 +17,7 @@ import {
   FaMagic,
   FaCogs, // Icon cho trang Thông số kỹ thuật
   FaCopy,
+  FaLink, // Icon cho trang Navbar
 } from "react-icons/fa";
 import "./ListProducts.css";
 
@@ -824,6 +825,21 @@ export default function ListProducts() {
                                   }
                                 >
                                   <FaCogs />
+                                </button>
+                                {/* --- NÚT QUẢN LÝ NAVBAR --- */}
+                                <button
+                                  className="btn-icon-s"
+                                  style={{
+                                    color: "#f59e0b",
+                                    borderColor: "#f59e0b",
+                                    marginRight: "5px",
+                                  }}
+                                  title="Quản lý Navbar sản phẩm"
+                                  onClick={() =>
+                                    navigate(`/admin/navbar/${item.id}`)
+                                  }
+                                >
+                                  <FaLink />
                                 </button>
                                 {/* --- NÚT THIẾT KẾ PAGE (ẩn nếu chỉ dùng để so sánh) --- */}
                                 {!item.comparison_only && (

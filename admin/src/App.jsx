@@ -54,6 +54,7 @@ import SpecsManager from "./pages/productsManager/SpecsManager";
 import GroupTypesManager from "./pages/productsManager/GroupTypesManager";
 import SpecItemTypesManager from "./pages/productsManager/SpecItemTypesManager";
 import ComparisonManager from "./pages/productsManager/ComparisonManager";
+import NavbarManager from "./pages/productsManager/NavbarManager";
 
 import "./App.css";
 
@@ -196,6 +197,10 @@ function Layout() {
             <Route
               path="/admin/comparison"
               element={<ComparisonManager />}
+            />
+            <Route
+              path="/admin/navbar/:productId"
+              element={<NavbarManager />}
             />
           </Routes>
         </div>
