@@ -13,6 +13,7 @@ const SpecGroup = require('./SpecGroup');
 const SpecItem = require('./SpecItem');
 const GroupTypeItemType = require('./GroupTypeItemType');
 const ComparisonGroup = require('./ComparisonGroup');
+const ProductNavLink = require('./ProductNavLink');
 
 // Thiết lập mối quan hệ (Associations)
 ProductCategory.hasMany(ProductItem, { foreignKey: 'categoryId', as: 'items' });
@@ -53,6 +54,13 @@ SpecItemType.belongsToMany(SpecGroupType, {
   as: 'group_types'
 });
 
+// Product Nav Links associations
+ProductItem.hasMany(ProductNavLink, { foreignKey: 'product_id', as: 'nav_links' });
+ProductNavLink.belongsTo(ProductItem, { foreignKey: 'product_id', as: 'product' });
+ProductNavLink.belongsTo(ProductItem, { foreignKey: 'target_product_id', as: 'target_product' });
+ProductNavLink.belongsTo(ComparisonGroup, { foreignKey: 'comparison_group_id', as: 'comparison_group' });
+ComparisonGroup.hasMany(ProductNavLink, { foreignKey: 'comparison_group_id', as: 'nav_links' });
+
 module.exports = {
   Login,
   Industry,
@@ -69,4 +77,5 @@ module.exports = {
   SpecItem,
   GroupTypeItemType,
   ComparisonGroup,
+  ProductNavLink,
 };

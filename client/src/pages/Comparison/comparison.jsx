@@ -142,6 +142,10 @@ const Comparison = () => {
     return `${API_BASE_URL}${image}`;
   };
 
+  // Determine max columns: show 3rd slot only if group has 3+ products or already selected 3
+  const maxSlots = (groupProducts.length >= 3 || selectedProducts.length >= 3) ? 3 : Math.max(2, selectedProducts.length);
+  const totalColumns = maxSlots + 1; // +1 for feature column
+
   return (
     <div className="comparison-page">
       {/* ── HEADER ── */}
@@ -163,23 +167,121 @@ const Comparison = () => {
       </div>
 
       <div className="comparison-wrapper">
+        {/* ── STICKY BAR: Product selectors ── */}
+        <div className="comparison-sticky-bar">
+          <div className="comparison-sticky-inner">
+            <div className="sticky-feature-col">
+              <label className="hide-duplicates">
+                <input
+                  type="checkbox"
+                  checked={hideDuplicates}
+                  onChange={(e) => setHideDuplicates(e.target.checked)}
+                />
+                {t('Ẩn thông tin trùng lặp', 'Hide Duplicated Details')}
+              </label>
+            </div>
+
+            {Array.from({ length: maxSlots }, (_, index) => {
+              const product = selectedProducts[index];
+              return (
+                <div key={`sticky-${index}`} className="sticky-product-col">
+                  <div
+                    className="product-dropdown-wrapper-top"
+                    ref={(el) => {
+                      dropdownRefs.current[index] = el;
+                    }}
+                  >
+                    <button
+                      className="product-dropdown-trigger"
+                      onClick={() => {
+                        setExpandedDropdown(
+                          expandedDropdown === index ? null : index
+                        );
+                      }}
+                    >
+                      <span className="trigger-text">
+                        {product
+                          ? product.name
+                          : t('Chọn sản phẩm', 'Select Product')}
+                      </span>
+                    </button>
+
+                    {/* ── Dropdown grid ── */}
+                    {expandedDropdown === index && (
+                      <div className="product-dropdown-menu-custom">
+                        {product && (
+                          <div
+                            className="dropdown-product-item active"
+                            onClick={() => setExpandedDropdown(null)}
+                          >
+                            <div className="dropdown-product-image">
+                              <img
+                                src={getImageUrl(product.image)}
+                                alt={product.name}
+                              />
+                            </div>
+                            <div className="dropdown-product-name">
+                              {product.name}
+                            </div>
+                          </div>
+                        )}
+
+                        {getAvailableProducts().length > 0 ? (
+                          getAvailableProducts().map((p) => (
+                            <div
+                              key={p.id}
+                              className="dropdown-product-item"
+                              onClick={() => handleSelectProduct(index, p)}
+                            >
+                              <div className="dropdown-product-image">
+                                <img
+                                  src={getImageUrl(p.image)}
+                                  alt={p.name}
+                                />
+                              </div>
+                              <div className="dropdown-product-name">
+                                {p.name}
+                              </div>
+                            </div>
+                          ))
+                        ) : !product ? (
+                          <div className="dropdown-no-items">
+                            {groupProducts.length === 0
+                              ? t(
+                                  'Thêm sản phẩm từ trang sản phẩm',
+                                  'Add products from product page'
+                                )
+                              : t(
+                                  'Tất cả sản phẩm đã được chọn',
+                                  'All products selected'
+                                )}
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="comparison-table-container">
           <table className="comparison-table">
-            {/* ── THEAD: Product slots ── */}
+            {/* ── COLGROUP: enforce consistent column widths ── */}
+            <colgroup>
+              <col className="col-feature" />
+              {Array.from({ length: maxSlots }, (_, i) => (
+                <col key={i} className="col-product" />
+              ))}
+            </colgroup>
+
+            {/* ── THEAD: Product images ── */}
             <thead>
               <tr>
-                <th className="feature-column">
-                  <label className="hide-duplicates">
-                    <input
-                      type="checkbox"
-                      checked={hideDuplicates}
-                      onChange={(e) => setHideDuplicates(e.target.checked)}
-                    />
-                    {t('Ẩn thông tin trùng lặp', 'Hide Duplicated Details')}
-                  </label>
-                </th>
+                <th className="feature-column"></th>
 
-                {[0, 1, 2].map((index) => {
+                {Array.from({ length: maxSlots }, (_, index) => {
                   const product = selectedProducts[index];
                   const slotKey = product
                     ? `product-${product.id}`
@@ -188,88 +290,6 @@ const Comparison = () => {
                   return (
                     <th key={slotKey} className="product-column">
                       <div className="product-header">
-                        {/* ── Dropdown trigger ── */}
-                        <div
-                          className="product-dropdown-wrapper-top"
-                          ref={(el) => {
-                            dropdownRefs.current[index] = el;
-                          }}
-                        >
-                          <button
-                            className="product-dropdown-trigger"
-                            onClick={() => {
-                              setExpandedDropdown(
-                                expandedDropdown === index ? null : index
-                              );
-                            }}
-                          >
-                            <span className="trigger-text">
-                              {product
-                                ? product.name
-                                : t('Chọn sản phẩm', 'Select Product')}
-                            </span>
-                          </button>
-
-                          {/* ── Dropdown grid ── */}
-                          {expandedDropdown === index && (
-                            <div className="product-dropdown-menu-custom">
-                              {/* Current product (highlighted) */}
-                              {product && (
-                                <div
-                                  className="dropdown-product-item active"
-                                  onClick={() => setExpandedDropdown(null)}
-                                >
-                                  <div className="dropdown-product-image">
-                                    <img
-                                      src={getImageUrl(product.image)}
-                                      alt={product.name}
-                                    />
-                                  </div>
-                                  <div className="dropdown-product-name">
-                                    {product.name}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Available products from group */}
-                              {getAvailableProducts().length > 0 ? (
-                                getAvailableProducts().map((p) => (
-                                  <div
-                                    key={p.id}
-                                    className="dropdown-product-item"
-                                    onClick={() =>
-                                      handleSelectProduct(index, p)
-                                    }
-                                  >
-                                    <div className="dropdown-product-image">
-                                      <img
-                                        src={getImageUrl(p.image)}
-                                        alt={p.name}
-                                      />
-                                    </div>
-                                    <div className="dropdown-product-name">
-                                      {p.name}
-                                    </div>
-                                  </div>
-                                ))
-                              ) : !product ? (
-                                <div className="dropdown-no-items">
-                                  {groupProducts.length === 0
-                                    ? t(
-                                        'Thêm sản phẩm từ trang sản phẩm',
-                                        'Add products from product page'
-                                      )
-                                    : t(
-                                        'Tất cả sản phẩm đã được chọn',
-                                        'All products selected'
-                                      )}
-                                </div>
-                              ) : null}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* ── Product image + info ── */}
                         {product ? (
                           <>
                             <div className="product-image-large">
@@ -300,7 +320,7 @@ const Comparison = () => {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={totalColumns}
                     style={{ textAlign: 'center', padding: '40px' }}
                   >
                     {t('Đang tải dữ liệu...', 'Loading...')}
@@ -309,7 +329,7 @@ const Comparison = () => {
               ) : selectedProducts.length < 2 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={totalColumns}
                     style={{
                       textAlign: 'center',
                       padding: '40px',
@@ -327,7 +347,7 @@ const Comparison = () => {
                 comparisonData.comparison.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={totalColumns}
                     style={{
                       textAlign: 'center',
                       padding: '40px',
@@ -351,7 +371,7 @@ const Comparison = () => {
                   return (
                     <React.Fragment key={group.group_type_id}>
                       <tr className="category-row">
-                        <td colSpan={4} className="category-name">
+                        <td colSpan={totalColumns} className="category-name">
                           {t(group.group_title_vi, group.group_title_en)}
                         </td>
                       </tr>
@@ -361,7 +381,7 @@ const Comparison = () => {
                           <td className="feature-name">
                             {t(row.spec_title_vi, row.spec_title_en)}
                           </td>
-                          {[0, 1, 2].map((idx) => {
+                          {Array.from({ length: maxSlots }, (_, idx) => {
                             const p = selectedProducts[idx];
                             const val = p ? row.values[p.id] : null;
                             const displayValue = val

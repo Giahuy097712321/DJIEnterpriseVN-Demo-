@@ -24,6 +24,7 @@ const specsRoutes = require("./routes/specsRoutes");
 const specsGroupTypeRoutes = require("./routes/specsGroupTypeRoutes");
 const specsItemTypeRoutes = require("./routes/specsItemTypeRoutes");
 const comparisonGroupRoutes = require("./routes/comparisonGroupRoutes");
+const productNavLinkRoutes = require("./routes/productNavLinkRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -53,6 +54,7 @@ app.use("/api/specs", specsRoutes);
 app.use("/api/group-types", specsGroupTypeRoutes);
 app.use("/api/item-types", specsItemTypeRoutes);
 app.use("/api/comparison-groups", comparisonGroupRoutes);
+app.use("/api/product-nav-links", productNavLinkRoutes);
 // app.use('/api/applications', applicationRoutes);
 
 // --- 3. KHỞI ĐỘNG SERVER ---
