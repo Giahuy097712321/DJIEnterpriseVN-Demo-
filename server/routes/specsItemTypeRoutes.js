@@ -96,11 +96,16 @@ router.post('/', async (req, res) => {
 
 // ============================================================
 // PUT /:spec_item_type_id - Cập nhật item type
+//    Nếu đổi tên EN trùng với item type khác → tự động gộp vào
+//    item type đã tồn tại (ID nhỏ hơn = tạo trước), chuyển hết
+//    spec_items + group_type_item_types sang, rồi xóa item type cũ.
 // ============================================================
 router.put('/:spec_item_type_id', async (req, res) => {
     try {
         const { spec_item_type_id } = req.params;
         const { spec_title_vi, spec_title_en, sort_order } = req.body;
+        const { Op } = require('sequelize');
+        const GroupTypeItemType = require('../models/GroupTypeItemType');
 
         const itemType = await SpecItemType.findOne({
             where: { spec_item_type_id }
@@ -118,22 +123,75 @@ router.put('/:spec_item_type_id', async (req, res) => {
             return res.status(400).json({ message: 'Vui lòng nhập tên thông số (Tiếng Việt hoặc Tiếng Anh)' });
         }
 
-        // Kiểm tra xung đột tên nếu đang thay đổi (so sánh case-insensitive)
-        if (titleVi && titleVi.toLowerCase() !== (itemType.spec_title_vi || '').toLowerCase()) {
-            const existing = await SpecItemType.findOne({
-                where: { spec_title_vi: titleVi }
+        // ─── Kiểm tra EN để auto-merge (luôn check, kể cả EN không đổi) ───
+        let willMerge = false;
+        const finalEn = titleEn || itemType.spec_title_en;
+        if (finalEn) {
+            const existingEn = await SpecItemType.findOne({
+                where: {
+                    spec_title_en: finalEn,
+                    spec_item_type_id: { [Op.ne]: parseInt(spec_item_type_id) }
+                }
             });
-            if (existing) {
-                return res.status(409).json({ message: 'Tên item type (VI) này đã được sử dụng' });
+
+            if (existingEn) {
+                willMerge = true;
+
+                // ─── AUTO-MERGE: gộp vào item type cũ hơn (ID nhỏ hơn) ───
+                const keepType = existingEn.spec_item_type_id < itemType.spec_item_type_id ? existingEn : itemType;
+                const removeType = existingEn.spec_item_type_id < itemType.spec_item_type_id ? itemType : existingEn;
+                const keepId = keepType.spec_item_type_id;
+                const removeId = removeType.spec_item_type_id;
+
+                console.log(`Auto-merge ItemType: keeping #${keepId}, removing #${removeId} (EN: "${titleEn}")`);
+
+                // 1. Chuyển tất cả spec_items sang item type giữ lại
+                await SpecItem.update(
+                    { spec_item_type_id: keepId },
+                    { where: { spec_item_type_id: removeId } }
+                );
+
+                // 2. Chuyển group_type_item_types (tránh duplicate)
+                const keepLinks = await GroupTypeItemType.findAll({ where: { spec_item_type_id: keepId } });
+                const keepGroupTypeIds = new Set(keepLinks.map(l => l.group_type_id));
+
+                const removeLinks = await GroupTypeItemType.findAll({ where: { spec_item_type_id: removeId } });
+                for (const link of removeLinks) {
+                    if (!keepGroupTypeIds.has(link.group_type_id)) {
+                        await link.update({ spec_item_type_id: keepId });
+                        keepGroupTypeIds.add(link.group_type_id);
+                    }
+                }
+                // Xóa các liên kết còn lại của item type bị xóa
+                await GroupTypeItemType.destroy({ where: { spec_item_type_id: removeId } });
+
+                // 3. Xóa item type trùng
+                await removeType.destroy();
+
+                // 4. Trả về item type đã giữ lại (reload)
+                const merged = await SpecItemType.findOne({
+                    where: { spec_item_type_id: keepId }
+                });
+
+                return res.json({
+                    ...merged.toJSON(),
+                    merged: true,
+                    merged_from: removeId,
+                    merged_into: keepId
+                });
             }
         }
 
-        if (titleEn && titleEn.toLowerCase() !== (itemType.spec_title_en || '').toLowerCase()) {
+        // Nếu không merge, check trùng tên VI (bỏ qua nếu đang merge)
+        if (!willMerge && titleVi && titleVi.toLowerCase() !== (itemType.spec_title_vi || '').toLowerCase()) {
             const existing = await SpecItemType.findOne({
-                where: { spec_title_en: titleEn }
+                where: {
+                    spec_title_vi: titleVi,
+                    spec_item_type_id: { [Op.ne]: parseInt(spec_item_type_id) }
+                }
             });
             if (existing) {
-                return res.status(409).json({ message: 'Tên item type (EN) này đã được sử dụng' });
+                return res.status(409).json({ message: 'Tên item type (VI) này đã được sử dụng' });
             }
         }
 

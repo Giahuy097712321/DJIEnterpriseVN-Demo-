@@ -111,6 +111,9 @@ router.post('/', async (req, res) => {
 // ============================================================
 // 4. CẬP NHẬT LOẠI NHÓM
 //    PUT /api/group-types/:group_type_id
+//    Nếu đổi tên EN trùng với loại nhóm khác → tự động gộp vào
+//    loại nhóm đã tồn tại (ID nhỏ hơn = tạo trước), chuyển hết
+//    spec_groups + group_type_item_types sang, rồi xóa loại nhóm cũ.
 // ============================================================
 router.put('/:group_type_id', async (req, res) => {
     try {
@@ -133,24 +136,80 @@ router.put('/:group_type_id', async (req, res) => {
             return res.status(400).json({ message: "Vui lòng nhập tên nhóm (Tiếng Việt hoặc Tiếng Anh)" });
         }
 
-        // Nếu update tên, check không trùng với tên khác (so sánh case-insensitive)
-        if (titleVi && titleVi.toLowerCase() !== (groupType.group_title_vi || '').toLowerCase()) {
-            const existing = await SpecGroupType.findOne({
-                where: { group_title_vi: titleVi }
+        // ─── Kiểm tra EN để auto-merge (luôn check, kể cả EN không đổi) ───
+        let willMerge = false;
+        const finalEn = titleEn || groupType.group_title_en;
+        if (finalEn) {
+            const existingEn = await SpecGroupType.findOne({
+                where: {
+                    group_title_en: finalEn,
+                    group_type_id: { [Op.ne]: parseInt(group_type_id) }
+                }
             });
 
-            if (existing) {
-                return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
+            if (existingEn) {
+                willMerge = true;
+
+                // ─── AUTO-MERGE: gộp vào loại nhóm cũ hơn (ID nhỏ hơn) ───
+                const keepType = existingEn.group_type_id < groupType.group_type_id ? existingEn : groupType;
+                const removeType = existingEn.group_type_id < groupType.group_type_id ? groupType : existingEn;
+                const keepId = keepType.group_type_id;
+                const removeId = removeType.group_type_id;
+
+                console.log(`Auto-merge GroupType: keeping #${keepId}, removing #${removeId} (EN: "${titleEn}")`);
+
+                // 1. Chuyển tất cả spec_groups sang loại nhóm giữ lại
+                await SpecGroup.update(
+                    { group_type_id: keepId },
+                    { where: { group_type_id: removeId } }
+                );
+
+                // 2. Chuyển group_type_item_types (tránh duplicate)
+                const keepLinks = await GroupTypeItemType.findAll({ where: { group_type_id: keepId } });
+                const keepItemTypeIds = new Set(keepLinks.map(l => l.spec_item_type_id));
+
+                const removeLinks = await GroupTypeItemType.findAll({ where: { group_type_id: removeId } });
+                for (const link of removeLinks) {
+                    if (!keepItemTypeIds.has(link.spec_item_type_id)) {
+                        await link.update({ group_type_id: keepId });
+                        keepItemTypeIds.add(link.spec_item_type_id);
+                    }
+                }
+                // Xóa các liên kết còn lại của loại nhóm bị xóa
+                await GroupTypeItemType.destroy({ where: { group_type_id: removeId } });
+
+                // 3. Xóa loại nhóm trùng
+                await removeType.destroy();
+
+                // 4. Trả về loại nhóm đã giữ lại (reload)
+                const merged = await SpecGroupType.findOne({
+                    where: { group_type_id: keepId },
+                    include: [{
+                        model: SpecItemType,
+                        as: 'item_types',
+                        through: { attributes: ['sort_order'] },
+                    }],
+                });
+
+                return res.json({
+                    ...merged.toJSON(),
+                    merged: true,
+                    merged_from: removeId,
+                    merged_into: keepId
+                });
             }
         }
 
-        if (titleEn && titleEn.toLowerCase() !== (groupType.group_title_en || '').toLowerCase()) {
+        // Nếu không merge, check trùng tên VI (bỏ qua nếu đang merge)
+        if (!willMerge && titleVi && titleVi.toLowerCase() !== (groupType.group_title_vi || '').toLowerCase()) {
             const existing = await SpecGroupType.findOne({
-                where: { group_title_en: titleEn }
+                where: {
+                    group_title_vi: titleVi,
+                    group_type_id: { [Op.ne]: parseInt(group_type_id) }
+                }
             });
-
             if (existing) {
-                return res.status(409).json({ message: "Tên loại nhóm (EN) này đã tồn tại" });
+                return res.status(409).json({ message: "Tên loại nhóm (VI) này đã tồn tại" });
             }
         }
 
