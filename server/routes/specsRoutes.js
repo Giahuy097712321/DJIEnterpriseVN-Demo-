@@ -1072,7 +1072,6 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                     console.log("Import - Translation cache built with", Object.keys(translationCache).length, "entries");
                 } catch (err) {
                     console.error("Import - Translation failed, continuing without translation:", err.message);
-                    results.errors.push({ message: "Dịch tự động thất bại, sẽ import dữ liệu gốc" });
                 }
             }
         }
@@ -1087,6 +1086,31 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
             success: 0,
             errors: []
         };
+
+        // ─── PRELOAD ALL EXISTING TYPES FOR MATCHING ────────────
+        // Load ALL existing group types and item types into memory
+        // so we can match by EN or VI name without per-row DB queries
+        const allGroupTypes = await SpecGroupType.findAll();
+        const allItemTypes = await SpecItemType.findAll();
+
+        // Build lookup maps (case-insensitive, trimmed)
+        const groupTypeByEn = {};
+        const groupTypeByVi = {};
+        allGroupTypes.forEach(gt => {
+            const gtData = gt.toJSON ? gt.toJSON() : gt;
+            if (gtData.group_title_en) groupTypeByEn[gtData.group_title_en.trim().toLowerCase()] = gt;
+            if (gtData.group_title_vi) groupTypeByVi[gtData.group_title_vi.trim().toLowerCase()] = gt;
+        });
+
+        const itemTypeByEn = {};
+        const itemTypeByVi = {};
+        allItemTypes.forEach(it => {
+            const itData = it.toJSON ? it.toJSON() : it;
+            if (itData.spec_title_en) itemTypeByEn[itData.spec_title_en.trim().toLowerCase()] = it;
+            if (itData.spec_title_vi) itemTypeByVi[itData.spec_title_vi.trim().toLowerCase()] = it;
+        });
+
+        console.log("Import - Preloaded", allGroupTypes.length, "group types,", allItemTypes.length, "item types");
 
         // Get existing max sort_order for groups
         const existingGroups = await SpecGroup.findAll({
@@ -1108,59 +1132,44 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
 
             try {
                 // Extract data with flexible column names
-                // excludePatterns prevent "Thông số VN" from matching "Nhóm Thông số VN" or "Tên Thông Số VN"
-                let groupNameVi = findColumn(row, ['nhóm thông số vn', 'nhóm thông số', 'group_name_vi', 'tên nhóm'], []) || '';
+                // For VN columns: exclude 'en' to avoid matching "Nhóm Thông số EN" when looking for VN
+                let groupNameVi = findColumn(row, ['nhóm thông số vn', 'group_name_vi', 'tên nhóm'], ['en']) || '';
                 let groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'group name']) || '';
-                let specNameVi = findColumn(row, ['tên thông số vn', 'tên thông số', 'spec_name_vi'], ['nhóm']) || '';
+                let specNameVi = findColumn(row, ['tên thông số vn', 'spec_name_vi'], ['nhóm', 'en']) || '';
                 let specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'spec name'], ['nhóm']) || '';
-                let valueVi = findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn', 'giá trị'], ['nhóm', 'tên']) || '';
+                let valueVi = findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn'], ['nhóm', 'tên', 'en']) || '';
                 let valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en'], ['nhóm', 'tên']) || '';
+
+                // If VN columns are still empty, try generic patterns (for files without language suffix)
+                if (!groupNameVi && !groupNameEn) {
+                    groupNameVi = findColumn(row, ['nhóm thông số', 'group name'], []) || '';
+                }
+                if (!specNameVi && !specNameEn) {
+                    specNameVi = findColumn(row, ['tên thông số', 'spec name'], ['nhóm']) || '';
+                }
+                if (!valueVi && !valueEn) {
+                    valueVi = findColumn(row, ['thông số', 'giá trị', 'value'], ['nhóm', 'tên']) || '';
+                }
 
                 // ─── AUTO-TRANSLATE: Fill missing Vietnamese from English ───
                 if (shouldTranslate || (isEnglishOnly && Object.keys(translationCache).length > 0)) {
-                    // If English-only file, use English columns as primary source
-                    if (isEnglishOnly) {
-                        if (!groupNameVi.trim() && groupNameEn.trim()) {
-                            groupNameVi = translationCache[groupNameEn.trim()] || groupNameEn;
-                        }
-                        if (!specNameVi.trim() && specNameEn.trim()) {
-                            specNameVi = translationCache[specNameEn.trim()] || specNameEn;
-                        }
-                        if (!valueVi.trim() && valueEn.trim()) {
-                            valueVi = translationCache[valueEn.trim()] || valueEn;
-                        }
-                    } else {
-                        // Mixed file - translate missing fields
-                        if (!groupNameVi.trim() && groupNameEn.trim()) {
-                            groupNameVi = translationCache[groupNameEn.trim()] || groupNameEn;
-                        }
-                        if (!groupNameEn.trim() && groupNameVi.trim()) {
-                            // Also translate VI->EN if English is missing
-                            groupNameEn = translationCache[groupNameVi.trim()] || groupNameVi;
-                        }
-                        if (!specNameVi.trim() && specNameEn.trim()) {
-                            specNameVi = translationCache[specNameEn.trim()] || specNameEn;
-                        }
-                        if (!specNameEn.trim() && specNameVi.trim()) {
-                            specNameEn = translationCache[specNameVi.trim()] || specNameVi;
-                        }
-                        if (!valueVi.trim() && valueEn.trim()) {
-                            valueVi = translationCache[valueEn.trim()] || valueEn;
-                        }
-                        if (!valueEn.trim() && valueVi.trim()) {
-                            valueEn = translationCache[valueVi.trim()] || valueVi;
-                        }
+                    if (!groupNameVi.trim() && groupNameEn.trim()) {
+                        groupNameVi = translationCache[groupNameEn.trim()] || '';
                     }
-                    
-                    // For English-only, also set groupNameEn if not already set
-                    if (isEnglishOnly && !groupNameEn.trim()) {
-                        groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'nhóm thông số', 'group name']) || '';
+                    if (!groupNameEn.trim() && groupNameVi.trim()) {
+                        groupNameEn = translationCache[groupNameVi.trim()] || '';
                     }
-                    if (isEnglishOnly && !specNameEn.trim()) {
-                        specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'tên thông số', 'spec name'], ['nhóm']) || '';
+                    if (!specNameVi.trim() && specNameEn.trim()) {
+                        specNameVi = translationCache[specNameEn.trim()] || '';
                     }
-                    if (isEnglishOnly && !valueEn.trim()) {
-                        valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en', 'thông số', 'giá trị'], ['nhóm', 'tên']) || '';
+                    if (!specNameEn.trim() && specNameVi.trim()) {
+                        specNameEn = translationCache[specNameVi.trim()] || '';
+                    }
+                    if (!valueVi.trim() && valueEn.trim()) {
+                        valueVi = translationCache[valueEn.trim()] || '';
+                    }
+                    if (!valueEn.trim() && valueVi.trim()) {
+                        valueEn = translationCache[valueVi.trim()] || '';
                     }
                 }
 
@@ -1172,84 +1181,81 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
                     results.errors.push({ row: rowIndex, message: "Thiếu tên thông số" });
                     continue;
                 }
-                
-                // If still missing Vi after translation, use En as fallback
-                if (!groupNameVi.trim()) groupNameVi = groupNameEn;
-                if (!specNameVi.trim()) specNameVi = specNameEn;
 
-                // 1. Find or create GroupType
+                // ─── 1. FIND OR CREATE GroupType ─────────────────────
+                // Priority: match by EN name first (since Excel data is often English)
                 let groupType;
-                const groupTypeCacheKeyVi = groupNameVi.trim().toLowerCase();
-                const groupTypeCacheKeyEn = groupNameEn.trim().toLowerCase();
+                const enGroupKey = groupNameEn.trim().toLowerCase();
+                const viGroupKey = groupNameVi.trim().toLowerCase();
                 
-                if (groupTypeCache[groupTypeCacheKeyVi]) {
-                    groupType = groupTypeCache[groupTypeCacheKeyVi];
-                } else if (groupTypeCacheKeyEn && groupTypeCache[groupTypeCacheKeyEn]) {
-                    groupType = groupTypeCache[groupTypeCacheKeyEn];
-                } else {
-                    // Build OR conditions: search by both VI and EN names
-                    const orConditions = [
-                        { group_title_vi: groupNameVi.trim() },
-                        { group_title_en: groupNameVi.trim() }
-                    ];
-                    if (groupNameEn.trim()) {
-                        orConditions.push({ group_title_en: groupNameEn.trim() });
-                        orConditions.push({ group_title_vi: groupNameEn.trim() });
-                    }
+                // Check in-memory cache first
+                groupType = (enGroupKey && groupTypeCache[enGroupKey]) 
+                         || (viGroupKey && groupTypeCache[viGroupKey])
+                         || null;
 
-                    groupType = await SpecGroupType.findOne({
-                        where: { [Op.or]: orConditions }
-                    });
-
-                    if (!groupType) {
-                        // Create new group type
-                        groupType = await SpecGroupType.create({
-                            group_title_vi: groupNameVi.trim(),
-                            group_title_en: groupNameEn.trim() || null
-                        });
-                    }
-                    groupTypeCache[groupTypeCacheKeyVi] = groupType;
-                    if (groupTypeCacheKeyEn) {
-                        groupTypeCache[groupTypeCacheKeyEn] = groupType;
-                    }
+                if (!groupType) {
+                    // Search preloaded maps: EN first, then VI, then cross-match
+                    groupType = (enGroupKey && groupTypeByEn[enGroupKey])
+                             || (viGroupKey && groupTypeByVi[viGroupKey])
+                             || (enGroupKey && groupTypeByVi[enGroupKey])  // EN text in VI field
+                             || (viGroupKey && groupTypeByEn[viGroupKey])  // VI text in EN field
+                             || null;
                 }
 
-                // 2. Find or create ItemType
+                if (!groupType) {
+                    // Not found anywhere — create new group type
+                    const newViTitle = groupNameVi.trim() || groupNameEn.trim();
+                    const newEnTitle = groupNameEn.trim() || null;
+                    groupType = await SpecGroupType.create({
+                        group_title_vi: newViTitle,
+                        group_title_en: newEnTitle
+                    });
+                    console.log(`Import - Created new GroupType: "${newViTitle}" / "${newEnTitle}"`);
+                    // Update preloaded maps
+                    if (newEnTitle) groupTypeByEn[newEnTitle.toLowerCase()] = groupType;
+                    groupTypeByVi[newViTitle.toLowerCase()] = groupType;
+                }
+
+                // Cache for this import session
+                if (enGroupKey) groupTypeCache[enGroupKey] = groupType;
+                if (viGroupKey) groupTypeCache[viGroupKey] = groupType;
+
+                // ─── 2. FIND OR CREATE ItemType ──────────────────────
                 let itemType;
-                const itemTypeCacheKeyVi = specNameVi.trim().toLowerCase();
-                const itemTypeCacheKeyEn = specNameEn.trim().toLowerCase();
-                
-                if (itemTypeCache[itemTypeCacheKeyVi]) {
-                    itemType = itemTypeCache[itemTypeCacheKeyVi];
-                } else if (itemTypeCacheKeyEn && itemTypeCache[itemTypeCacheKeyEn]) {
-                    itemType = itemTypeCache[itemTypeCacheKeyEn];
-                } else {
-                    // Build OR conditions: search by both VI and EN names
-                    const orConditions = [
-                        { spec_title_vi: specNameVi.trim() },
-                        { spec_title_en: specNameVi.trim() }
-                    ];
-                    if (specNameEn.trim()) {
-                        orConditions.push({ spec_title_en: specNameEn.trim() });
-                        orConditions.push({ spec_title_vi: specNameEn.trim() });
-                    }
+                const enItemKey = specNameEn.trim().toLowerCase();
+                const viItemKey = specNameVi.trim().toLowerCase();
 
-                    itemType = await SpecItemType.findOne({
-                        where: { [Op.or]: orConditions }
-                    });
+                // Check in-memory cache first
+                itemType = (enItemKey && itemTypeCache[enItemKey])
+                        || (viItemKey && itemTypeCache[viItemKey])
+                        || null;
 
-                    if (!itemType) {
-                        // Create new item type
-                        itemType = await SpecItemType.create({
-                            spec_title_vi: specNameVi.trim(),
-                            spec_title_en: specNameEn.trim() || null
-                        });
-                    }
-                    itemTypeCache[itemTypeCacheKeyVi] = itemType;
-                    if (itemTypeCacheKeyEn) {
-                        itemTypeCache[itemTypeCacheKeyEn] = itemType;
-                    }
+                if (!itemType) {
+                    // Search preloaded maps: EN first, then VI, then cross-match
+                    itemType = (enItemKey && itemTypeByEn[enItemKey])
+                            || (viItemKey && itemTypeByVi[viItemKey])
+                            || (enItemKey && itemTypeByVi[enItemKey])  // EN text in VI field
+                            || (viItemKey && itemTypeByEn[viItemKey])  // VI text in EN field
+                            || null;
                 }
+
+                if (!itemType) {
+                    // Not found anywhere — create new item type
+                    const newViTitle = specNameVi.trim() || specNameEn.trim();
+                    const newEnTitle = specNameEn.trim() || null;
+                    itemType = await SpecItemType.create({
+                        spec_title_vi: newViTitle,
+                        spec_title_en: newEnTitle
+                    });
+                    console.log(`Import - Created new ItemType: "${newViTitle}" / "${newEnTitle}"`);
+                    // Update preloaded maps
+                    if (newEnTitle) itemTypeByEn[newEnTitle.toLowerCase()] = itemType;
+                    itemTypeByVi[newViTitle.toLowerCase()] = itemType;
+                }
+
+                // Cache for this import session
+                if (enItemKey) itemTypeCache[enItemKey] = itemType;
+                if (viItemKey) itemTypeCache[viItemKey] = itemType;
 
                 // 3. Find or create SpecGroup for this product
                 let specGroup;
