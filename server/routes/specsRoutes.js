@@ -1094,9 +1094,9 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
             const uniqueValues = new Set();
             
             for (const row of rows) {
-                const groupEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'nhóm thông số', 'group name']) || '';
-                const specEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'tên thông số', 'spec name'], ['nhóm']) || '';
-                const valEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en', 'thông số', 'giá trị'], ['nhóm', 'tên']) || '';
+                const groupEn = String(findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'nhóm thông số', 'group name']) || '');
+                const specEn = String(findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'tên thông số', 'spec name'], ['nhóm']) || '');
+                const valEn = String(findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en', 'thông số', 'giá trị'], ['nhóm', 'tên']) || '');
                 
                 if (groupEn.trim()) uniqueGroupNames.add(groupEn.trim());
                 if (specEn.trim()) uniqueSpecNames.add(specEn.trim());
@@ -1176,12 +1176,12 @@ router.post('/import/:product_id', upload.single('file'), async (req, res) => {
             try {
                 // Extract data with flexible column names
                 // For VN columns: exclude 'en' to avoid matching "Nhóm Thông số EN" when looking for VN
-                let groupNameVi = findColumn(row, ['nhóm thông số vn', 'group_name_vi', 'tên nhóm'], ['en']) || '';
-                let groupNameEn = findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'group name']) || '';
-                let specNameVi = findColumn(row, ['tên thông số vn', 'spec_name_vi'], ['nhóm', 'en']) || '';
-                let specNameEn = findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'spec name'], ['nhóm']) || '';
-                let valueVi = findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn'], ['nhóm', 'tên', 'en']) || '';
-                let valueEn = findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en'], ['nhóm', 'tên']) || '';
+                let groupNameVi = String(findColumn(row, ['nhóm thông số vn', 'group_name_vi', 'tên nhóm'], ['en']) || '');
+                let groupNameEn = String(findColumn(row, ['nhóm thông số en', 'nhóm thông so en', 'group_name_en', 'group name en', 'group name']) || '');
+                let specNameVi = String(findColumn(row, ['tên thông số vn', 'spec_name_vi'], ['nhóm', 'en']) || '');
+                let specNameEn = String(findColumn(row, ['tên thông số en', 'tên thông so en', 'spec_name_en', 'spec name en', 'spec name'], ['nhóm']) || '');
+                let valueVi = String(findColumn(row, ['thông số vn', 'value_vi', 'giá trị vn'], ['nhóm', 'tên', 'en']) || '');
+                let valueEn = String(findColumn(row, ['thông số en', 'value_en', 'giá trị en', 'value en'], ['nhóm', 'tên']) || '');
 
                 // If VN columns are still empty, try generic patterns (for files without language suffix)
                 if (!groupNameVi && !groupNameEn) {
