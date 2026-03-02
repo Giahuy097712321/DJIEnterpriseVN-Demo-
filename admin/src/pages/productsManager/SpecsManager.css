@@ -20,10 +20,31 @@
   flex: 0 0 340px;
   position: sticky;
   top: 80px;
-  height: fit-content;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding-right: 8px;
+}
+
+/* ─── SCROLLBAR STYLING ──────────────────────────────── */
+.spec-panel-form::-webkit-scrollbar {
+  width: 8px;
+}
+
+.spec-panel-form::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.spec-panel-form::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.spec-panel-form::-webkit-scrollbar-thumb:hover {
+  background: var(--text-sub);
 }
 
 .spec-form-header {
@@ -128,7 +149,33 @@
   border-radius: 12px;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 220px);
   overflow: hidden;
+}
+
+.spec-form-card-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.spec-form-card-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.spec-form-card-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.spec-form-card-content::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.spec-form-card-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-sub);
 }
 
 .spec-form-card-header {

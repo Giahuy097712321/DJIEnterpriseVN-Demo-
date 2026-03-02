@@ -1070,6 +1070,7 @@ export default function SpecsManager() {
               </button>
             </div>
 
+            <div className="spec-form-card-content">
             <div className="spec-bilingual-group">
               <p className="spec-section-label">Loại Thông Số</p>
               <div className="spec-input-row">
@@ -1248,6 +1249,8 @@ export default function SpecsManager() {
                 min="0"
                 style={{ width: "100px" }}
               />
+            </div>
+
             </div>
 
             <button
